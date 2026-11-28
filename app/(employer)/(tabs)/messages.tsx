@@ -1,6 +1,6 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { View, Text, FlatList, TouchableOpacity, RefreshControl } from "react-native";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
@@ -16,6 +16,14 @@ export default function EmployerMessagesScreen() {
     queryKey: ["messages", "conversations"],
     queryFn: () => messagesApi.getConversations().then((r) => r.data),
   });
+
+  // Tab screens stay mounted, so refresh the list whenever the tab is shown
+  // (e.g. after starting a new conversation elsewhere).
+  useFocusEffect(
+    useCallback(() => {
+      refetch();
+    }, [refetch])
+  );
 
   const conversations = useMemo(() => data?.data ?? [], [data]);
 

@@ -7,6 +7,7 @@ import { Card, Badge, Button, LoadingSpinner } from "../../../src/components/ui"
 import { formatDistanceToNow } from "date-fns";
 import { config } from "../../../src/constants/config";
 import { useBottomBarPadding } from "../../../src/hooks/useBottomBarPadding";
+import { formatSalary } from "../../../src/lib/salary";
 
 export default function PublicJobDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -60,11 +61,7 @@ export default function PublicJobDetailScreen() {
     );
   }
 
-  const salaryText = job.salary
-    ? `${job.salary.currency}${job.salary.min.toLocaleString()} - ${job.salary.currency}${job.salary.max.toLocaleString()}/${
-        job.salary.period === "yearly" ? "yr" : job.salary.period
-      }`
-    : null;
+  const salaryText = formatSalary(job.salary, "long");
 
   const postedAgo = job.posted_at
     ? formatDistanceToNow(new Date(job.posted_at), { addSuffix: true })

@@ -1,10 +1,10 @@
-import { View, Text, ScrollView, TouchableOpacity, Alert } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { talentApi } from "../../../src/api/talent";
-import { alertIfUpgradeRequired } from "../../../src/lib/apiErrors";
+import { useMessageCandidate } from "../../../src/hooks/useMessageCandidate";
 import { useUserSafety } from "../../../src/components/safety/useUserSafety";
 import { CandidateNotes } from "../../../src/components/employer/CandidateNotes";
 import {
@@ -29,19 +29,7 @@ export default function TalentDetailScreen() {
 
   // Opens (or reuses) the conversation; the employer writes the first message
   // in the chat, as on the website.
-  const startChat = useMutation({
-    mutationFn: () => talentApi.startConversation(candidateId),
-    onSuccess: (res) => {
-      const conversationId = res.data.data?.conversation_id;
-      if (conversationId) router.push(`/(employer)/chat/${conversationId}`);
-    },
-    onError: (err: any) => {
-      if (alertIfUpgradeRequired(err)) return;
-      // 422: not accepting recruiter messages; 403: blocked.
-      const reason = [403, 422].includes(err?.response?.status) ? err.response.data?.message : null;
-      Alert.alert("Can't message this candidate", reason ?? "Please try again later.");
-    },
-  });
+  const startChat = useMessageCandidate();
 
   const safety = useUserSafety(
     data?.candidate ? { id: data.candidate.id, name: data.candidate.name } : null,
@@ -126,7 +114,7 @@ export default function TalentDetailScreen() {
               className="flex-1"
               loading={startChat.isPending}
               icon={<Ionicons name="chatbubble-outline" size={16} color="#fff" />}
-              onPress={() => startChat.mutate()}
+              onPress={() => startChat.mutate(candidateId)}
             />
           </View>
         </Card>

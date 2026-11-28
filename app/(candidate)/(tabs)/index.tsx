@@ -108,143 +108,159 @@ export default function JobFeedScreen() {
     );
   };
 
+  // The whole header (greeting, search, chips, section title) scrolls with the
+  // job list, so on short phones the list isn't squeezed under a fixed block.
+  // The FlatList stays mounted in every state (loading / error / empty go in
+  // ListEmptyComponent) so the search field keeps focus while typing.
+  const listHeader = (
+    <>
+          {/* Header */}
+          <View style={hs.header}>
+            <View style={hs.headerRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={hs.subtitle}>Welcome back</Text>
+                <Text style={hs.name}>{user?.first_name ?? "there"}</Text>
+              </View>
+              <PressableScale
+                style={hs.notifBtn}
+                onPress={() => router.push("/(candidate)/notifications")}
+                scaleTo={0.9}
+                accessibilityRole="button"
+                accessibilityLabel="Notifications"
+              >
+                <Ionicons name="notifications-outline" size={22} color="#1A2230" />
+                {(unreadCount ?? 0) > 0 && (
+                  <View style={hs.notifBadge}>
+                    <Text style={hs.notifBadgeText}>
+                      {unreadCount! > 9 ? "9+" : unreadCount}
+                    </Text>
+                  </View>
+                )}
+              </PressableScale>
+            </View>
+
+            {/* Search — zIndex above location so its dropdown overlays the field below */}
+            <View style={{ marginTop: 20, zIndex: 200, position: "relative" }}>
+              <SearchBar
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                placeholder="Search jobs, skills, companies..."
+                onFilterPress={() => filterSheetRef.current?.expand()}
+                onSelectSuggestion={(label) => setSearchQuery(label)}
+              />
+            </View>
+
+            {/* Location — zIndex higher than chips so dropdown overlaps them */}
+            <View style={{ marginTop: 10, zIndex: 100, position: "relative" }}>
+              <LocationInput
+                value={locationQuery}
+                onSelect={setLocationQuery}
+                placeholder="City, region, or country..."
+                compact
+              />
+            </View>
+
+            {/* Quick filter chips — lower zIndex so location dropdown appears above */}
+            <View style={[hs.chipsRow, { zIndex: 1, position: "relative" }]}>
+              {QUICK_FILTERS.map((f) => (
+                <PressableScale
+                  key={f.key}
+                  style={[
+                    hs.chip,
+                    activeQuickFilter === f.key ? hs.chipActive : hs.chipInactive,
+                  ]}
+                  onPress={() => handleQuickFilter(f.key, f.value)}
+                  activeOpacity={0.85}
+                  scaleTo={0.95}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: activeQuickFilter === f.key }}
+                >
+                  <Text
+                    style={[
+                      hs.chipText,
+                      activeQuickFilter === f.key ? hs.chipTextActive : hs.chipTextInactive,
+                    ]}
+                  >
+                    {f.label}
+                  </Text>
+                </PressableScale>
+              ))}
+            </View>
+          </View>
+
+          {/* Section header */}
+          <View style={hs.sectionHeader}>
+            <Text style={hs.sectionTitle}>
+              {searchQuery ? "Search Results" : "Recommended for you"}
+            </Text>
+            {jobs.length > 0 && (
+              <Animated.Text entering={enterFade(0, 220)} style={hs.jobCount}>
+                {data?.pages[0]?.meta.total ?? 0} jobs
+              </Animated.Text>
+            )}
+          </View>
+    </>
+  );
+
+  const listEmpty = isLoading ? (
+    <View style={{ paddingVertical: 48 }}>
+      <LoadingSpinner message="Finding jobs..." />
+    </View>
+  ) : isError ? (
+    <EmptyState
+      icon="alert-circle-outline"
+      title="Something went wrong"
+      description="We couldn't load jobs. Please try again."
+      actionTitle="Retry"
+      onAction={() => refetch()}
+    />
+  ) : (
+    <EmptyState
+      icon="search-outline"
+      title="No Jobs Found"
+      description="Try adjusting your search or filters to find more opportunities."
+      actionTitle="Clear Filters"
+      onAction={() => {
+        setFilters({});
+        setSearchQuery("");
+        setLocationQuery("");
+        setActiveQuickFilter(null);
+      }}
+    />
+  );
+
   return (
     <View style={[hs.container, { paddingTop: insets.top }]}>
-      {/* Header */}
-      <View style={hs.header}>
-        <View style={hs.headerRow}>
-          <View style={{ flex: 1 }}>
-            <Text style={hs.subtitle}>Welcome back</Text>
-            <Text style={hs.name}>{user?.first_name ?? "there"}</Text>
-          </View>
-          <PressableScale
-            style={hs.notifBtn}
-            onPress={() => router.push("/(candidate)/notifications")}
-            scaleTo={0.9}
-            accessibilityRole="button"
-            accessibilityLabel="Notifications"
-          >
-            <Ionicons name="notifications-outline" size={22} color="#1A2230" />
-            {(unreadCount ?? 0) > 0 && (
-              <View style={hs.notifBadge}>
-                <Text style={hs.notifBadgeText}>
-                  {unreadCount! > 9 ? "9+" : unreadCount}
-                </Text>
-              </View>
-            )}
-          </PressableScale>
-        </View>
-
-        {/* Search — zIndex above location so its dropdown overlays the field below */}
-        <View style={{ marginTop: 20, zIndex: 200, position: "relative" }}>
-          <SearchBar
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder="Search jobs, skills, companies..."
-            onFilterPress={() => filterSheetRef.current?.expand()}
-            onSelectSuggestion={(label) => setSearchQuery(label)}
-          />
-        </View>
-
-        {/* Location — zIndex higher than chips so dropdown overlaps them */}
-        <View style={{ marginTop: 10, zIndex: 100, position: "relative" }}>
-          <LocationInput
-            value={locationQuery}
-            onSelect={setLocationQuery}
-            placeholder="City, region, or country..."
-            compact
-          />
-        </View>
-
-        {/* Quick filter chips — lower zIndex so location dropdown appears above */}
-        <View style={[hs.chipsRow, { zIndex: 1, position: "relative" }]}>
-          {QUICK_FILTERS.map((f) => (
-            <PressableScale
-              key={f.key}
-              style={[
-                hs.chip,
-                activeQuickFilter === f.key ? hs.chipActive : hs.chipInactive,
-              ]}
-              onPress={() => handleQuickFilter(f.key, f.value)}
-              activeOpacity={0.85}
-              scaleTo={0.95}
-              accessibilityRole="button"
-              accessibilityState={{ selected: activeQuickFilter === f.key }}
-            >
-              <Text
-                style={[
-                  hs.chipText,
-                  activeQuickFilter === f.key ? hs.chipTextActive : hs.chipTextInactive,
-                ]}
-              >
-                {f.label}
-              </Text>
-            </PressableScale>
-          ))}
-        </View>
-      </View>
-
-      {/* Section header */}
-      <View style={hs.sectionHeader}>
-        <Text style={hs.sectionTitle}>
-          {searchQuery ? "Search Results" : "Recommended for you"}
-        </Text>
-        {jobs.length > 0 && (
-          <Animated.Text entering={enterFade(0, 220)} style={hs.jobCount}>
-            {data?.pages[0]?.meta.total ?? 0} jobs
-          </Animated.Text>
-        )}
-      </View>
-
-      {/* Job list */}
-      {isLoading ? (
-        <LoadingSpinner message="Finding jobs..." fullScreen />
-      ) : isError ? (
-        <EmptyState
-          icon="alert-circle-outline"
-          title="Something went wrong"
-          description="We couldn't load jobs. Please try again."
-          actionTitle="Retry"
-          onAction={() => refetch()}
-        />
-      ) : jobs.length === 0 ? (
-        <EmptyState
-          icon="search-outline"
-          title="No Jobs Found"
-          description="Try adjusting your search or filters to find more opportunities."
-          actionTitle="Clear Filters"
-          onAction={() => {
-            setFilters({});
-            setSearchQuery("");
-            setLocationQuery("");
-            setActiveQuickFilter(null);
-          }}
-        />
-      ) : (
-        <FlatList
-          data={jobs}
-          renderItem={({ item, index }) => (
+      <FlatList
+        data={isLoading || isError ? [] : jobs}
+        renderItem={({ item, index }) => (
+          <View style={{ paddingHorizontal: 20 }}>
             <JobCard
               job={item}
               index={index}
               onSaveToggle={handleSaveToggle}
             />
-          )}
-          keyExtractor={(item) => item.id.toString()}
-          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: tabBar.height + 20, backgroundColor: "#F6F8FB" }}
-          showsVerticalScrollIndicator={false}
-          onEndReached={handleEndReached}
-          onEndReachedThreshold={0.5}
-          ListFooterComponent={renderFooter}
-          refreshControl={
-            <RefreshControl
-              refreshing={isRefetching}
-              onRefresh={() => refetch()}
-              tintColor="#0064EC"
-            />
-          }
-        />
-      )}
+          </View>
+        )}
+        keyExtractor={(item) => item.id.toString()}
+        ListHeaderComponent={listHeader}
+        // Lets the search/location suggestions draw over the first job cards.
+        ListHeaderComponentStyle={{ zIndex: 10 }}
+        ListEmptyComponent={listEmpty}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: tabBar.height + 20, backgroundColor: "#F6F8FB" }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        onEndReached={handleEndReached}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={renderFooter}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={() => refetch()}
+            tintColor="#0064EC"
+          />
+        }
+      />
 
       {/* Filter modal */}
       <FilterModal

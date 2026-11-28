@@ -16,6 +16,7 @@ import type { Job } from "../../types/job";
 import { formatDistanceToNow } from "date-fns";
 import { colors } from "../../theme/colors";
 import { shadows } from "../../theme/shadows";
+import { formatSalary } from "../../lib/salary";
 
 interface JobCardProps {
   job: Job;
@@ -56,9 +57,7 @@ export function JobCard({
     ? formatDistanceToNow(new Date(job.posted_at), { addSuffix: true })
     : "";
 
-  const salaryText = job.salary
-    ? `${job.salary.currency} ${(job.salary.min / 1000).toFixed(0)}k - ${(job.salary.max / 1000).toFixed(0)}k / ${job.salary.period === "yearly" ? "yr" : job.salary.period}`
-    : null;
+  const salaryText = formatSalary(job.salary, "short");
 
   return (
     <Animated.View entering={entering} style={[s.cardWrap, shadows.card]}>

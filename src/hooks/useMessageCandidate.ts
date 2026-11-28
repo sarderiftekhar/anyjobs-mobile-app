@@ -1,6 +1,6 @@
 import { Alert } from "react-native";
 import { router } from "expo-router";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { talentApi } from "../api/talent";
 import { alertIfUpgradeRequired } from "../lib/apiErrors";
 
@@ -10,9 +10,11 @@ import { alertIfUpgradeRequired } from "../lib/apiErrors";
  * Call `.mutate(candidateId)`.
  */
 export function useMessageCandidate() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (candidateId: number) => talentApi.startConversation(candidateId),
     onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ["messages", "conversations"] });
       const conversationId = res.data.data?.conversation_id;
       if (conversationId) router.push(`/(employer)/chat/${conversationId}`);
     },
