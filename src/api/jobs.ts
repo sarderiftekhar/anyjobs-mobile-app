@@ -65,18 +65,14 @@ export const jobsApi = {
       data: { success: true, data: (r.data?.data ?? []).map(transformJob) },
     })),
 
-  // Signed-in users get the mobile endpoint: the public one hides the company
-  // name ("Sign up to see the company") and never sets has_applied/is_saved.
+  // Always the public endpoint: it hides draft/closed jobs and masks
+  // confidential employers. The token is sent when signed in so the server
+  // shows the company to members and sets has_applied / is_saved.
   getById: async (id: number) => {
-    const signedIn = !!(await storage.get(config.TOKEN_KEY));
-    const request = signedIn
-      ? apiClient.get(`/jobs/${id}`).catch((err) => {
-          // A job the mobile API won't serve (e.g. 404) may still be public.
-          if (err?.response?.status === 401) throw err;
-          return publicApiClient.get(`/jobs/${id}`);
-        })
-      : publicApiClient.get(`/jobs/${id}`);
-    const r = await request;
+    const token = await storage.get(config.TOKEN_KEY);
+    const r = await publicApiClient.get(`/jobs/${id}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
     return {
       ...r,
       data: { success: true, data: transformJob(r.data?.data ?? r.data) },

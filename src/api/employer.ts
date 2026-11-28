@@ -178,7 +178,11 @@ export const employerApi = {
   // Applicants
   getApplicants: (params?: { job_id?: number; status?: string; sort?: string; page?: number }) =>
     apiClient
-      .get<PaginatedResponse<Applicant>>("/employer/applicants", { params })
+      .get<PaginatedResponse<Applicant>>("/employer/applicants", {
+        // The app calls a new application "applied"; the API stores and
+        // filters it as "submitted" (the "New" tab).
+        params: params?.status === "applied" ? { ...params, status: "submitted" } : params,
+      })
       .then((r) => {
         if (Array.isArray(r.data?.data)) r.data.data = r.data.data.map(normaliseApplicant);
         return r;

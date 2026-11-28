@@ -18,9 +18,11 @@ export function formatSalary(salary: Job["salary"], style: "short" | "long"): st
   const { min, max, currency } = salary;
   if (!min && !max) return null;
 
+  // "k" only for amounts in the thousands: hourly or small monthly pay
+  // (e.g. 12.50) would otherwise read "0k".
   const amount =
     style === "short"
-      ? (n: number) => `${(n / 1000).toFixed(0)}k`
+      ? (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(0)}k` : n.toLocaleString())
       : (n: number) => `${currency}${n.toLocaleString()}`;
   const prefix = style === "short" ? `${currency} ` : "";
   const suffix = style === "short" ? ` / ${periodLabel(salary.period)}` : `/${periodLabel(salary.period)}`;

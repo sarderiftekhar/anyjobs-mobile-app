@@ -111,6 +111,18 @@ export default function RootLayout() {
     loadConsent();
   }, []);
 
+  // Cached queries belong to whoever was signed in (saved/applied flags,
+  // conversations…). Drop them when that changes — logout or a different
+  // account — so the next user never briefly sees the previous one's data.
+  const userId = useAuthStore((s) => s.user?.id ?? null);
+  const previousUserId = useRef(userId);
+  useEffect(() => {
+    if (previousUserId.current !== null && previousUserId.current !== userId) {
+      queryClient.clear();
+    }
+    previousUserId.current = userId;
+  }, [userId]);
+
   // React Native has no "window focus" — wire AppState into React Query's
   // focusManager so polling (chat, unread counts) pauses while the app is
   // backgrounded and data refetches when it returns to the foreground.

@@ -31,6 +31,7 @@ import { PressableScale } from "../../../src/components/animation/PressableScale
 import { enterUp } from "../../../src/components/animation/entrance";
 import type { Experience, Education } from "../../../src/types/user";
 import { MAX_CONTENT_WIDTH } from "../../../src/theme/layout";
+import { KEYBOARD_BEHAVIOR } from "../../../src/lib/keyboard";
 import { useApplications } from "../../../src/hooks/useApplications";
 import { useSavedJobs } from "../../../src/hooks/useJobs";
 import { candidateExtrasApi } from "../../../src/api/candidateExtras";
@@ -117,7 +118,7 @@ function ExperienceModal({
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet">
       <KeyboardAvoidingView
         className="flex-1 bg-white"
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior={KEYBOARD_BEHAVIOR}
       >
       <View
         className="w-full flex-1 self-center px-6 pt-6"
