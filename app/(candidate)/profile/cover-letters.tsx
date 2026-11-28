@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, Alert, KeyboardAvoidingView, Platform } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, Alert, KeyboardAvoidingView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { Button, Input, Card, Badge, EmptyState, LoadingSpinner } from "../../../src/components/ui";
@@ -13,6 +13,8 @@ import {
 } from "../../../src/hooks/useCoverLetters";
 import type { CoverLetter } from "../../../src/types/user";
 import { alertIfUpgradeRequired } from "../../../src/lib/apiErrors";
+import { StickyFooter } from "../../../src/components/ui/StickyFooter";
+import { KEYBOARD_BEHAVIOR } from "../../../src/lib/keyboard";
 
 export default function CoverLettersScreen() {
   const insets = useSafeAreaInsets();
@@ -63,11 +65,11 @@ export default function CoverLettersScreen() {
 
   if (editing) {
     return (
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1 bg-background">
+      <KeyboardAvoidingView behavior={KEYBOARD_BEHAVIOR} className="flex-1 bg-background">
         <View style={{ paddingTop: insets.top }}>
           <ScreenHeader title={editing === "new" ? "New Cover Letter" : "Edit Cover Letter"} onBack={() => setEditing(null)} />
         </View>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 120 }} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
           <Input label="Name" value={name} onChangeText={setName} placeholder="e.g. Default, Design roles" />
           <Input
             label="Content"
@@ -79,9 +81,9 @@ export default function CoverLettersScreen() {
             placeholder="Write your cover letter..."
           />
         </ScrollView>
-        <View className="absolute inset-x-0 bottom-0 border-t border-border bg-surface px-4 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
+        <StickyFooter>
           <Button title="Save" loading={create.isPending || update.isPending} onPress={save} />
-        </View>
+        </StickyFooter>
       </KeyboardAvoidingView>
     );
   }
@@ -112,13 +114,13 @@ export default function CoverLettersScreen() {
                 {l.is_default && <Badge text="Default" variant="primary" />}
               </View>
               <Text className="text-sm text-ink-muted" numberOfLines={2}>{l.content}</Text>
-              <View className="mt-3 flex-row items-center">
-                <TouchableOpacity className="mr-5 flex-row items-center" onPress={() => openEdit(l)}>
+              <View className="mt-3 flex-row flex-wrap items-center gap-x-5 gap-y-2">
+                <TouchableOpacity className="flex-row items-center" onPress={() => openEdit(l)}>
                   <Ionicons name="create-outline" size={16} color="#3A4F64" />
                   <Text className="ml-1 text-sm text-ink-soft">Edit</Text>
                 </TouchableOpacity>
                 {!l.is_default && (
-                  <TouchableOpacity className="mr-5 flex-row items-center" onPress={() => setDefault.mutate(l.id)}>
+                  <TouchableOpacity className="flex-row items-center" onPress={() => setDefault.mutate(l.id)}>
                     <Ionicons name="star-outline" size={16} color="#3A4F64" />
                     <Text className="ml-1 text-sm text-ink-soft">Set default</Text>
                   </TouchableOpacity>

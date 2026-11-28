@@ -7,6 +7,8 @@ import {
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -16,6 +18,8 @@ import { useConsentStore } from "../../stores/consentStore";
 import { AiConsentModal } from "./AiConsentModal";
 import { ReportAiContent } from "./ReportAiContent";
 import type { GenerateJobDescriptionResult } from "../../types/ai";
+import { MAX_CONTENT_WIDTH } from "../../theme/layout";
+import { KEYBOARD_BEHAVIOR } from "../../lib/keyboard";
 
 /**
  * Bottom-sheet modal for generating a job posting from a short prompt.
@@ -94,7 +98,14 @@ export function AIGenerateModal({
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet">
-      <View className="flex-1 bg-white">
+      {/* pageSheet only exists on iOS; on Android the modal is full screen
+          and edge-to-edge, so it needs the status-bar inset. */}
+      <KeyboardAvoidingView
+        behavior={KEYBOARD_BEHAVIOR}
+        className="flex-1 bg-white"
+        style={{ paddingTop: Platform.OS === "android" ? insets.top : 0 }}
+      >
+      <View className="w-full flex-1 self-center bg-white" style={{ maxWidth: MAX_CONTENT_WIDTH }}>
         <View className="flex-row items-center justify-between border-b border-border px-4 py-3">
           <View className="flex-row items-center">
             <Ionicons name="sparkles" size={18} color="#0064EC" />
@@ -212,19 +223,20 @@ export function AIGenerateModal({
             className="border-t border-border px-4 pt-3"
             style={{ paddingBottom: insets.bottom + 24 }}
           >
-            <View className="flex-row gap-3">
+            <View className="flex-row flex-wrap gap-3">
               <Button
                 title="Regenerate"
                 variant="outline"
-                style={{ flex: 1 }}
+                style={{ flexGrow: 1, flexBasis: 140 }}
                 loading={loading}
                 onPress={handleGenerate}
               />
-              <Button title="Use this" style={{ flex: 1 }} onPress={handleAccept} />
+              <Button title="Use this" style={{ flexGrow: 1, flexBasis: 140 }} onPress={handleAccept} />
             </View>
           </View>
         )}
       </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

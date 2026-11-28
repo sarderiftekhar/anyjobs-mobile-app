@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { View, Text, ScrollView, KeyboardAvoidingView, Platform, Alert } from "react-native";
+import { View, Text, ScrollView, KeyboardAvoidingView, Alert } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Input } from "../../../../src/components/ui";
@@ -13,6 +13,8 @@ import {
   useUpdatePreferences,
   useUpdatePrivacy,
 } from "../../../../src/hooks/useProfile";
+import { StickyFooter } from "../../../../src/components/ui/StickyFooter";
+import { KEYBOARD_BEHAVIOR } from "../../../../src/lib/keyboard";
 
 const JOB_TYPES = ["full_time", "part_time", "contract", "freelance", "internship", "temporary"];
 const WORK_ARRANGEMENTS = ["on_site", "remote", "hybrid"];
@@ -136,7 +138,7 @@ export default function ProfileSectionEditor() {
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior={KEYBOARD_BEHAVIOR}
       className="flex-1 bg-background"
     >
       <View style={{ paddingTop: insets.top }} className="bg-background">
@@ -144,7 +146,7 @@ export default function ProfileSectionEditor() {
       </View>
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 120 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: 24 }}
         keyboardShouldPersistTaps="handled"
       >
         {section === "basic-info" && (
@@ -227,12 +229,9 @@ export default function ProfileSectionEditor() {
         )}
       </ScrollView>
 
-      <View
-        className="absolute inset-x-0 bottom-0 border-t border-border bg-surface px-4 pt-3"
-        style={{ paddingBottom: insets.bottom + 12 }}
-      >
+      <StickyFooter>
         <Button title="Save changes" loading={saving} onPress={onSave} />
-      </View>
+      </StickyFooter>
     </KeyboardAvoidingView>
   );
 }

@@ -7,6 +7,8 @@ import {
   TextInput,
   Alert,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  useWindowDimensions,
 } from "react-native";
 import { useLocalSearchParams, router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -29,6 +31,9 @@ import {
 import { alertIfUpgradeRequired, validationErrors } from "../../../src/lib/apiErrors";
 import { applyButtonTitle, openOutsideApply } from "../../../src/lib/applyRoute";
 import type { ScreeningAnswer } from "../../../src/types/job";
+import { StickyFooter } from "../../../src/components/ui/StickyFooter";
+import { KEYBOARD_BEHAVIOR } from "../../../src/lib/keyboard";
+import { appendFile } from "../../../src/lib/formFile";
 
 type PickedDoc = { uri: string; name: string; type: string; size?: number };
 
@@ -68,6 +73,7 @@ const REMOTE_PREFERENCES = [
 export default function ApplyScreen() {
   const { jobId } = useLocalSearchParams<{ jobId: string }>();
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
   const parsedJobId = jobId ? parseInt(jobId, 10) : NaN;
   const user = useAuthStore((s) => s.user);
 
@@ -144,11 +150,11 @@ export default function ApplyScreen() {
       }
 
       const formData = new FormData();
-      formData.append("cv", {
+      await appendFile(formData, "cv", {
         uri: asset.uri,
         name: asset.name,
         type: asset.mimeType ?? "application/octet-stream",
-      } as any);
+      });
 
       const uploaded = await uploadCvMutation.mutateAsync(formData);
       if (uploaded?.id) setSelectedCvId(uploaded.id);
@@ -236,9 +242,9 @@ export default function ApplyScreen() {
             }
           }
         }
-        documents.forEach((d) =>
-          fd.append("documents[]", { uri: d.uri, name: d.name, type: d.type } as any),
-        );
+        for (const d of documents) {
+          await appendFile(fd, "documents[]", d);
+        }
         await applicationsApi.applyWithFiles(fd);
       } else {
         await applyMutation.mutateAsync({
@@ -298,7 +304,10 @@ export default function ApplyScreen() {
   // Already applied screen
   if (job?.has_applied && !submitted) {
     return (
-      <View style={{ flex: 1, backgroundColor: "#fff", paddingTop: insets.top, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }}>
+      <ScrollView
+        style={{ flex: 1, backgroundColor: "#fff" }}
+        contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }}
+      >
         <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: "#FFF7ED", alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
           <Ionicons name="information-circle" size={48} color="#F59E0B" />
         </View>
@@ -323,7 +332,7 @@ export default function ApplyScreen() {
         >
           <Text style={{ color: "#0064EC", fontSize: 14, fontWeight: "600" }}>View My Applications</Text>
         </TouchableOpacity>
-      </View>
+      </ScrollView>
     );
   }
 
@@ -332,7 +341,10 @@ export default function ApplyScreen() {
   if (job?.apply_route && job.apply_route.kind !== "in_app" && !submitted) {
     const route = job.apply_route;
     return (
-      <View style={{ flex: 1, backgroundColor: "#fff", paddingTop: insets.top, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }}>
+      <ScrollView
+        style={{ flex: 1, backgroundColor: "#fff" }}
+        contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }}
+      >
         <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: "#EFF6FF", alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
           <Ionicons name={route.kind === "email" ? "mail" : "open-outline"} size={40} color="#0064EC" />
         </View>
@@ -358,14 +370,17 @@ export default function ApplyScreen() {
         >
           <Text style={{ color: "#0064EC", fontSize: 14, fontWeight: "600" }}>Back to job</Text>
         </TouchableOpacity>
-      </View>
+      </ScrollView>
     );
   }
 
   // Success screen
   if (submitted) {
     return (
-      <View style={{ flex: 1, backgroundColor: "#fff", paddingTop: insets.top, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }}>
+      <ScrollView
+        style={{ flex: 1, backgroundColor: "#fff" }}
+        contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }}
+      >
         <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: "#F0FDF4", alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
           <Ionicons name="checkmark-circle" size={48} color="#22C55E" />
         </View>
@@ -387,12 +402,12 @@ export default function ApplyScreen() {
         >
           <Text style={{ color: "#0064EC", fontSize: 14, fontWeight: "600" }}>View My Applications</Text>
         </TouchableOpacity>
-      </View>
+      </ScrollView>
     );
   }
 
   return (
-    <View className="flex-1 bg-white" style={{ paddingTop: insets.top }}>
+    <KeyboardAvoidingView behavior={KEYBOARD_BEHAVIOR} className="flex-1 bg-white" style={{ paddingTop: insets.top }}>
       {/* Header */}
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: "#E5E7EB", paddingHorizontal: 16, paddingVertical: 12 }}>
         <TouchableOpacity
@@ -427,11 +442,16 @@ export default function ApplyScreen() {
           <Text className="text-sm font-semibold text-ink" numberOfLines={1}>
             {job.title}
           </Text>
-          <Text className="text-xs text-ink-muted">{job.company.name}</Text>
+          <Text className="text-xs text-ink-muted" numberOfLines={1}>{job.company.name}</Text>
         </View>
       )}
 
-      <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: 32 }}>
+      <ScrollView
+        className="flex-1 px-4"
+        contentContainerStyle={{ paddingBottom: 32 }}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
+      >
         {/* Step: Select CV */}
         {step === "cv" && (
           <View className="pt-6">
@@ -550,6 +570,9 @@ export default function ApplyScreen() {
 
             <TextInput
               className="mt-4 min-h-[200px] rounded-md border border-border bg-gray-50 p-4 text-sm text-ink"
+              // Long letters scroll inside the field instead of pushing the
+              // caret under the keyboard.
+              style={{ maxHeight: Math.max(200, windowHeight * 0.4) }}
               multiline
               textAlignVertical="top"
               placeholder="Write your cover letter here... Explain why you're a great fit for this role."
@@ -725,11 +748,8 @@ export default function ApplyScreen() {
         </View>
       )}
 
-      {/* Bottom navigation — stacked, kept well above the system nav */}
-      <View
-        className="border-t border-border bg-white px-4 pt-4"
-        style={{ paddingBottom: insets.bottom + 48 }}
-      >
+      {/* Bottom navigation — stacked, kept above the system nav and the keyboard */}
+      <StickyFooter style={{ paddingTop: 16 }}>
         <View style={{ alignSelf: "center", width: "100%", maxWidth: 480, gap: 10 }}>
           {currentIndex < steps.length - 1 ? (
             <Button
@@ -753,7 +773,7 @@ export default function ApplyScreen() {
             />
           )}
         </View>
-      </View>
-    </View>
+      </StickyFooter>
+    </KeyboardAvoidingView>
   );
 }

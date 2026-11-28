@@ -55,7 +55,7 @@ export function ApplicationCard({ application, index = 0, animated = true }: App
         </Text>
 
         {/* Status badge */}
-        <View className="mt-2">
+        <View className="mt-2 flex-row">
           <Badge text={statusConfig.label} variant={statusConfig.variant} />
         </View>
 

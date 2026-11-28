@@ -70,10 +70,14 @@ export function ChipInput({
           {value.map((item) => (
             <TouchableOpacity
               key={item}
-              className="flex-row items-center rounded-full bg-primary-light px-3 py-1.5"
+              // max-w-full + a shrinking label keep the remove icon on screen
+              // for long entries.
+              className="max-w-full flex-row items-center rounded-full bg-primary-light px-3 py-1.5"
               onPress={() => remove(item)}
+              accessibilityRole="button"
+              accessibilityLabel={`Remove ${item}`}
             >
-              <Text className="text-sm font-medium text-primary">{item}</Text>
+              <Text className="shrink text-sm font-medium text-primary" numberOfLines={1}>{item}</Text>
               <Ionicons
                 name="close"
                 size={15}

@@ -214,10 +214,12 @@ const s = StyleSheet.create({
     fontSize: 16,
   },
   dropdown: {
-    position: "absolute",
-    top: "100%",
-    left: 0,
-    right: 0,
+    // Android only delivers touches inside a view's parent bounds, so a list
+    // hanging below the input would show but ignore taps. There it sits in
+    // normal flow (pushing content down); elsewhere it floats over content.
+    ...(Platform.OS === "android"
+      ? { position: "relative" as const }
+      : { position: "absolute" as const, top: "100%" as const, left: 0, right: 0 }),
     marginTop: 6,
     backgroundColor: "#FFFFFF",
     borderRadius: 16,

@@ -9,10 +9,12 @@ import { MatchScoreCard } from "../../../src/components/ai/MatchScoreCard";
 import { formatDistanceToNow } from "date-fns";
 import { applyButtonTitle, openOutsideApply } from "../../../src/lib/applyRoute";
 import { config } from "../../../src/constants/config";
+import { useBottomBarPadding } from "../../../src/hooks/useBottomBarPadding";
 
 export default function JobDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
+  const bottomBarPadding = useBottomBarPadding();
   const jobId = parseInt(id!, 10);
 
   const { data: job, isLoading, isError } = useJobDetail(jobId);
@@ -159,34 +161,34 @@ export default function JobDetailScreen() {
         >
           <View className="flex-row items-center">
             <Ionicons name="location-outline" size={16} color="#6B7F94" />
-            <Text className="ml-1.5 text-sm text-ink-soft">{job.location}</Text>
+            <Text className="ml-1.5 flex-1 text-sm text-ink-soft">{job.location}</Text>
           </View>
           <View className="mt-2 flex-row items-center">
             <Ionicons name="briefcase-outline" size={16} color="#6B7F94" />
-            <Text className="ml-1.5 text-sm text-ink-soft">
+            <Text className="ml-1.5 flex-1 text-sm text-ink-soft">
               {job.job_type.join(", ")} · {job.work_arrangement}
             </Text>
           </View>
           {salaryText && (
             <View className="mt-2 flex-row items-center">
               <Ionicons name="cash-outline" size={16} color="#0064EC" />
-              <Text className="ml-1.5 text-sm font-semibold text-ink">{salaryText}</Text>
+              <Text className="ml-1.5 flex-1 text-sm font-semibold text-ink">{salaryText}</Text>
             </View>
           )}
           {job.experience_level && (
             <View className="mt-2 flex-row items-center">
               <Ionicons name="trending-up-outline" size={16} color="#6B7F94" />
-              <Text className="ml-1.5 text-sm text-ink-soft">{job.experience_level}</Text>
+              <Text className="ml-1.5 flex-1 text-sm text-ink-soft">{job.experience_level}</Text>
             </View>
           )}
           <View className="mt-2 flex-row items-center">
             <Ionicons name="calendar-outline" size={16} color="#6B7F94" />
-            <Text className="ml-1.5 text-sm text-ink-soft">Posted {postedAgo}</Text>
+            <Text className="ml-1.5 flex-1 text-sm text-ink-soft">Posted {postedAgo}</Text>
           </View>
           {job.application_deadline && (
             <View className="mt-2 flex-row items-center">
               <Ionicons name="alarm-outline" size={16} color="#EF4444" />
-              <Text className="ml-1.5 text-sm text-danger">
+              <Text className="ml-1.5 flex-1 text-sm text-danger">
                 Deadline: {new Date(job.application_deadline).toLocaleDateString()}
               </Text>
             </View>
@@ -246,9 +248,9 @@ export default function JobDetailScreen() {
           <View className="mt-6">
             <Text className="text-lg font-semibold text-ink">Benefits</Text>
             {job.benefits.map((benefit, i) => (
-              <View key={i} className="mt-2 flex-row items-center">
-                <Ionicons name="checkmark-circle" size={16} color="#22C55E" />
-                <Text className="ml-2 text-sm text-ink-muted">{benefit}</Text>
+              <View key={i} className="mt-2 flex-row items-start">
+                <Ionicons name="checkmark-circle" size={16} color="#22C55E" style={{ marginTop: 2 }} />
+                <Text className="ml-2 flex-1 text-sm text-ink-muted">{benefit}</Text>
               </View>
             ))}
           </View>
@@ -277,7 +279,7 @@ export default function JobDetailScreen() {
       {/* Sticky apply bar */}
       <View
         className="border-t border-border bg-white px-4 pt-4"
-        style={{ paddingBottom: insets.bottom + 48 }}
+        style={{ paddingBottom: bottomBarPadding }}
       >
        <View style={{ alignSelf: "center", width: "100%", maxWidth: 480 }}>
         {job.has_applied ? (
@@ -292,9 +294,13 @@ export default function JobDetailScreen() {
             <Text className="text-xs font-semibold uppercase text-ink-muted">
               How to apply
             </Text>
-            <Text className="mt-1 text-sm text-ink">
-              {job.apply_route.instructions || "Follow the employer's application instructions in the job description."}
-            </Text>
+            {/* Long instructions scroll inside the box so the bar can't
+                squeeze the job details off the screen. */}
+            <ScrollView style={{ maxHeight: 120 }} nestedScrollEnabled>
+              <Text className="mt-1 text-sm text-ink">
+                {job.apply_route.instructions || "Follow the employer's application instructions in the job description."}
+              </Text>
+            </ScrollView>
           </View>
         ) : job.apply_route && job.apply_route.kind !== "in_app" ? (
           <Button

@@ -47,10 +47,10 @@ export default function EmployerMessagesScreen() {
               <Avatar name={item.participant.name} uri={item.participant.avatar_url} size="md" />
               <View className="ml-3 flex-1">
                 <View className="flex-row items-center justify-between">
-                  <Text className="text-sm font-semibold text-ink" numberOfLines={1}>
+                  <Text className="mr-2 flex-1 text-sm font-semibold text-ink" numberOfLines={1}>
                     {item.participant.name}
                   </Text>
-                  <Text className="text-[10px] text-ink-muted">
+                  <Text className="shrink-0 text-[10px] text-ink-muted">
                     {formatDistanceToNow(new Date(item.updated_at), { addSuffix: true })}
                   </Text>
                 </View>
@@ -64,7 +64,7 @@ export default function EmployerMessagesScreen() {
                 )}
               </View>
               {item.unread_count > 0 && (
-                <View className="ml-2 h-5 w-5 items-center justify-center rounded-full bg-primary">
+                <View className="ml-2 h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1">
                   <Text className="text-[10px] font-bold text-white">{item.unread_count}</Text>
                 </View>
               )}

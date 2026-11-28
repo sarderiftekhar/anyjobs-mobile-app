@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, Alert } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, Alert, KeyboardAvoidingView } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -9,6 +9,8 @@ import { ScreenHeader, ChipSelect } from "../../../src/components/form";
 import { profileApi } from "../../../src/api/profile";
 import { publicApiClient } from "../../../src/api/client";
 import type { Country } from "../../../src/types/profileExtras";
+import { StickyFooter } from "../../../src/components/ui/StickyFooter";
+import { KEYBOARD_BEHAVIOR } from "../../../src/lib/keyboard";
 
 const MAX_ROWS = 10; // backend limit for both lists
 
@@ -83,7 +85,7 @@ export default function WorkAuthorisationScreen() {
   };
 
   return (
-    <View className="flex-1 bg-background">
+    <KeyboardAvoidingView behavior={KEYBOARD_BEHAVIOR} className="flex-1 bg-background">
       <View style={{ paddingTop: insets.top }}>
         <ScreenHeader title="Where you can work" />
       </View>
@@ -100,7 +102,7 @@ export default function WorkAuthorisationScreen() {
         />
       ) : (
         <ScrollView
-          contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 120 }}
+          contentContainerStyle={{ padding: 16, paddingBottom: 24 }}
           keyboardShouldPersistTaps="handled"
         >
           <Text className="mb-4 text-sm leading-5 text-ink-muted">
@@ -163,7 +165,7 @@ export default function WorkAuthorisationScreen() {
               className="mb-2 flex-row items-center justify-between rounded-xl border border-border bg-white px-4"
               style={{ minHeight: 48 }}
             >
-              <Text className="text-sm text-ink">{countryName(id) || `Country #${id}`}</Text>
+              <Text className="flex-1 pr-2 text-sm text-ink" numberOfLines={2}>{countryName(id) || `Country #${id}`}</Text>
               <TouchableOpacity
                 onPress={() => setRelocation((arr) => arr.filter((x) => x !== id))}
                 hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
@@ -187,13 +189,10 @@ export default function WorkAuthorisationScreen() {
       )}
 
       {!isLoading && !isError && (
-        <View
-          className="absolute inset-x-0 bottom-0 border-t border-border bg-surface px-4 pt-3"
-          style={{ paddingBottom: insets.bottom + 12 }}
-        >
+        <StickyFooter>
           <Button title="Save" loading={save.isPending} onPress={onSave} />
-        </View>
+        </StickyFooter>
       )}
-    </View>
+    </KeyboardAvoidingView>
   );
 }

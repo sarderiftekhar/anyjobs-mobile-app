@@ -161,10 +161,15 @@ export function TagInput({
           {value.map((tag) => (
             <View
               key={tag}
-              className="mb-2 mr-2 flex-row items-center rounded-full bg-primary/10 px-3 py-1.5"
+              className="mb-2 mr-2 max-w-full flex-row items-center rounded-full bg-primary/10 px-3 py-1.5"
             >
-              <Text className="mr-1 text-sm font-medium text-primary">{tag}</Text>
-              <TouchableOpacity onPress={() => onChange(value.filter((t) => t !== tag))}>
+              <Text className="mr-1 shrink text-sm font-medium text-primary" numberOfLines={1}>{tag}</Text>
+              <TouchableOpacity
+                onPress={() => onChange(value.filter((t) => t !== tag))}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                accessibilityRole="button"
+                accessibilityLabel={`Remove ${tag}`}
+              >
                 <Ionicons name="close-circle" size={16} color={colors.primary.DEFAULT} />
               </TouchableOpacity>
             </View>

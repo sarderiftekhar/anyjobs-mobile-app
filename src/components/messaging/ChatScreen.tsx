@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import {
-  View, Text, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Alert, Pressable,
+  View, Text, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Alert, Pressable, Keyboard,
 } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -14,6 +14,7 @@ import { format } from "date-fns";
 import { safetyApi } from "../../api/safety";
 import { ReportSheet } from "../safety/ReportSheet";
 import { USER_REPORT_REASONS } from "../safety/useUserSafety";
+import { KEYBOARD_BEHAVIOR } from "../../lib/keyboard";
 
 interface ChatScreenProps {
   conversationId: number;
@@ -73,10 +74,30 @@ export function ChatScreenComponent({ conversationId }: ChatScreenProps) {
   const { data } = useQuery({
     queryKey: ["messages", conversationId],
     queryFn: () => messagesApi.getMessages(conversationId).then((r) => r.data),
-    refetchInterval: 5000, // Poll every 5s for new messages
+    // Poll every 5s for new messages, but stop if the conversation can't load.
+    refetchInterval: (query) => (query.state.status === "error" ? false : 5000),
   });
 
-  const messages = useMemo(() => [...(data?.data ?? [])].reverse(), [data]);
+  // The list is `inverted`, so it needs newest-first: item 0 renders at the
+  // bottom, next to the input. Sort explicitly rather than trusting API order.
+  const messages = useMemo(
+    () =>
+      [...(data?.data ?? [])].sort(
+        (a, b) =>
+          new Date(b.sent_at).getTime() - new Date(a.sent_at).getTime() || b.id - a.id
+      ),
+    [data]
+  );
+
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+  useEffect(() => {
+    const show = Keyboard.addListener("keyboardDidShow", () => setKeyboardOpen(true));
+    const hide = Keyboard.addListener("keyboardDidHide", () => setKeyboardOpen(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
 
   const sendMessage = useMutation({
     mutationFn: (messageText: string) => messagesApi.sendMessage(conversationId, messageText),
@@ -109,7 +130,7 @@ export function ChatScreenComponent({ conversationId }: ChatScreenProps) {
   return (
     <KeyboardAvoidingView
       className="flex-1 bg-white"
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior={KEYBOARD_BEHAVIOR}
       keyboardVerticalOffset={0}
     >
       {/* Messages */}
@@ -132,11 +153,15 @@ export function ChatScreenComponent({ conversationId }: ChatScreenProps) {
       {/* Input bar */}
       <View
         className="flex-row items-end border-t border-border bg-white px-3 py-2"
-        style={{ paddingBottom: Math.max(insets.bottom, 8) }}
+        // The home-indicator inset is only needed while the keyboard is closed.
+        style={{ paddingBottom: keyboardOpen ? 8 : Math.max(insets.bottom, 8) }}
       >
-        <View className="flex-1 max-h-[120px] rounded-2xl border border-border bg-gray-50 px-4 py-2">
+        <View className="flex-1 rounded-2xl border border-border bg-gray-50 px-4 py-2">
           <TextInput
             className="text-base text-ink"
+            // Cap the input itself so long drafts scroll inside it instead of
+            // growing over the message list.
+            style={{ maxHeight: 104 }}
             placeholder="Type a message..."
             placeholderTextColor="#9CA3AF"
             value={text}

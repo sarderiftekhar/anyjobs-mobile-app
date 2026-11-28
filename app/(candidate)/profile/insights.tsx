@@ -64,7 +64,7 @@ export default function InsightsScreen() {
             </Card>
           )}
 
-          {(skills?.top_skills?.length || skills?.skill_gaps?.length) && (
+          {!!(skills?.top_skills?.length || skills?.skill_gaps?.length) && (
             <Card className="mb-3" delay={60}>
               <Text className="text-base font-bold text-ink">Skills</Text>
               {skills?.top_skills?.length ? (
@@ -82,7 +82,7 @@ export default function InsightsScreen() {
             </Card>
           )}
 
-          {(competitiveness?.strengths?.length || competitiveness?.improvement_areas?.length) && (
+          {!!(competitiveness?.strengths?.length || competitiveness?.improvement_areas?.length) && (
             <Card className="mb-3" delay={120}>
               <Text className="text-base font-bold text-ink">Competitiveness</Text>
               {competitiveness?.strengths?.length ? (

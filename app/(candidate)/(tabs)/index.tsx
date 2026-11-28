@@ -15,6 +15,7 @@ import BottomSheet from "@gorhom/bottom-sheet";
 import { useAuthStore } from "../../../src/stores/authStore";
 import { useJobSearch, useSaveJob, useUnsaveJob } from "../../../src/hooks/useJobs";
 import { useUnreadNotificationCount } from "../../../src/hooks/useNotifications";
+import { useCandidateTabBar } from "../../../src/hooks/useCandidateTabBar";
 import { SearchBar, LocationInput } from "../../../src/components/ui";
 import { JobCard, FilterModal } from "../../../src/components/job";
 import { LoadingSpinner, EmptyState } from "../../../src/components/ui";
@@ -31,6 +32,7 @@ const QUICK_FILTERS: { label: string; key: string; value: Partial<JobFilters> }[
 
 export default function JobFeedScreen() {
   const insets = useSafeAreaInsets();
+  const tabBar = useCandidateTabBar();
   const user = useAuthStore((s) => s.user);
   const filterSheetRef = useRef<BottomSheet>(null) as React.RefObject<BottomSheet>;
 
@@ -229,7 +231,7 @@ export default function JobFeedScreen() {
             />
           )}
           keyExtractor={(item) => item.id.toString()}
-          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20, backgroundColor: "#F6F8FB" }}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: tabBar.height + 20, backgroundColor: "#F6F8FB" }}
           showsVerticalScrollIndicator={false}
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.5}
@@ -250,6 +252,7 @@ export default function JobFeedScreen() {
         filters={queryFilters}
         onApply={handleApplyFilters}
         resultCount={data?.pages[0]?.meta.total}
+        bottomOffset={tabBar.height}
       />
     </View>
   );
@@ -322,6 +325,7 @@ const hs = StyleSheet.create({
   },
   chipsRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 8,
     marginTop: 16,
   },

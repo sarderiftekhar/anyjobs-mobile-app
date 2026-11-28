@@ -9,6 +9,7 @@ import { useApplicants, useUpdateApplicantStatus } from "../../../src/hooks/useE
 import { Avatar, Badge, Button, Card, EmptyState, LoadingSpinner } from "../../../src/components/ui";
 import type { Applicant } from "../../../src/api/employer";
 import { PressableScale } from "../../../src/components/animation/PressableScale";
+import { useMessageCandidate } from "../../../src/hooks/useMessageCandidate";
 import { MAX_ANIMATED_INDEX, staggerDelay } from "../../../src/components/animation/entrance";
 
 const STATUS_TABS = [
@@ -20,6 +21,7 @@ const STATUS_TABS = [
 ];
 
 function ApplicantCard({ applicant, index = 0 }: { applicant: Applicant; index?: number }) {
+  const startChat = useMessageCandidate();
   const updateStatus = useUpdateApplicantStatus();
 
   const handleAction = (status: string) => {
@@ -54,14 +56,14 @@ function ApplicantCard({ applicant, index = 0 }: { applicant: Applicant; index?:
               {applicant.candidate.title ?? "Candidate"}
             </Text>
             {applicant.candidate.location && (
-              <Text className="text-xs text-ink-muted">{applicant.candidate.location}</Text>
+              <Text className="text-xs text-ink-muted" numberOfLines={1}>{applicant.candidate.location}</Text>
             )}
           </View>
         </View>
 
         {/* Job + match */}
         <View className="mt-2 flex-row items-center justify-between">
-          <Text className="text-xs text-ink-muted">For: {applicant.job_title}</Text>
+          <Text className="mr-2 flex-1 text-xs text-ink-muted" numberOfLines={1}>For: {applicant.job_title}</Text>
           <View className="flex-row items-center">
             <Ionicons name="star" size={14} color="#F59E0B" />
             <Text className="ml-1 text-sm font-bold text-primary">{applicant.match_score}%</Text>
@@ -95,7 +97,8 @@ function ApplicantCard({ applicant, index = 0 }: { applicant: Applicant; index?:
           )}
           <PressableScale
             className="items-center justify-center rounded-md border border-border px-3 py-2"
-            onPress={() => router.push(`/(employer)/chat/${applicant.candidate.id}`)}
+            onPress={() => startChat.mutate(applicant.candidate.id)}
+            disabled={startChat.isPending}
             scaleTo={0.9}
             accessibilityRole="button"
             accessibilityLabel="Message candidate"

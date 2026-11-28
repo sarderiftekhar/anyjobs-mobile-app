@@ -77,8 +77,13 @@ export default function EmployerTabLayout() {
           shadowRadius: 12,
           elevation: 8,
         },
+        // "Dashboard"/"Applicants" must fit a fifth of a 320pt screen: same
+        // label size as the candidate bar, no side padding on the items, and
+        // no system font scaling inside this fixed-height bar.
+        tabBarAllowFontScaling: false,
+        tabBarItemStyle: { paddingHorizontal: 0 },
         tabBarLabelStyle: {
-          fontSize: 11,
+          fontSize: 10,
           fontWeight: "700",
           marginTop: -2,
         },

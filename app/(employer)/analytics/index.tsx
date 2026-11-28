@@ -66,15 +66,17 @@ function BarChart({ data, color = "#0064EC" }: { data: TimeSeriesPoint[]; color?
     );
   }
   const max = Math.max(...data.map((d) => d.value), 1);
+  // 90 daily bars with fixed 4pt gaps are wider than the card, which leaves
+  // the bars no width at all: drop the gaps on dense ranges.
   return (
     <View className="mt-2">
-      <View className="h-32 flex-row items-end gap-1">
+      <View className={`h-32 flex-row items-end ${data.length > 30 ? "" : "gap-1"}`}>
         {data.map((p, i) => {
           const h = Math.max(4, (p.value / max) * 120);
           return (
             <View key={p.date + i} className="flex-1 items-center">
               <View
-                style={{ height: h, backgroundColor: color, width: "100%", borderRadius: 3, opacity: 0.8 }}
+                style={{ height: h, backgroundColor: color, width: "100%", borderRadius: data.length > 30 ? 1 : 3, opacity: 0.8 }}
               />
             </View>
           );
@@ -117,7 +119,7 @@ export default function AnalyticsDashboardScreen() {
       </View>
 
       {/* Range tabs */}
-      <View className="flex-row gap-2 px-4 py-3">
+      <View className="flex-row flex-wrap gap-2 px-4 py-3">
         {(["7d", "30d", "90d"] as Range[]).map((r) => (
           <TouchableOpacity
             key={r}

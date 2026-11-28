@@ -5,7 +5,6 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
-  Modal,
   TextInput,
   Linking,
 } from "react-native";
@@ -20,6 +19,8 @@ import {
   useStartInterview,
 } from "../../../src/hooks/useInterviews";
 import type { InterviewStatus } from "../../../src/types/interview";
+import { KeyboardDialog } from "../../../src/components/ui/KeyboardDialog";
+import { useBottomBarPadding } from "../../../src/hooks/useBottomBarPadding";
 
 const statusVariant = (s: InterviewStatus) =>
   s === "completed"
@@ -33,6 +34,7 @@ const statusVariant = (s: InterviewStatus) =>
 export default function InterviewDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
+  const bottomBarPadding = useBottomBarPadding(8);
   const interviewId = parseInt(id!, 10);
 
   const { data: interview, isLoading } = useInterview(interviewId);
@@ -218,7 +220,7 @@ export default function InterviewDetailScreen() {
       {/* Actions */}
       <View
         className="border-t border-border bg-white px-4 py-3"
-        style={{ paddingBottom: insets.bottom + 8 }}
+        style={{ paddingBottom: bottomBarPadding }}
       >
         <View className="flex-row gap-2">
           {canStart && (
@@ -260,14 +262,7 @@ export default function InterviewDetailScreen() {
       </View>
 
       {/* Cancel modal */}
-      <Modal
-        visible={cancelOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setCancelOpen(false)}
-      >
-        <View className="flex-1 items-center justify-center bg-black/50 px-6">
-          <View className="w-full rounded-2xl bg-white p-5">
+      <KeyboardDialog visible={cancelOpen} onRequestClose={() => setCancelOpen(false)}>
             <Text className="mb-2 text-lg font-semibold text-ink">
               Cancel interview
             </Text>
@@ -299,9 +294,7 @@ export default function InterviewDetailScreen() {
                 onPress={onCancelSubmit}
               />
             </View>
-          </View>
-        </View>
-      </Modal>
+      </KeyboardDialog>
     </View>
   );
 }

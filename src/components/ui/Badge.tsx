@@ -24,11 +24,14 @@ export function Badge({ text, variant = "primary", size = "sm" }: BadgeProps) {
 
   return (
     <View
-      className={`rounded-full ${styles.bg} ${
+      // max-w-full + a one-line label: a long skill truncates inside its row
+      // instead of running off the screen.
+      className={`max-w-full rounded-full ${styles.bg} ${
         size === "sm" ? "px-2.5 py-0.5" : "px-3 py-1"
       }`}
     >
       <Text
+        numberOfLines={1}
         className={`font-semibold ${styles.text} ${
           size === "sm" ? "text-[11px]" : "text-xs"
         }`}

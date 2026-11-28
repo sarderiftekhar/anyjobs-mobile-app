@@ -7,6 +7,8 @@ import {
   Alert,
   Modal,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import Animated from "react-native-reanimated";
 import { router } from "expo-router";
@@ -28,7 +30,32 @@ import { Avatar, Card, Badge, Button } from "../../../src/components/ui";
 import { PressableScale } from "../../../src/components/animation/PressableScale";
 import { enterUp } from "../../../src/components/animation/entrance";
 import type { Experience, Education } from "../../../src/types/user";
+import { MAX_CONTENT_WIDTH } from "../../../src/theme/layout";
+import { useApplications } from "../../../src/hooks/useApplications";
+import { useSavedJobs } from "../../../src/hooks/useJobs";
+import { candidateExtrasApi } from "../../../src/api/candidateExtras";
+import { useQuery } from "@tanstack/react-query";
+
+/** Live counts for the profile stats row. */
+function useProfileStats() {
+  const applications = useApplications();
+  const saved = useSavedJobs();
+  // Same query key as the Interviews screen, so they share one cache entry.
+  const interviews = useQuery({
+    queryKey: ["candidate", "interviews"],
+    queryFn: () => candidateExtrasApi.interviews.list(),
+  });
+  return {
+    applications: applications.data?.pages[0]?.meta.total,
+    saved: saved.data?.length,
+    interviews: interviews.data
+      ? interviews.data.upcoming.length + interviews.data.awaiting.length
+      : undefined,
+  };
+}
 import { format } from "date-fns";
+import { useCandidateTabBar } from "../../../src/hooks/useCandidateTabBar";
+import { appendFile } from "../../../src/lib/formFile";
 
 function LinkRow({
   icon,
@@ -69,6 +96,7 @@ function ExperienceModal({
   onSave: (data: any) => void;
   isLoading: boolean;
 }) {
+  const insets = useSafeAreaInsets();
   const { control, handleSubmit, reset } = useForm({
     defaultValues: {
       title: "",
@@ -87,7 +115,19 @@ function ExperienceModal({
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet">
-      <View className="flex-1 bg-white p-6">
+      <KeyboardAvoidingView
+        className="flex-1 bg-white"
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
+      <View
+        className="w-full flex-1 self-center px-6 pt-6"
+        style={{
+          maxWidth: MAX_CONTENT_WIDTH,
+          // pageSheet only exists on iOS; on Android the modal is full screen.
+          paddingTop: Platform.OS === "android" ? insets.top + 24 : 24,
+          paddingBottom: insets.bottom + 16,
+        }}
+      >
         <View className="flex-row items-center justify-between">
           <Text className="text-xl font-bold text-ink">Add Experience</Text>
           <PressableScale onPress={onClose} scaleTo={0.88} accessibilityRole="button" accessibilityLabel="Close">
@@ -95,7 +135,7 @@ function ExperienceModal({
           </PressableScale>
         </View>
 
-        <ScrollView className="mt-6" showsVerticalScrollIndicator={false}>
+        <ScrollView className="mt-6" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <Controller
             control={control}
             name="title"
@@ -180,12 +220,31 @@ function ExperienceModal({
 
         <Button title="Save" loading={isLoading} onPress={handleSubmit(submit)} />
       </View>
+      </KeyboardAvoidingView>
     </Modal>
+  );
+}
+
+function Stat({ value, label }: { value: number | undefined; label: string }) {
+  return (
+    <View className="flex-1 items-center">
+      <Text className="text-2xl font-bold text-primary">{value ?? "–"}</Text>
+      <Text
+        className="mt-0.5 text-xs font-medium text-ink-muted"
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}
+      >
+        {label}
+      </Text>
+    </View>
   );
 }
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
+  const tabBar = useCandidateTabBar();
+  const stats = useProfileStats();
   const { user, logout } = useAuthStore();
   const updateProfile = useUpdateProfile();
   const addExperience = useAddExperience();
@@ -218,12 +277,12 @@ export default function ProfileScreen() {
       return;
     }
     const form = new FormData();
-    form.append("avatar", {
-      uri: asset.uri,
-      name: asset.fileName ?? asset.uri.split("/").pop() ?? "avatar.jpg",
-      type: asset.mimeType ?? "image/jpeg",
-    } as any);
     try {
+      await appendFile(form, "avatar", {
+        uri: asset.uri,
+        name: asset.fileName ?? asset.uri.split("/").pop() ?? "avatar.jpg",
+        type: asset.mimeType ?? "image/jpeg",
+      });
       await updateAvatar.mutateAsync(form);
     } catch (e: any) {
       Alert.alert("Upload failed", e?.response?.data?.message ?? "Please try again.");
@@ -285,7 +344,7 @@ export default function ProfileScreen() {
   return (
     <ScrollView
       className="flex-1 bg-background"
-      contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
+      contentContainerStyle={{ paddingBottom: tabBar.height + 32 }}
       showsVerticalScrollIndicator={false}
     >
       {/* Brand-tinted hero — avatar + identity */}
@@ -354,20 +413,11 @@ export default function ProfileScreen() {
         className="mx-4 flex-row rounded-2xl border border-border bg-surface p-4"
         style={{ shadowColor: "#1E3A8A", shadowOpacity: 0.06, shadowRadius: 14, shadowOffset: { width: 0, height: 3 }, elevation: 3 }}
       >
-        <View className="flex-1 items-center">
-          <Text className="text-2xl font-bold text-primary">0</Text>
-          <Text className="mt-0.5 text-xs font-medium text-ink-muted">Applications</Text>
-        </View>
+        <Stat value={stats.applications} label="Applications" />
         <View className="mx-2 w-px bg-border" />
-        <View className="flex-1 items-center">
-          <Text className="text-2xl font-bold text-primary">0</Text>
-          <Text className="mt-0.5 text-xs font-medium text-ink-muted">Saved</Text>
-        </View>
+        <Stat value={stats.saved} label="Saved" />
         <View className="mx-2 w-px bg-border" />
-        <View className="flex-1 items-center">
-          <Text className="text-2xl font-bold text-primary">0</Text>
-          <Text className="mt-0.5 text-xs font-medium text-ink-muted">Interviews</Text>
-        </View>
+        <Stat value={stats.interviews} label="Interviews" />
       </View>
       </Animated.View>
       </View>

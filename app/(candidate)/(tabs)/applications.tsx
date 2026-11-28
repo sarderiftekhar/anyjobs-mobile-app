@@ -17,6 +17,7 @@ import { EmptyState, LoadingSpinner } from "../../../src/components/ui";
 import { applicationsApi } from "../../../src/api/applications";
 import { PressableScale } from "../../../src/components/animation/PressableScale";
 import { listItemEntering } from "../../../src/components/animation/entrance";
+import { useCandidateTabBar } from "../../../src/hooks/useCandidateTabBar";
 
 function MessageButton({ id }: { id: number }) {
   const [loading, setLoading] = useState(false);
@@ -58,6 +59,7 @@ const STATUS_TABS: { key: string; label: string }[] = [
 
 export default function ApplicationsScreen() {
   const insets = useSafeAreaInsets();
+  const tabBar = useCandidateTabBar();
   const [activeTab, setActiveTab] = useState("all");
 
   const statusFilter = activeTab === "all" ? undefined : activeTab;
@@ -149,7 +151,7 @@ export default function ApplicationsScreen() {
             </Animated.View>
           )}
           keyExtractor={(item) => item.id.toString()}
-          contentContainerStyle={{ padding: 16 }}
+          contentContainerStyle={{ padding: 16, paddingBottom: tabBar.height + 16 }}
           showsVerticalScrollIndicator={false}
           onEndReached={() => hasNextPage && !isFetchingNextPage && fetchNextPage()}
           onEndReachedThreshold={0.5}

@@ -7,6 +7,8 @@ import {
   useWindowDimensions,
   TextInput,
   Keyboard,
+  KeyboardAvoidingView,
+  ScrollView,
 } from "react-native";
 import Animated from "react-native-reanimated";
 import { router } from "expo-router";
@@ -20,6 +22,7 @@ import { enterUp } from "../../src/components/animation/entrance";
 import { colors } from "../../src/theme/colors";
 import { config } from "../../src/constants/config";
 import { openExternalUrl } from "../../src/lib/openExternal";
+import { KEYBOARD_BEHAVIOR } from "../../src/lib/keyboard";
 
 const LOGO_ASPECT = 509 / 296; // assets/continentjobs-logo.png
 
@@ -62,6 +65,15 @@ export default function WelcomeScreen() {
         />
       </View>
 
+      {/* Scrolls only when it has to (keyboard open, large text, short
+          screen); otherwise the layout is unchanged. */}
+      <KeyboardAvoidingView behavior={KEYBOARD_BEHAVIOR} style={{ flex: 1 }}>
+      <ScrollView
+        contentContainerStyle={{ flexGrow: 1 }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        bounces={false}
+      >
       {/* Hero — logo centred inside the orbit halo, heading + search below */}
       <View className="flex-1 items-center justify-center px-6">
         <Animated.View
@@ -158,6 +170,8 @@ export default function WelcomeScreen() {
           </Text>
         </View>
       </Animated.View>
+      </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }

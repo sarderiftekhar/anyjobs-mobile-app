@@ -6,6 +6,7 @@ import { Button, Card } from "../../../src/components/ui";
 import { ScreenHeader, ToggleRow } from "../../../src/components/form";
 import { useAuthStore } from "../../../src/stores/authStore";
 import { useUpdateNotificationPreferences } from "../../../src/hooks/useProfile";
+import { StickyFooter } from "../../../src/components/ui/StickyFooter";
 
 const CATEGORIES: { key: string; label: string; description: string }[] = [
   { key: "job_matches", label: "New job matches", description: "Jobs that fit your profile" },
@@ -45,7 +46,7 @@ export default function NotificationSettingsScreen() {
       <View style={{ paddingTop: insets.top }}>
         <ScreenHeader title="Notifications" />
       </View>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 120 }}>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }}>
         <Text className="mb-2 text-xs font-semibold uppercase text-ink-muted">Channels</Text>
         <Card className="mb-4" animated={false}>
           <ToggleRow label="Email notifications" value={email} onValueChange={setEmail} />
@@ -65,9 +66,9 @@ export default function NotificationSettingsScreen() {
           ))}
         </Card>
       </ScrollView>
-      <View className="absolute inset-x-0 bottom-0 border-t border-border bg-surface px-4 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
+      <StickyFooter>
         <Button title="Save" loading={mutation.isPending} onPress={onSave} />
-      </View>
+      </StickyFooter>
     </View>
   );
 }

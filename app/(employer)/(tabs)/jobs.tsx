@@ -55,8 +55,8 @@ function EmployerJobCard({ job, index = 0 }: { job: EmployerJob; index?: number 
       <Text className="text-base font-semibold text-ink" numberOfLines={1}>
         {job.title}
       </Text>
-      <Text className="text-sm text-ink-muted">
-        {job.location} · {job.work_arrangement}
+      <Text className="text-sm text-ink-muted" numberOfLines={1}>
+        {[job.location, job.work_arrangement].filter(Boolean).join(" · ")}
       </Text>
 
       <View className="mt-2 flex-row items-center gap-2">
@@ -67,7 +67,7 @@ function EmployerJobCard({ job, index = 0 }: { job: EmployerJob; index?: number 
       </View>
 
       {/* Analytics */}
-      <View className="mt-3 flex-row gap-4">
+      <View className="mt-3 flex-row flex-wrap gap-x-4 gap-y-1">
         <View className="flex-row items-center">
           <Ionicons name="eye-outline" size={14} color="#6B7F94" />
           <Text className="ml-1 text-xs text-ink-muted">{job.views_count} views</Text>

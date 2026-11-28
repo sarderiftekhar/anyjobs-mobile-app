@@ -77,7 +77,7 @@ function ProfileAnalysisScreen() {
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 32 }}>
           <Card className="mb-3" animated={false}>
             <View className="flex-row items-center justify-between">
-              <Text className="text-lg font-bold text-ink">
+              <Text className="flex-1 pr-2 text-lg font-bold text-ink">
                 {analysis.expertise_level_display ?? analysis.expertise_level ?? "Your profile"}
               </Text>
               {analysis.is_confirmed ? (

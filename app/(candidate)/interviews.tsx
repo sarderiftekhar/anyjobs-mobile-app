@@ -19,6 +19,8 @@ import { format, isPast, formatDistanceToNow } from "date-fns";
 import { candidateExtrasApi } from "../../src/api/candidateExtras";
 import { Card, Badge, Button, EmptyState, LoadingSpinner } from "../../src/components/ui";
 import type { Interview } from "../../src/types/candidate";
+import { KeyboardDialog } from "../../src/components/ui/KeyboardDialog";
+import { MAX_CONTENT_WIDTH } from "../../src/theme/layout";
 
 const TABS: { key: "upcoming" | "past"; label: string }[] = [
   { key: "upcoming", label: "Upcoming" },
@@ -81,7 +83,7 @@ function SlotPickerModal({
   return (
     <Modal visible={!!interview} transparent animationType="slide" onRequestClose={onClose} onShow={() => setSelected(null)}>
       <View className="flex-1 justify-end bg-black/40">
-        <View className="rounded-t-3xl bg-white px-5 pt-5" style={{ paddingBottom: insets.bottom + 16, maxHeight: "85%" }}>
+        <View className="w-full self-center rounded-t-3xl bg-white px-5 pt-5" style={{ paddingBottom: insets.bottom + 16, maxHeight: "85%", maxWidth: MAX_CONTENT_WIDTH }}>
           <Text className="text-lg font-bold text-ink">Choose a time</Text>
           <Text className="mt-1 text-sm text-ink-muted">
             Times are shown in your time zone. You'll get a calendar invite once you choose.
@@ -165,7 +167,7 @@ function InterviewCard({
 
       <View className="mt-3 gap-1.5">
         {scheduled && (
-          <View className="flex-row items-center">
+          <View className="flex-row flex-wrap items-center">
             <Ionicons name="calendar-outline" size={15} color="#6B7F94" />
             <Text className="ml-1.5 text-sm text-ink">
               {format(scheduled, "EEE, MMM d · h:mm a")}
@@ -187,7 +189,7 @@ function InterviewCard({
             size={15}
             color="#6B7F94"
           />
-          <Text className="ml-1.5 text-sm text-ink-muted">
+          <Text className="ml-1.5 flex-1 text-sm text-ink-muted">
             {interview.type.replace("-", " ")}
             {interview.duration_minutes ? ` · ${interview.duration_minutes} min` : ""}
           </Text>
@@ -195,7 +197,7 @@ function InterviewCard({
         {interview.location && (
           <View className="flex-row items-center">
             <Ionicons name="pin-outline" size={15} color="#6B7F94" />
-            <Text className="ml-1.5 text-sm text-ink-muted" numberOfLines={1}>
+            <Text className="ml-1.5 flex-1 text-sm text-ink-muted" numberOfLines={1}>
               {interview.location}
             </Text>
           </View>
@@ -203,16 +205,17 @@ function InterviewCard({
       </View>
 
       {!past && (interview.status === "scheduled" || interview.status === "confirmed") && (
-        <View className="mt-4 flex-row gap-2">
+        // Up to four actions: two per row so labels never run off the card.
+        <View className="mt-4 flex-row flex-wrap gap-2">
           {interview.meeting_url && (
-            <Button title="Join" size="sm" className="flex-1" onPress={handleJoin} />
+            <Button title="Join" size="sm" className="grow basis-[45%]" onPress={handleJoin} />
           )}
           {interview.status === "scheduled" && onConfirm && (
             <Button
               title="Confirm"
               size="sm"
               variant="outline"
-              className="flex-1"
+              className="grow basis-[45%]"
               onPress={() => onConfirm(interview.id)}
             />
           )}
@@ -221,7 +224,7 @@ function InterviewCard({
               title="Reschedule"
               size="sm"
               variant="ghost"
-              className="flex-1"
+              className="grow basis-[45%]"
               onPress={() => onReschedule(interview.id)}
             />
           )}
@@ -230,7 +233,7 @@ function InterviewCard({
               title="Cancel"
               size="sm"
               variant="ghost"
-              className="flex-1"
+              className="grow basis-[45%]"
               onPress={() => onCancel(interview.id)}
             />
           )}
@@ -393,7 +396,7 @@ export default function InterviewsScreen() {
         <FlatList
           data={list}
           keyExtractor={(item) => item.id.toString()}
-          contentContainerStyle={{ padding: 16 }}
+          contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 16 }}
           ListHeaderComponent={
             awaiting.length ? (
               <View>
@@ -433,9 +436,7 @@ export default function InterviewsScreen() {
       />
 
       {/* Cancel modal */}
-      <Modal visible={cancelId !== null} transparent animationType="fade" onRequestClose={() => setCancelId(null)}>
-        <View className="flex-1 items-center justify-center bg-black/40 px-6">
-          <View className="w-full rounded-2xl bg-surface p-5">
+      <KeyboardDialog visible={cancelId !== null} onRequestClose={() => setCancelId(null)}>
             <Text className="text-lg font-bold text-ink">Cancel interview</Text>
             <Text className="mt-1 text-sm text-ink-muted">
               The employer will see your reason and the calendar invite will be withdrawn.
@@ -458,14 +459,10 @@ export default function InterviewsScreen() {
                 <Button title="Cancel interview" variant="danger" loading={cancelMutation.isPending} onPress={submitCancel} />
               </View>
             </View>
-          </View>
-        </View>
-      </Modal>
+      </KeyboardDialog>
 
       {/* Reschedule modal */}
-      <Modal visible={rescheduleId !== null} transparent animationType="fade" onRequestClose={() => setRescheduleId(null)}>
-        <View className="flex-1 items-center justify-center bg-black/40 px-6">
-          <View className="w-full rounded-2xl bg-surface p-5">
+      <KeyboardDialog visible={rescheduleId !== null} onRequestClose={() => setRescheduleId(null)}>
             <Text className="text-lg font-bold text-ink">Propose a new time</Text>
             <Text className="mt-1 text-sm text-ink-muted">Enter your preferred date and time.</Text>
             <TextInput
@@ -492,9 +489,7 @@ export default function InterviewsScreen() {
                 <Button title="Submit" loading={rescheduleMutation.isPending} onPress={submitReschedule} />
               </View>
             </View>
-          </View>
-        </View>
-      </Modal>
+      </KeyboardDialog>
     </View>
   );
 }

@@ -52,19 +52,19 @@ function RecommendationCard({ job }: { job: RecommendedJob }) {
           {job.location && (
             <View className="flex-row items-center">
               <Ionicons name="location-outline" size={14} color="#6B7F94" />
-              <Text className="ml-1.5 text-xs text-ink-muted">{job.location}</Text>
+              <Text className="ml-1.5 flex-1 text-xs text-ink-muted">{job.location}</Text>
             </View>
           )}
           {job.salary_label && (
             <View className="flex-row items-center">
               <Ionicons name="cash-outline" size={14} color="#6B7F94" />
-              <Text className="ml-1.5 text-xs text-ink-muted">{job.salary_label}</Text>
+              <Text className="ml-1.5 flex-1 text-xs text-ink-muted">{job.salary_label}</Text>
             </View>
           )}
           {job.posted_at && (
             <View className="flex-row items-center">
               <Ionicons name="time-outline" size={14} color="#6B7F94" />
-              <Text className="ml-1.5 text-xs text-ink-muted">
+              <Text className="ml-1.5 flex-1 text-xs text-ink-muted">
                 Posted {formatDistanceToNow(new Date(job.posted_at), { addSuffix: true })}
               </Text>
             </View>
@@ -121,7 +121,7 @@ export default function RecommendationsScreen() {
         <FlatList
           data={data}
           keyExtractor={(item) => item.id.toString()}
-          contentContainerStyle={{ padding: 16 }}
+          contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 16 }}
           renderItem={({ item }) => <RecommendationCard job={item} />}
           refreshControl={
             <RefreshControl

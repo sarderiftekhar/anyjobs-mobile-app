@@ -3,6 +3,7 @@ import { View, type ViewProps } from "react-native";
 import Animated from "react-native-reanimated";
 import { enterUp } from "../animation/entrance";
 import { shadows } from "../../theme/shadows";
+import { splitLayoutClasses } from "../../lib/layoutClasses";
 
 interface CardProps extends ViewProps {
   children: React.ReactNode;
@@ -33,16 +34,22 @@ export function Card({
         ? shadows.card
         : undefined;
 
-  return (
-    <Animated.View entering={entering} style={[shadowStyle, style]}>
+  // Layout classes (flex-1, margins, width) size the animated wrapper in its
+  // parent; the rest style the card surface.
+  const { outer, inner } = splitLayoutClasses(className);
+
+  const card = (
+    <Animated.View entering={entering} style={[shadowStyle, outer ? { flexGrow: 1 } : null, style]}>
       <View
         className={`rounded-2xl bg-surface p-4 ${
           variant === "flat" ? "" : "border border-border"
-        } ${className ?? ""}`}
+        } ${inner}`}
         {...props}
       >
         {children}
       </View>
     </Animated.View>
   );
+
+  return outer ? <View className={outer}>{card}</View> : card;
 }

@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import BottomSheet, { BottomSheetBackdrop, BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "../ui/Button";
 import { LocationInput } from "../ui/LocationInput";
 import type { JobFilters, JobType, WorkArrangement } from "../../types/job";
@@ -11,6 +12,11 @@ interface FilterModalProps {
   filters: JobFilters;
   onApply: (filters: JobFilters) => void;
   resultCount?: number;
+  /**
+   * Height of anything drawn over the bottom of the screen (e.g. the floating
+   * candidate tab bar), so the Apply button can scroll clear of it.
+   */
+  bottomOffset?: number;
 }
 
 const JOB_TYPES: { value: JobType; label: string }[] = [
@@ -78,7 +84,9 @@ export function FilterModal({
   filters: initialFilters,
   onApply,
   resultCount,
+  bottomOffset = 0,
 }: FilterModalProps) {
+  const insets = useSafeAreaInsets();
   const snapPoints = useMemo(() => ["85%"], []);
   const [localFilters, setLocalFilters] = useState<JobFilters>(initialFilters);
 
@@ -134,11 +142,20 @@ export function FilterModal({
       index={-1}
       snapPoints={snapPoints}
       enablePanDownToClose
+      keyboardBehavior="extend"
+      keyboardBlurBehavior="restore"
+      android_keyboardInputMode="adjustResize"
       backdropComponent={renderBackdrop}
       backgroundStyle={{ borderRadius: 20 }}
       handleIndicatorStyle={{ backgroundColor: "#D1D5DB", width: 40 }}
     >
-      <BottomSheetScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
+      <BottomSheetScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{
+          padding: 20,
+          paddingBottom: 24 + Math.max(bottomOffset, insets.bottom),
+        }}
+      >
         {/* Header */}
         <View className="mb-6 flex-row items-center justify-between">
           <Text className="text-xl font-bold text-ink">Filters</Text>

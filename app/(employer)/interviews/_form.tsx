@@ -3,9 +3,10 @@
 // default page components. This file is intentionally prefixed with `_`
 // so expo-router ignores it as a route (leading-underscore convention).
 import { useState } from "react";
-import { View, Text, ScrollView, Alert } from "react-native";
+import { View, Text, ScrollView, Alert, KeyboardAvoidingView } from "react-native";
 import { Input, Button } from "../../../src/components/ui";
 import type { InterviewType } from "../../../src/types/interview";
+import { KEYBOARD_BEHAVIOR } from "../../../src/lib/keyboard";
 
 export interface InterviewFormValues {
   title: string;
@@ -75,9 +76,14 @@ export function InterviewForm({
   };
 
   return (
+    // Lifts the form above the keyboard so the lower fields and the submit
+    // button can be scrolled into view; drag the form to dismiss the keyboard
+    // (number pads have no return key).
+    <KeyboardAvoidingView behavior={KEYBOARD_BEHAVIOR} className="flex-1">
     <ScrollView
+      keyboardDismissMode="on-drag"
       className="flex-1"
-      contentContainerStyle={{ padding: 16, paddingBottom: 120 }}
+      contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
       keyboardShouldPersistTaps="handled"
     >
       {showTitleField && (
@@ -161,5 +167,6 @@ export function InterviewForm({
         className="mt-2"
       />
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 }

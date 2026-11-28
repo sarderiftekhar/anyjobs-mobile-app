@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { View, Text, TouchableOpacity, Modal } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "../../theme/colors";
 
@@ -48,6 +49,7 @@ export function DatePicker({
     : new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
 
   const selected = parseYmd(value);
+  const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [view, setView] = useState(() => {
     const base = selected ?? min;
@@ -97,7 +99,12 @@ export function DatePicker({
 
       <Modal visible={open} animationType="slide" transparent onRequestClose={() => setOpen(false)}>
         <TouchableOpacity className="flex-1 bg-black/40" activeOpacity={1} onPress={() => setOpen(false)}>
-          <View className="mt-auto rounded-t-3xl bg-white px-4 pb-8 pt-3">
+          {/* Width-capped: on a tablet a full-width grid of square cells
+              would be taller than the screen. */}
+          <View
+            className="mt-auto w-full self-center rounded-t-3xl bg-white px-4 pt-3"
+            style={{ maxWidth: 420, paddingBottom: Math.max(insets.bottom, 16) + 16 }}
+          >
             <View className="mb-2 h-1.5 w-12 self-center rounded-full bg-border" />
 
             {/* Month nav */}

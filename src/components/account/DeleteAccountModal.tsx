@@ -5,13 +5,15 @@ import {
   Text,
   TouchableOpacity,
   KeyboardAvoidingView,
-  Platform,
+  ScrollView,
 } from "react-native";
+import { MAX_CONTENT_WIDTH } from "../../theme/layout";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Input } from "../ui";
 import { useAuthStore } from "../../stores/authStore";
 import { isGoogleSignInAvailable, signInWithGoogle } from "../../lib/googleSignIn";
+import { KEYBOARD_BEHAVIOR } from "../../lib/keyboard";
 
 interface DeleteAccountModalProps {
   visible: boolean;
@@ -87,13 +89,19 @@ export function DeleteAccountModal({
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={KEYBOARD_BEHAVIOR}
         className="flex-1 justify-end bg-black/40"
       >
         <View
-          className="rounded-t-3xl bg-white px-6 pt-6"
-          style={{ paddingBottom: insets.bottom + 16 }}
+          className="w-full self-center rounded-t-3xl bg-white"
+          // Scrolls when the keyboard (or large text) leaves too little room,
+          // so the title never gets pushed off the top of the screen.
+          style={{ maxHeight: "90%", maxWidth: MAX_CONTENT_WIDTH }}
         >
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24, paddingBottom: insets.bottom + 16 }}
+          >
           <View className="mb-4 h-14 w-14 items-center justify-center rounded-2xl bg-red-50">
             <Ionicons name="trash-outline" size={26} color="#DC2626" />
           </View>
@@ -167,6 +175,7 @@ export function DeleteAccountModal({
               </Text>
             </TouchableOpacity>
           ) : null}
+          </ScrollView>
         </View>
       </KeyboardAvoidingView>
     </Modal>

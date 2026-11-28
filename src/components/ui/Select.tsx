@@ -6,8 +6,12 @@ import {
   TouchableOpacity,
   Modal,
   FlatList,
+  KeyboardAvoidingView,
   type TextInputProps,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { KEYBOARD_BEHAVIOR } from "../../lib/keyboard";
+import { MAX_CONTENT_WIDTH } from "../../theme/layout";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "../../theme/colors";
 
@@ -42,6 +46,7 @@ export function Select({
   searchable,
   icon,
 }: SelectProps) {
+  const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
@@ -93,12 +98,17 @@ export function Select({
       {error ? <Text className="mt-1.5 text-xs text-danger">{error}</Text> : null}
 
       <Modal visible={open} animationType="slide" transparent onRequestClose={close}>
+        {/* Rides up with the keyboard so search results stay visible. */}
+        <KeyboardAvoidingView behavior={KEYBOARD_BEHAVIOR} className="flex-1">
         <TouchableOpacity
           className="flex-1 bg-black/40"
           activeOpacity={1}
           onPress={close}
         >
-          <View className="mt-auto max-h-[75%] rounded-t-3xl bg-white pt-3">
+          <View
+            className="mt-auto max-h-[75%] w-full self-center rounded-t-3xl bg-white pt-3"
+            style={{ maxWidth: MAX_CONTENT_WIDTH, paddingBottom: insets.bottom }}
+          >
             <View className="mb-2 h-1.5 w-12 self-center rounded-full bg-border" />
             <View className="flex-row items-center justify-between px-5 pb-2">
               <Text className="text-lg font-semibold text-ink">
@@ -158,6 +168,7 @@ export function Select({
             />
           </View>
         </TouchableOpacity>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

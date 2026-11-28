@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, Alert } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, Alert, KeyboardAvoidingView } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { Input, Button, LoadingSpinner, EmptyState } from "../../../src/components/ui";
 import { useCompany, useUpdateCompany } from "../../../src/hooks/useCompany";
 import type { UpdateCompanyPayload } from "../../../src/types/company";
+import { KEYBOARD_BEHAVIOR } from "../../../src/lib/keyboard";
 
 export default function CompanyEditScreen() {
   const insets = useSafeAreaInsets();
@@ -44,7 +45,12 @@ export default function CompanyEditScreen() {
   };
 
   return (
+    // Lifts the form above the keyboard so the lower fields and the submit
+    // button can be scrolled into view; drag the form to dismiss the keyboard
+    // (number pads have no return key).
+    <KeyboardAvoidingView behavior={KEYBOARD_BEHAVIOR} className="flex-1">
     <ScrollView
+      keyboardDismissMode="on-drag"
       className="flex-1 bg-background"
       contentContainerStyle={{
         paddingTop: insets.top,
@@ -135,5 +141,6 @@ export default function CompanyEditScreen() {
         </View>
       )}
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 }

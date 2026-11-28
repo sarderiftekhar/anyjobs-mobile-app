@@ -1,5 +1,7 @@
 import apiClient, { publicApiClient } from "./client";
 import { transformJob } from "./transformers";
+import { storage } from "../lib/storage";
+import { config } from "../constants/config";
 import type { Job, JobFilters } from "../types/job";
 import type { PaginatedResponse, ApiResponse } from "../types/api";
 
@@ -63,11 +65,23 @@ export const jobsApi = {
       data: { success: true, data: (r.data?.data ?? []).map(transformJob) },
     })),
 
-  getById: (id: number) =>
-    publicApiClient.get(`/jobs/${id}`).then((r) => ({
+  // Signed-in users get the mobile endpoint: the public one hides the company
+  // name ("Sign up to see the company") and never sets has_applied/is_saved.
+  getById: async (id: number) => {
+    const signedIn = !!(await storage.get(config.TOKEN_KEY));
+    const request = signedIn
+      ? apiClient.get(`/jobs/${id}`).catch((err) => {
+          // A job the mobile API won't serve (e.g. 404) may still be public.
+          if (err?.response?.status === 401) throw err;
+          return publicApiClient.get(`/jobs/${id}`);
+        })
+      : publicApiClient.get(`/jobs/${id}`);
+    const r = await request;
+    return {
       ...r,
       data: { success: true, data: transformJob(r.data?.data ?? r.data) },
-    })),
+    };
+  },
 
   getFilterOptions: () =>
     publicApiClient.get<ApiResponse>("/jobs/filter-options"),

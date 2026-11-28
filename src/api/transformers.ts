@@ -28,9 +28,11 @@ export function transformJob(raw: any): Job {
     responsibilities: parseListField(raw.responsibilities),
     benefits: parseListField(raw.benefits),
     skills: [
-      ...(raw.skills_required ?? []),
-      ...(raw.skills_preferred ?? []),
-      ...(raw.skills?.map?.((s: any) => (typeof s === "string" ? s : s.name)) ?? []),
+      ...new Set([
+        ...parseSkillList(raw.skills_required),
+        ...parseSkillList(raw.skills_preferred),
+        ...parseSkillList(raw.skills),
+      ]),
     ],
     experience_level: raw.experience_level ?? null,
     status: raw.status === "published" ? "active" : raw.status,
@@ -45,6 +47,30 @@ export function transformJob(raw: any): Job {
       : undefined,
     apply_route: parseApplyRoute(raw),
   };
+}
+
+/**
+ * Skills arrive as an array of names, an array of { name } objects, or (for
+ * some older jobs) a JSON-encoded string such as '["Laravel","PHP"]'.
+ * Spreading that string would split it into single characters.
+ */
+function parseSkillList(value: unknown): string[] {
+  if (value == null) return [];
+  let list: unknown = value;
+  if (typeof list === "string") {
+    const text = list.trim();
+    if (!text) return [];
+    try {
+      list = JSON.parse(text);
+    } catch {
+      list = text.split(",");
+    }
+  }
+  if (!Array.isArray(list)) return typeof list === "string" ? [list] : [];
+  return list
+    .map((s: any) => (typeof s === "string" ? s : s?.name))
+    .filter((s): s is string => typeof s === "string" && s.trim() !== "")
+    .map((s) => s.trim());
 }
 
 function parseScreeningQuestion(q: any): ScreeningQuestion {

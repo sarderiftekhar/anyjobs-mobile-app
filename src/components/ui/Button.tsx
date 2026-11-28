@@ -7,6 +7,7 @@ import {
 import { PressableScale } from "../animation/PressableScale";
 import { colors } from "../../theme/colors";
 import { shadows } from "../../theme/shadows";
+import { splitLayoutClasses } from "../../lib/layoutClasses";
 
 type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger";
 type ButtonSize = "sm" | "md" | "lg";
@@ -72,9 +73,12 @@ export function Button({
 }: ButtonProps) {
   const isDisabled = disabled || loading;
   const showBrandShadow = variant === "primary" && !isDisabled;
+  // Layout classes (flex-1, margins, width, self-*) size the outer pressable
+  // in its parent; the rest style the inner surface.
+  const { outer, inner } = splitLayoutClasses(className);
 
-  // Same two-layer shape as before: `style` (and the brand shadow) sit on the
-  // outer, scaling pressable; `className` styles the inner surface.
+  // Two layers: `style`, layout classes and the brand shadow sit on the
+  // outer, scaling pressable; the remaining classes style the inner surface.
   return (
     <PressableScale
       accessibilityRole="button"
@@ -82,10 +86,11 @@ export function Button({
       activeOpacity={activeOpacity}
       {...(props as Omit<TouchableOpacityProps, "style">)}
       disabled={isDisabled}
+      className={outer || undefined}
       style={[showBrandShadow && shadows.brand, style]}
     >
       <View
-        className={`flex-row items-center justify-center ${radiusStyles[radius]} ${variantStyles[variant]} ${sizeStyles[size]} ${isDisabled ? "opacity-50" : ""} ${className ?? ""}`}
+        className={`flex-row items-center justify-center ${radiusStyles[radius]} ${variantStyles[variant]} ${sizeStyles[size]} ${isDisabled ? "opacity-50" : ""} ${inner}`}
       >
         {loading ? (
           <ActivityIndicator
@@ -96,7 +101,8 @@ export function Button({
           <>
             {icon && <View className="mr-2">{icon}</View>}
             <Text
-              className={`font-semibold ${variantTextStyles[variant]} ${sizeTextStyles[size]}`}
+              numberOfLines={2}
+              className={`shrink text-center font-semibold ${variantTextStyles[variant]} ${sizeTextStyles[size]}`}
             >
               {title}
             </Text>

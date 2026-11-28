@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
-import { View, Text, ScrollView, KeyboardAvoidingView, Platform, Alert, TouchableOpacity } from "react-native";
+import { View, Text, ScrollView, KeyboardAvoidingView, Alert, TouchableOpacity } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Input } from "../../src/components/ui";
 import { ChipSelect, TagInput } from "../../src/components/form";
 import { useAuthStore } from "../../src/stores/authStore";
 import { useCompleteOnboarding } from "../../src/hooks/useOnboarding";
+import { StickyFooter } from "../../src/components/ui/StickyFooter";
+import { KEYBOARD_BEHAVIOR } from "../../src/lib/keyboard";
 
 const JOB_TYPES = ["full_time", "part_time", "contract", "freelance", "internship"];
 const WORK_ARRANGEMENTS = ["on_site", "remote", "hybrid"];
@@ -71,7 +73,7 @@ export default function OnboardingScreen() {
   const next = () => (step < STEPS.length - 1 ? setStep(step + 1) : submit());
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1 bg-background">
+    <KeyboardAvoidingView behavior={KEYBOARD_BEHAVIOR} className="flex-1 bg-background">
       <View style={{ paddingTop: insets.top + 8 }} className="px-5">
         {/* progress */}
         <View className="flex-row">
@@ -83,7 +85,7 @@ export default function OnboardingScreen() {
         <Text className="mt-1 text-sm text-ink-muted">Step {step + 1} of {STEPS.length} · Help us match you to the right jobs</Text>
       </View>
 
-      <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 120 }} keyboardShouldPersistTaps="handled">
+      <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
         {step === 0 && (
           <>
             <Input label="Professional title *" value={form.professional_title} onChangeText={(v) => set("professional_title", v)} placeholder="e.g. Frontend Engineer" />
@@ -120,7 +122,7 @@ export default function OnboardingScreen() {
         )}
       </ScrollView>
 
-      <View className="absolute inset-x-0 bottom-0 flex-row border-t border-border bg-surface px-5 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
+      <StickyFooter className="flex-row" style={{ paddingHorizontal: 20 }}>
         {step > 0 && (
           <TouchableOpacity className="mr-3 items-center justify-center rounded-full border border-border px-5" onPress={() => setStep(step - 1)}>
             <Text className="font-semibold text-ink-soft">Back</Text>
@@ -134,7 +136,7 @@ export default function OnboardingScreen() {
             onPress={next}
           />
         </View>
-      </View>
+      </StickyFooter>
     </KeyboardAvoidingView>
   );
 }

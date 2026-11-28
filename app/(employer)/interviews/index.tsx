@@ -2,7 +2,6 @@ import { useState, useMemo } from "react";
 import {
   View,
   Text,
-  ScrollView,
   TouchableOpacity,
   RefreshControl,
   FlatList,
@@ -64,12 +63,7 @@ export default function InterviewsListScreen() {
       </View>
 
       {/* Filter chips */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 12, gap: 8 }}
-        className="bg-white"
-      >
+      <View className="flex-row flex-wrap gap-2 bg-white px-4 py-3">
         {FILTERS.map((f) => {
           const active = filter === f.key;
           return (
@@ -88,7 +82,7 @@ export default function InterviewsListScreen() {
             </TouchableOpacity>
           );
         })}
-      </ScrollView>
+      </View>
 
       {/* List */}
       {isLoading ? (
@@ -148,7 +142,7 @@ function InterviewRow({ interview }: { interview: Interview }) {
             <Text className="mt-0.5 text-xs text-ink-muted" numberOfLines={1}>
               {interview.job?.title ?? `Job #${interview.job_id}`}
             </Text>
-            <View className="mt-2 flex-row items-center">
+            <View className="mt-2 flex-row flex-wrap items-center">
               <Ionicons name="time-outline" size={12} color="#6B7F94" />
               <Text className="ml-1 text-[11px] text-ink-muted">{dateLabel}</Text>
               <Text className="ml-2 text-[11px] text-ink-muted capitalize">

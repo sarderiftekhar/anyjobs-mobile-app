@@ -5,7 +5,6 @@ import {
   ScrollView,
   TouchableOpacity,
   KeyboardAvoidingView,
-  Platform,
 } from "react-native";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -16,6 +15,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { authApi } from "../../src/api/auth";
 import { Button, Input } from "../../src/components/ui";
+import { KEYBOARD_BEHAVIOR } from "../../src/lib/keyboard";
 
 const schema = z.object({
   email: z.string().email("Please enter a valid email"),
@@ -56,7 +56,7 @@ export default function ForgotPasswordScreen() {
   return (
     <KeyboardAvoidingView
       className="flex-1 bg-surface"
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      behavior={KEYBOARD_BEHAVIOR}
     >
       <StatusBar style="dark" />
       <ScrollView

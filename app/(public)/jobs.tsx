@@ -18,6 +18,7 @@ import { JobCard } from "../../src/components/job";
 import { LoadingSpinner, EmptyState, Button } from "../../src/components/ui";
 import { colors } from "../../src/theme/colors";
 import type { Job, JobFilters } from "../../src/types/job";
+import { useKeyboardVisible } from "../../src/hooks/useKeyboardVisible";
 
 const QUICK_FILTERS: { label: string; key: string; value: Partial<JobFilters> }[] = [
   { label: "Remote", key: "remote", value: { work_arrangements: ["remote"] } },
@@ -28,6 +29,9 @@ const QUICK_FILTERS: { label: string; key: string; value: Partial<JobFilters> }[
 
 export default function PublicJobsScreen() {
   const insets = useSafeAreaInsets();
+  const keyboardOpen = useKeyboardVisible();
+  // Room under the list / empty state for the floating sign-in button.
+  const CTA_SPACE = insets.bottom + 100;
   const params = useLocalSearchParams<{ q?: string; location?: string }>();
 
   const [searchQuery, setSearchQuery] = useState(params.q ?? "");
@@ -136,9 +140,9 @@ export default function PublicJobsScreen() {
         {/* Location chip / use-my-location button */}
         <View className="mt-3 flex-row">
           {location && locationActive ? (
-            <View className="flex-row items-center rounded-full bg-primary-light px-3 py-1.5">
+            <View className="max-w-full flex-row items-center rounded-full bg-primary-light px-3 py-1.5">
               <Ionicons name="location" size={13} color={colors.primary.DEFAULT} />
-              <Text className="ml-1 text-xs font-semibold text-primary">
+              <Text className="ml-1 shrink text-xs font-semibold text-primary" numberOfLines={1}>
                 {location.city ? `Near: ${location.label}` : "Near you"}
               </Text>
               <TouchableOpacity
@@ -202,7 +206,7 @@ export default function PublicJobsScreen() {
       {isLoading ? (
         <LoadingSpinner />
       ) : isError ? (
-        <View className="flex-1">
+        <View className="flex-1" style={{ paddingBottom: CTA_SPACE }}>
           <EmptyState
             icon="cloud-offline-outline"
             title="Couldn't load jobs"
@@ -212,7 +216,7 @@ export default function PublicJobsScreen() {
           />
         </View>
       ) : jobs.length === 0 ? (
-        <View className="flex-1">
+        <View className="flex-1" style={{ paddingBottom: CTA_SPACE }}>
           <EmptyState
             icon="briefcase-outline"
             title={appliedQuery ? "No jobs match your search" : "No jobs found"}
@@ -229,7 +233,7 @@ export default function PublicJobsScreen() {
           keyExtractor={(j) => String(j.id)}
           contentContainerStyle={{
             paddingHorizontal: 16,
-            paddingBottom: insets.bottom + 100,
+            paddingBottom: CTA_SPACE,
           }}
           refreshControl={
             <RefreshControl
@@ -258,7 +262,9 @@ export default function PublicJobsScreen() {
         />
       )}
 
-      {/* Sticky CTA — encourage signup */}
+      {/* Sticky CTA — encourage signup. Hidden while typing: with the
+          keyboard up it would sit on top of the results. */}
+      {!keyboardOpen && (
       <View
         className="absolute left-0 right-0 px-4"
         style={{ bottom: insets.bottom + 12 }}
@@ -269,6 +275,7 @@ export default function PublicJobsScreen() {
           icon={<Ionicons name="log-in-outline" size={18} color="#fff" />}
         />
       </View>
+      )}
     </View>
   );
 }

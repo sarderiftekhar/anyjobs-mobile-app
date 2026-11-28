@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, Text, ScrollView, KeyboardAvoidingView, Platform, Alert } from "react-native";
+import { View, Text, ScrollView, KeyboardAvoidingView, Alert, useWindowDimensions } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -9,6 +9,8 @@ import { useGenerateCoverLetter, useCreateCoverLetter } from "../../src/hooks/us
 import { AiConsentGuard } from "../../src/components/ai/AiConsentGuard";
 import { alertIfUpgradeRequired } from "../../src/lib/apiErrors";
 import { ReportAiContent } from "../../src/components/ai/ReportAiContent";
+import { StickyFooter } from "../../src/components/ui/StickyFooter";
+import { KEYBOARD_BEHAVIOR } from "../../src/lib/keyboard";
 
 const TONES = ["professional", "friendly", "formal", "enthusiastic"];
 
@@ -22,6 +24,7 @@ export default function CoverLetterAIScreenGuarded() {
 
 function CoverLetterAIScreen() {
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
   const { jobId, jobTitle } = useLocalSearchParams<{ jobId?: string; jobTitle?: string }>();
   const numericJobId = jobId ? Number(jobId) : null;
 
@@ -78,11 +81,11 @@ function CoverLetterAIScreen() {
   }
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1 bg-background">
+    <KeyboardAvoidingView behavior={KEYBOARD_BEHAVIOR} className="flex-1 bg-background">
       <View style={{ paddingTop: insets.top }}>
         <ScreenHeader title="Cover Letter AI" />
       </View>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 140 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
         {jobTitle ? <Text className="mb-3 text-sm text-ink-muted">Tailored for {jobTitle}</Text> : null}
 
         <Text className="mb-2 text-sm font-medium text-ink">Tone</Text>
@@ -99,7 +102,7 @@ function CoverLetterAIScreen() {
 
         {content ? (
           <View className="mt-4">
-            <Input label="Your cover letter" value={content} onChangeText={setContent} multiline style={{ minHeight: 260, textAlignVertical: "top" }} />
+            <Input label="Your cover letter" value={content} onChangeText={setContent} multiline style={{ minHeight: 260, maxHeight: Math.max(260, windowHeight * 0.45), textAlignVertical: "top" }} />
             {typeof generate.data === "string" && generate.data ? (
               <ReportAiContent feature="cover_letter" content={generate.data} />
             ) : null}
@@ -108,9 +111,9 @@ function CoverLetterAIScreen() {
       </ScrollView>
 
       {content ? (
-        <View className="absolute inset-x-0 bottom-0 border-t border-border bg-surface px-4 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
+        <StickyFooter>
           <Button title="Save to library" loading={save.isPending} onPress={saveToLibrary} />
-        </View>
+        </StickyFooter>
       ) : null}
     </KeyboardAvoidingView>
   );

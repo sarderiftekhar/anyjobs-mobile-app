@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import {
-  View, Text, ScrollView, TouchableOpacity, TextInput, Alert, Platform,
+  View, Text, ScrollView, TouchableOpacity, TextInput, Alert, Platform, KeyboardAvoidingView,
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -14,6 +14,8 @@ import {
   currencyForCountry,
 } from "../../../src/constants/jobOptions";
 import type { CreateJobPayload } from "../../../src/api/employer";
+import { StickyFooter } from "../../../src/components/ui/StickyFooter";
+import { KEYBOARD_BEHAVIOR } from "../../../src/lib/keyboard";
 
 type Step =
   | "basic" | "context" | "company" | "description"
@@ -404,7 +406,7 @@ export default function CreateJobScreen() {
   const liveSalary = salaryErrors(form);
 
   return (
-    <View className="flex-1 bg-white" style={{ paddingTop: insets.top }}>
+    <KeyboardAvoidingView behavior={KEYBOARD_BEHAVIOR} className="flex-1 bg-white" style={{ paddingTop: insets.top }}>
       {/* Header */}
       <View className="flex-row items-center justify-between border-b border-border px-4 py-3">
         <TouchableOpacity
@@ -433,7 +435,7 @@ export default function CreateJobScreen() {
         Step {currentIndex + 1} of {STEPS.length} · {progress}% — {STEP_TITLES[step]}
       </Text>
 
-      <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: 24, paddingTop: 16 }} keyboardShouldPersistTaps="handled">
+      <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: 24, paddingTop: 16 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
         {submitError && (
           <View className="mb-4 flex-row items-center rounded-xl bg-danger/10 px-3.5 py-3">
             <Ionicons name="alert-circle" size={18} color="#EF4444" />
@@ -852,11 +854,8 @@ export default function CreateJobScreen() {
         )}
       </ScrollView>
 
-      {/* Bottom nav */}
-      <View
-        className="border-t border-border bg-white px-4 pt-4"
-        style={{ paddingBottom: insets.bottom + 32 }}
-      >
+      {/* Bottom nav — rides up with the keyboard */}
+      <StickyFooter style={{ paddingTop: 16 }}>
         {currentIndex > 0 ? (
           <View className="flex-row gap-3">
             <Button
@@ -874,7 +873,7 @@ export default function CreateJobScreen() {
         ) : (
           <Button title="Next" size="lg" onPress={goNext} />
         )}
-      </View>
-    </View>
+      </StickyFooter>
+    </KeyboardAvoidingView>
   );
 }

@@ -139,7 +139,7 @@ export function SearchBar({
 
       {suggestEnabled && showDropdown && suggestions.length > 0 && (
         <View style={s.dropdown}>
-          {suggestions.map((item, index) => {
+          {suggestions.slice(0, 6).map((item, index) => {
             const meta = TYPE_META[item.type];
             return (
               <TouchableOpacity
@@ -214,11 +214,13 @@ const s = StyleSheet.create({
     elevation: 6,
   },
   dropdown: {
-    position: "absolute",
-    top: "100%",
-    left: 0,
-    // align under the input only (don't overlap the filter button)
-    right: 62,
+    // Android only delivers touches inside a view's parent bounds, so a list
+    // hanging below the input would show but ignore taps. There it sits in
+    // normal flow (pushing content down); elsewhere it floats over content.
+    // Aligned under the input only (doesn't overlap the filter button).
+    ...(Platform.OS === "android"
+      ? { position: "relative" as const, marginRight: 62 }
+      : { position: "absolute" as const, top: "100%" as const, left: 0, right: 62 }),
     marginTop: 6,
     backgroundColor: "#FFFFFF",
     borderRadius: 16,

@@ -49,7 +49,7 @@ function CareerPathScreen() {
               {data.suggested_next_roles.map((role, i) => (
                 <View key={i} className="flex-row items-center border-b border-gray-100 py-2.5">
                   <Ionicons name="arrow-forward-circle-outline" size={18} color="#0064EC" />
-                  <Text className="ml-2 text-sm font-medium text-ink">{role}</Text>
+                  <Text className="ml-2 flex-1 text-sm font-medium text-ink">{role}</Text>
                 </View>
               ))}
             </Card>

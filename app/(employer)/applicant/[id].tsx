@@ -6,6 +6,7 @@ import { useApplicantDetail, useUpdateApplicantStatus, useRateApplicant } from "
 import { CandidateNotes } from "../../../src/components/employer/CandidateNotes";
 import { openExternalUrl } from "../../../src/lib/openExternal";
 import { employerApi } from "../../../src/api/employer";
+import { useMessageCandidate } from "../../../src/hooks/useMessageCandidate";
 import { Avatar, Badge, Button, Card, EmptyState, LoadingSpinner } from "../../../src/components/ui";
 
 export default function ApplicantDetailScreen() {
@@ -16,6 +17,8 @@ export default function ApplicantDetailScreen() {
   const { data: applicant, isLoading } = useApplicantDetail(applicantId);
   const updateStatus = useUpdateApplicantStatus();
   const rate = useRateApplicant();
+
+  const startChat = useMessageCandidate();
 
   const handleAction = (status: string, label: string) => {
     Alert.alert(`${label} Applicant`, `Mark this applicant as ${label.toLowerCase()}?`, [
@@ -61,7 +64,12 @@ export default function ApplicantDetailScreen() {
         <Text className="ml-4 text-lg font-semibold text-ink">Applicant Details</Text>
       </View>
 
-      <ScrollView className="flex-1" contentContainerStyle={{ padding: 16, paddingBottom: 100 }}>
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ padding: 16, paddingBottom: 24 }}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+      >
         {/* Profile header */}
         <View className="items-center pb-6">
           <Avatar name={applicant.candidate.name} uri={applicant.candidate.avatar_url} size="xl" />
@@ -166,7 +174,7 @@ export default function ApplicantDetailScreen() {
           <Text className="text-xs font-semibold uppercase text-ink-muted">Contact</Text>
           <View className="mt-2 flex-row items-center">
             <Ionicons name="mail-outline" size={16} color="#6B7F94" />
-            <Text className="ml-2 text-sm text-ink-muted">{applicant.candidate.email}</Text>
+            <Text className="ml-2 flex-1 text-sm text-ink-muted" numberOfLines={1}>{applicant.candidate.email}</Text>
           </View>
         </Card>
 
@@ -174,7 +182,7 @@ export default function ApplicantDetailScreen() {
       </ScrollView>
 
       {/* Bottom actions */}
-      <View className="flex-row gap-2 border-t border-border bg-white px-4 py-3" style={{ paddingBottom: insets.bottom + 8 }}>
+      <View className="flex-row items-center gap-2 border-t border-border bg-white px-4 py-3" style={{ paddingBottom: insets.bottom + 8 }}>
         {applicant.status === "applied" && (
           <>
             <Button title="Shortlist" className="flex-1" onPress={() => handleAction("shortlisted", "Shortlist")} />
@@ -188,8 +196,11 @@ export default function ApplicantDetailScreen() {
           </>
         )}
         <TouchableOpacity
-          className="items-center justify-center rounded-md border border-primary px-4"
-          onPress={() => router.push(`/(employer)/chat/${applicant.candidate.id}`)}
+          className="h-11 w-11 items-center justify-center rounded-full border border-primary/30"
+          onPress={() => startChat.mutate(applicant.candidate.id)}
+          disabled={startChat.isPending}
+          accessibilityRole="button"
+          accessibilityLabel="Message candidate"
         >
           <Ionicons name="chatbubble-outline" size={20} color="#0064EC" />
         </TouchableOpacity>

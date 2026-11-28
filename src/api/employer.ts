@@ -143,6 +143,14 @@ export interface CompanyProfile {
 
 // ---- API ----
 
+/**
+ * The API reports a brand-new application as "submitted"; the app's applicant
+ * screens (New filter, Shortlist/Reject actions) use "applied" for that state.
+ */
+function normaliseApplicant(a: Applicant): Applicant {
+  return a.status === "submitted" ? { ...a, status: "applied" } : a;
+}
+
 export const employerApi = {
   // Dashboard
   getDashboard: () =>
@@ -169,10 +177,18 @@ export const employerApi = {
 
   // Applicants
   getApplicants: (params?: { job_id?: number; status?: string; sort?: string; page?: number }) =>
-    apiClient.get<PaginatedResponse<Applicant>>("/employer/applicants", { params }),
+    apiClient
+      .get<PaginatedResponse<Applicant>>("/employer/applicants", { params })
+      .then((r) => {
+        if (Array.isArray(r.data?.data)) r.data.data = r.data.data.map(normaliseApplicant);
+        return r;
+      }),
 
   getApplicantById: (id: number) =>
-    apiClient.get<ApiResponse<Applicant>>(`/employer/applicants/${id}`),
+    apiClient.get<ApiResponse<Applicant>>(`/employer/applicants/${id}`).then((r) => {
+      if (r.data?.data) r.data.data = normaliseApplicant(r.data.data);
+      return r;
+    }),
 
   updateApplicantStatus: (id: number, status: string, note?: string) =>
     apiClient.patch<ApiResponse>(`/employer/applicants/${id}/status`, { status, note }),

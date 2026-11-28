@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, Alert } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, Alert, KeyboardAvoidingView } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -8,6 +8,8 @@ import { ScreenHeader } from "../../../src/components/form";
 import { useAuthStore } from "../../../src/stores/authStore";
 import { useUpdateCertifications } from "../../../src/hooks/useProfile";
 import type { CertificationEntry } from "../../../src/types/user";
+import { StickyFooter } from "../../../src/components/ui/StickyFooter";
+import { KEYBOARD_BEHAVIOR } from "../../../src/lib/keyboard";
 
 export default function CertificationsScreen() {
   const insets = useSafeAreaInsets();
@@ -31,11 +33,11 @@ export default function CertificationsScreen() {
   };
 
   return (
-    <View className="flex-1 bg-background">
+    <KeyboardAvoidingView behavior={KEYBOARD_BEHAVIOR} className="flex-1 bg-background">
       <View style={{ paddingTop: insets.top }}>
         <ScreenHeader title="Certifications" />
       </View>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 120 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
         {items.length === 0 ? (
           <EmptyState icon="ribbon-outline" title="No certifications yet" description="Add your professional certifications to stand out." actionTitle="Add certification" onAction={add} />
         ) : (
@@ -57,9 +59,9 @@ export default function CertificationsScreen() {
           <Button title="Add another" variant="outline" icon={<Ionicons name="add" size={18} color="#0064EC" />} onPress={add} />
         )}
       </ScrollView>
-      <View className="absolute inset-x-0 bottom-0 border-t border-border bg-surface px-4 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
+      <StickyFooter>
         <Button title="Save" loading={mutation.isPending} onPress={onSave} />
-      </View>
-    </View>
+      </StickyFooter>
+    </KeyboardAvoidingView>
   );
 }

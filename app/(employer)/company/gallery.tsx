@@ -22,6 +22,7 @@ import {
   useUploadLogo,
 } from "../../../src/hooks/useCompany";
 import type { CompanyGalleryImage } from "../../../src/types/company";
+import { appendFile } from "../../../src/lib/formFile";
 
 // Launch the OS photo library and return the chosen asset (or null if the user
 // cancels / denies permission).
@@ -45,15 +46,14 @@ async function pickImageAsset(): Promise<ImagePicker.ImagePickerAsset | null> {
 
 // Build a multipart payload from a picked asset. Backend field names:
 // logo -> "logo", banner -> "banner", gallery -> "image".
-function assetToFormData(
+async function assetToFormData(
   asset: ImagePicker.ImagePickerAsset,
   field: "logo" | "banner" | "image"
-): FormData {
+): Promise<FormData> {
   const name = asset.fileName ?? asset.uri.split("/").pop() ?? `${field}.jpg`;
   const type = asset.mimeType ?? "image/jpeg";
   const form = new FormData();
-  // RN FormData accepts the { uri, name, type } file shape.
-  form.append(field, { uri: asset.uri, name, type } as any);
+  await appendFile(form, field, { uri: asset.uri, name, type });
   return form;
 }
 
@@ -82,11 +82,11 @@ export default function CompanyGalleryScreen() {
     if (!asset) return;
     try {
       if (target === "logo") {
-        await uploadLogo.mutateAsync(assetToFormData(asset, "logo"));
+        await uploadLogo.mutateAsync(await assetToFormData(asset, "logo"));
       } else if (target === "banner") {
-        await uploadBanner.mutateAsync(assetToFormData(asset, "banner"));
+        await uploadBanner.mutateAsync(await assetToFormData(asset, "banner"));
       } else {
-        await uploadImage.mutateAsync(assetToFormData(asset, "image"));
+        await uploadImage.mutateAsync(await assetToFormData(asset, "image"));
       }
     } catch {
       Alert.alert("Upload failed", "Could not upload the image. Please try again.");

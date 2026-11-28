@@ -13,7 +13,9 @@ import { ErrorBoundary } from "../src/components/ErrorBoundary";
 import { AiConsentModal } from "../src/components/ai/AiConsentModal";
 import { AnimatedSplash } from "../src/components/animation/AnimatedSplash";
 import { armIntro, isIntroPending } from "../src/components/animation/introState";
+import { MAX_CONTENT_WIDTH } from "../src/theme/layout";
 import "../global.css";
+import "../src/lib/webAlert";
 
 SplashScreen.preventAutoHideAsync();
 // The JS intro (AnimatedSplash) starts pixel-identical to the native splash,
@@ -162,7 +164,12 @@ export default function RootLayout() {
         <GestureHandlerRootView style={{ flex: 1 }}>
           <SafeAreaProvider>
             <QueryClientProvider client={queryClient}>
-              <AuthRedirect />
+              {/* On tablets the app runs in a centred column so forms, cards
+                  and bottom bars don't stretch across the whole screen.
+                  Phones are narrower than the cap, so nothing changes there. */}
+              <View style={styles.column}>
+                <AuthRedirect />
+              </View>
               {/* Hold the consent sheet (a native Modal, which would sit above
                   the intro) until the launch intro has finished. */}
               {!introVisible && <AiConsentGate />}
@@ -179,5 +186,6 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
+  root: { flex: 1, backgroundColor: "#F6F8FB" },
+  column: { flex: 1, width: "100%", maxWidth: MAX_CONTENT_WIDTH, alignSelf: "center" },
 });

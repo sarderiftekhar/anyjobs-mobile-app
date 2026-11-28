@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import { FadeIn, FadeInDown, ReduceMotion } from "react-native-reanimated";
 import { introRemainingMs } from "./introState";
 
@@ -6,6 +7,19 @@ import { introRemainingMs } from "./introState";
  * run when a view mounts, so re-renders and React Query refetches (which keep
  * list items mounted under the same key) never replay them.
  */
+
+/**
+ * Reanimated's web layout animations leave views stuck in absolute position
+ * (cards drawn on top of each other) and can throw "Cannot read properties of
+ * undefined (reading 'top')". The web build is a preview, so entrances are
+ * skipped there; iOS and Android are unchanged.
+ */
+const ENTRANCES_ENABLED = Platform.OS !== "web";
+
+/** Use for one-off `entering`/`exiting` animations built outside this file. */
+export function nativeOnly<T>(animation: T): T | undefined {
+  return ENTRANCES_ENABLED ? animation : undefined;
+}
 
 /** Delay between consecutive list items. */
 export const STAGGER_STEP_MS = 45;
@@ -24,6 +38,7 @@ export function staggerDelay(index = 0) {
 
 /** Fade + short rise on a soft spring (~350 ms). */
 export function enterUp(delayMs = 0) {
+  if (!ENTRANCES_ENABLED) return undefined;
   return FadeInDown.springify(360)
     .dampingRatio(0.9)
     .delay(introRemainingMs() + delayMs)
@@ -33,6 +48,7 @@ export function enterUp(delayMs = 0) {
 
 /** Plain fade, for things that shouldn't move (spinners, overlays). */
 export function enterFade(delayMs = 0, durationMs = 260) {
+  if (!ENTRANCES_ENABLED) return undefined;
   return FadeIn.duration(durationMs)
     .delay(introRemainingMs() + delayMs)
     .reduceMotion(ReduceMotion.System);

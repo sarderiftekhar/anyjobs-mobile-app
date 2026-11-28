@@ -28,9 +28,9 @@ export default function CoursesScreen() {
                 <Badge text={c.level} variant="info" />
               </View>
               <Text className="mt-1 text-sm text-ink-muted">{c.provider}</Text>
-              <View className="mt-2 flex-row items-center">
+              <View className="mt-2 flex-row flex-wrap items-center">
                 <Ionicons name="pricetag-outline" size={14} color="#6B7F94" />
-                <Text className="ml-1 mr-3 text-xs text-ink-muted">{c.category}</Text>
+                <Text className="ml-1 mr-3 shrink text-xs text-ink-muted">{c.category}</Text>
                 <Ionicons name="time-outline" size={14} color="#6B7F94" />
                 <Text className="ml-1 text-xs text-ink-muted">{c.duration}</Text>
               </View>

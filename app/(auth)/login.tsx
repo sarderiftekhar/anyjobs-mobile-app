@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   KeyboardAvoidingView,
-  Platform,
   Alert,
 } from "react-native";
 import Animated from "react-native-reanimated";
@@ -23,6 +22,7 @@ import {
   signInWithGoogle,
   isGoogleSignInAvailable,
 } from "../../src/lib/googleSignIn";
+import { KEYBOARD_BEHAVIOR } from "../../src/lib/keyboard";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email"),
@@ -91,7 +91,7 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView
       className="flex-1 bg-surface"
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      behavior={KEYBOARD_BEHAVIOR}
     >
       <StatusBar style="dark" />
       <ScrollView

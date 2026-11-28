@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "../ui";
 import { config } from "../../constants/config";
 import { openExternalUrl } from "../../lib/openExternal";
+import { MAX_CONTENT_WIDTH } from "../../theme/layout";
 
 interface AiConsentModalProps {
   visible: boolean;
@@ -44,16 +45,19 @@ export function AiConsentModal({
     >
       <View className="flex-1 justify-end bg-black/40">
         <View
-          className="rounded-t-3xl bg-white"
-          style={{ paddingBottom: insets.bottom + 16, maxHeight: "88%" }}
+          className="w-full self-center rounded-t-3xl bg-white"
+          style={{ paddingBottom: insets.bottom + 16, maxHeight: "88%", maxWidth: MAX_CONTENT_WIDTH }}
         >
           <View className="items-center pt-3">
             <View className="h-1 w-10 rounded-full bg-gray-300" />
           </View>
 
+          {/* On short phones the buttons start below the fold: keep the
+              scroll bar visible so it's clear there is more to read. */}
           <ScrollView
             contentContainerStyle={{ padding: 24 }}
-            showsVerticalScrollIndicator={false}
+            showsVerticalScrollIndicator
+            persistentScrollbar
           >
             <View className="mb-4 h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
               <Ionicons name="sparkles" size={26} color="#0064EC" />

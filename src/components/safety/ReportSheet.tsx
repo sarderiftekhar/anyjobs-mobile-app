@@ -6,11 +6,13 @@ import {
   TextInput,
   TouchableOpacity,
   KeyboardAvoidingView,
-  Platform,
+  ScrollView,
 } from "react-native";
+import { MAX_CONTENT_WIDTH } from "../../theme/layout";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "../ui";
+import { KEYBOARD_BEHAVIOR } from "../../lib/keyboard";
 
 export interface ReportReasonOption<R extends string> {
   value: R;
@@ -66,10 +68,19 @@ export function ReportSheet<R extends string>({
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={KEYBOARD_BEHAVIOR}
         className="flex-1 justify-end bg-black/40"
       >
-        <View className="rounded-t-3xl bg-white px-5 pt-5" style={{ paddingBottom: insets.bottom + 16 }}>
+        <View
+          className="w-full self-center rounded-t-3xl bg-white"
+          // Scrolls when the keyboard (or large text) leaves too little room,
+          // so the title never gets pushed off the top of the screen.
+          style={{ maxHeight: "90%", maxWidth: MAX_CONTENT_WIDTH }}
+        >
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: insets.bottom + 16 }}
+          >
           <View className="mb-3 flex-row items-center">
             <View className="mr-3 h-10 w-10 items-center justify-center rounded-full bg-red-50">
               <Ionicons name="flag-outline" size={18} color="#DC2626" />
@@ -121,6 +132,7 @@ export function ReportSheet<R extends string>({
             <Button title="Send report" variant="danger" disabled={!reason} loading={sending} onPress={submit} />
             <Button title="Cancel" variant="outline" disabled={sending} onPress={onClose} />
           </View>
+          </ScrollView>
         </View>
       </KeyboardAvoidingView>
     </Modal>

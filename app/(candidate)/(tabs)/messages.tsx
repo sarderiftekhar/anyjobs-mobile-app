@@ -8,9 +8,12 @@ import { useQuery } from "@tanstack/react-query";
 import { messagesApi } from "../../../src/api/messages";
 import { Avatar, EmptyState, LoadingSpinner } from "../../../src/components/ui";
 import { formatDistanceToNow } from "date-fns";
+import { useCandidateTabBar } from "../../../src/hooks/useCandidateTabBar";
+import { nativeOnly } from "../../../src/components/animation/entrance";
 
 export default function MessagesScreen() {
   const insets = useSafeAreaInsets();
+  const tabBar = useCandidateTabBar();
 
   const { data, isLoading, refetch, isRefetching } = useQuery({
     queryKey: ["messages", "conversations"],
@@ -40,7 +43,7 @@ export default function MessagesScreen() {
         <FlatList
           data={conversations}
           renderItem={({ item, index }) => (
-            <Animated.View entering={FadeInDown.duration(350).delay(Math.min(index * 50, 300))}>
+            <Animated.View entering={nativeOnly(FadeInDown.duration(350).delay(Math.min(index * 50, 300)))}>
             <TouchableOpacity
               className="flex-row items-center border-b border-gray-100 bg-white px-4 py-3"
               onPress={() => router.push(`/(candidate)/chat/${item.id}`)}
@@ -48,10 +51,10 @@ export default function MessagesScreen() {
               <Avatar name={item.participant.name} uri={item.participant.avatar_url} size="md" />
               <View className="ml-3 flex-1">
                 <View className="flex-row items-center justify-between">
-                  <Text className="text-sm font-semibold text-ink" numberOfLines={1}>
+                  <Text className="mr-2 flex-1 text-sm font-semibold text-ink" numberOfLines={1}>
                     {item.participant.name}
                   </Text>
-                  <Text className="text-[10px] text-ink-muted">
+                  <Text className="shrink-0 text-[10px] text-ink-muted">
                     {formatDistanceToNow(new Date(item.updated_at), { addSuffix: true })}
                   </Text>
                 </View>
@@ -65,7 +68,7 @@ export default function MessagesScreen() {
                 )}
               </View>
               {item.unread_count > 0 && (
-                <View className="ml-2 h-5 w-5 items-center justify-center rounded-full bg-primary">
+                <View className="ml-2 h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1">
                   <Text className="text-[10px] font-bold text-white">{item.unread_count}</Text>
                 </View>
               )}
@@ -73,6 +76,7 @@ export default function MessagesScreen() {
             </Animated.View>
           )}
           keyExtractor={(item) => item.id.toString()}
+          contentContainerStyle={{ paddingBottom: tabBar.height }}
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} tintColor="#0064EC" />}
         />
       )}

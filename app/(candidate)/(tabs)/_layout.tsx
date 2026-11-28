@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Platform, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import Animated, {
   ReduceMotion,
   useAnimatedStyle,
@@ -8,8 +8,8 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { Tabs } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import { useCandidateTabBar } from "../../../src/hooks/useCandidateTabBar";
 
 function TabIcon({
   name,
@@ -49,11 +49,7 @@ function TabIcon({
 }
 
 export default function CandidateTabLayout() {
-  const insets = useSafeAreaInsets();
-  // Lift the tab bar above the Android gesture/nav bar. Add a small Android
-  // floor because on some devices useSafeAreaInsets returns 0 for the bottom
-  // even when system nav is present.
-  const bottomInset = insets.bottom + (Platform.OS === "android" ? 12 : 0);
+  const { height, bottomInset } = useCandidateTabBar();
 
   return (
     <Tabs
@@ -61,10 +57,13 @@ export default function CandidateTabLayout() {
         headerShown: false,
         tabBarActiveTintColor: "#0064EC",
         tabBarInactiveTintColor: "#B8B8B8",
+        // The bar has a fixed height, so large system font sizes would clip
+        // the labels.
+        tabBarAllowFontScaling: false,
         tabBarStyle: [
           ts.tabBar,
           {
-            height: 72 + bottomInset,
+            height,
             paddingBottom: 8 + bottomInset,
           },
         ],

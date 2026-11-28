@@ -108,9 +108,9 @@ export function JobCard({
           {/* Location */}
           <View style={s.locationRow}>
             <Ionicons name="location-outline" size={13} color={colors.ink.muted} />
-            <Text style={s.locationText} numberOfLines={1}>{job.location}</Text>
+            <Text style={[s.locationText, { flexShrink: 1 }]} numberOfLines={1}>{job.location}</Text>
             <View style={s.dot} />
-            <Text style={s.locationText}>{job.work_arrangement}</Text>
+            <Text style={[s.locationText, { flexShrink: 0 }]} numberOfLines={1}>{job.work_arrangement}</Text>
           </View>
 
           {/* Featured / Urgent */}
@@ -134,7 +134,7 @@ export function JobCard({
             <View style={s.skillsRow}>
               {job.skills.slice(0, 4).map((skill) => (
                 <View key={skill} style={s.skillBadge}>
-                  <Text style={s.skillText}>{skill}</Text>
+                  <Text style={s.skillText} numberOfLines={1}>{skill}</Text>
                 </View>
               ))}
               {job.skills.length > 4 && (
@@ -150,8 +150,8 @@ export function JobCard({
 
           {/* Salary & date */}
           <View style={s.row}>
-            <Text style={s.salary}>{salaryText ?? "Salary not disclosed"}</Text>
-            <Text style={s.postedDate}>{postedAgo}</Text>
+            <Text style={[s.salary, { flexShrink: 1 }]} numberOfLines={1}>{salaryText ?? "Salary not disclosed"}</Text>
+            <Text style={[s.postedDate, { marginLeft: 8, flexShrink: 0 }]}>{postedAgo}</Text>
           </View>
 
           {/* Apply */}
@@ -273,6 +273,7 @@ const s = StyleSheet.create({
     marginTop: 12,
   },
   skillBadge: {
+    maxWidth: "100%",
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,

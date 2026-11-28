@@ -9,13 +9,15 @@ import { JobCard } from "../../../src/components/job";
 import { EmptyState, LoadingSpinner, Button } from "../../../src/components/ui";
 import { jobsApi } from "../../../src/api/jobs";
 import { PressableScale } from "../../../src/components/animation/PressableScale";
-import { enterFade } from "../../../src/components/animation/entrance";
+import { enterFade, nativeOnly } from "../../../src/components/animation/entrance";
+import { useCandidateTabBar } from "../../../src/hooks/useCandidateTabBar";
 
 const BAR_IN = SlideInDown.springify(320).dampingRatio(1).reduceMotion(ReduceMotion.System);
 const BAR_OUT = SlideOutDown.duration(180).reduceMotion(ReduceMotion.System);
 
 export default function SavedJobsScreen() {
   const insets = useSafeAreaInsets();
+  const tabBar = useCandidateTabBar();
   const { data: savedJobs, isLoading, refetch, isRefetching } = useSavedJobs();
   const unsaveJob = useUnsaveJob();
 
@@ -163,7 +165,7 @@ export default function SavedJobsScreen() {
             )
           }
           keyExtractor={(item) => item.id.toString()}
-          contentContainerStyle={{ padding: 16, paddingBottom: selectMode ? 120 : 16 }}
+          contentContainerStyle={{ padding: 16, paddingBottom: tabBar.height + (selectMode ? 96 : 16) }}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} tintColor="#0064EC" />
@@ -172,10 +174,10 @@ export default function SavedJobsScreen() {
       )}
 
       {selectMode && (
-        <Animated.View entering={BAR_IN} exiting={BAR_OUT} style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
+        <Animated.View entering={nativeOnly(BAR_IN)} exiting={nativeOnly(BAR_OUT)} style={{ position: "absolute", left: 0, right: 0, bottom: tabBar.height }}>
         <View
           className="flex-row border-t border-border bg-surface px-4 pt-3"
-          style={{ paddingBottom: insets.bottom + 12 }}
+          style={{ paddingBottom: 12 }}
         >
           <View className="mr-2 flex-1">
             <Button title={`Remove (${ids.length})`} variant="outline" disabled={!ids.length || busy} onPress={bulkRemove} />

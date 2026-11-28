@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { View, Text, ScrollView, KeyboardAvoidingView, Platform, Alert } from "react-native";
+import { View, Text, ScrollView, KeyboardAvoidingView, Alert } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Input } from "../../../src/components/ui";
 import { ScreenHeader, ChipSelect, ToggleRow } from "../../../src/components/form";
 import { useJobAlerts, useCreateJobAlert, useUpdateJobAlert } from "../../../src/hooks/useJobAlerts";
 import type { AlertFrequency } from "../../../src/types/profileExtras";
+import { StickyFooter } from "../../../src/components/ui/StickyFooter";
+import { KEYBOARD_BEHAVIOR } from "../../../src/lib/keyboard";
 
 const JOB_TYPES = ["full_time", "part_time", "contract", "freelance", "internship"];
 const WORK_ARRANGEMENTS = ["on_site", "remote", "hybrid"];
@@ -65,11 +67,11 @@ export default function JobAlertEditor() {
   };
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1 bg-background">
+    <KeyboardAvoidingView behavior={KEYBOARD_BEHAVIOR} className="flex-1 bg-background">
       <View style={{ paddingTop: insets.top }}>
         <ScreenHeader title={isNew ? "New Alert" : "Edit Alert"} />
       </View>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 120 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
         <Input label="Alert name" value={form.name} onChangeText={(v) => set("name", v)} placeholder="e.g. Remote React jobs" />
         <Input label="Keywords" value={form.keywords} onChangeText={(v) => set("keywords", v)} placeholder="react, typescript" icon="search-outline" />
         <Input label="Location" value={form.location} onChangeText={(v) => set("location", v)} icon="location-outline" />
@@ -96,9 +98,9 @@ export default function JobAlertEditor() {
           <ToggleRow label="Active" description="Receive notifications for this alert" value={form.is_active} onValueChange={(v) => set("is_active", v)} />
         </View>
       </ScrollView>
-      <View className="absolute inset-x-0 bottom-0 border-t border-border bg-surface px-4 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
+      <StickyFooter>
         <Button title={isNew ? "Create alert" : "Save changes"} loading={create.isPending || update.isPending} onPress={onSave} />
-      </View>
+      </StickyFooter>
     </KeyboardAvoidingView>
   );
 }
