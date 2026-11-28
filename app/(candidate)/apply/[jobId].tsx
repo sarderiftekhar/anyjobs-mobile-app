@@ -34,6 +34,8 @@ import type { ScreeningAnswer } from "../../../src/types/job";
 import { StickyFooter } from "../../../src/components/ui/StickyFooter";
 import { KEYBOARD_BEHAVIOR } from "../../../src/lib/keyboard";
 import { appendFile } from "../../../src/lib/formFile";
+import { COVER_LETTER_MAX, cleanCoverLetter } from "../../../src/lib/coverLetter";
+import { useCoverLetters } from "../../../src/hooks/useCoverLetters";
 
 type PickedDoc = { uri: string; name: string; type: string; size?: number };
 
@@ -80,6 +82,7 @@ export default function ApplyScreen() {
   const { data: job, isLoading: jobLoading } = useJobDetail(parsedJobId);
   const applyMutation = useApplyToJob();
   const { data: cvs, isLoading: cvsLoading, refetch: refetchCvs } = useCvs();
+  const { data: savedLetters } = useCoverLetters();
   const uploadCvMutation = useUploadCv();
 
   const [step, setStep] = useState<Step>("cv");
@@ -171,10 +174,15 @@ export default function ApplyScreen() {
       const response = await apiClient.post("/ai/generate-cover-letter", {
         job_id: parsedJobId,
       });
-      const generated = response.data?.data?.cover_letter;
+      const raw = response.data?.data?.cover_letter;
+      const generated = raw
+        ? cleanCoverLetter(raw, {
+            name: [user?.first_name, user?.last_name].filter(Boolean).join(" "),
+          }).slice(0, COVER_LETTER_MAX)
+        : "";
       if (generated) {
         setCoverLetter(generated);
-        setAiDraft(generated);
+        setAiDraft(raw);
       } else {
         Alert.alert("No Result", "AI couldn't generate a cover letter. Please write one manually.");
       }
@@ -579,8 +587,42 @@ export default function ApplyScreen() {
               placeholderTextColor="#9CA3AF"
               value={coverLetter}
               onChangeText={setCoverLetter}
+              maxLength={COVER_LETTER_MAX}
             />
             {aiDraft ? <ReportAiContent feature="cover_letter" content={aiDraft} /> : null}
+
+            {/* Letters saved in Profile → Cover letters */}
+            {savedLetters && savedLetters.length > 0 && (
+              <View className="mt-4">
+                <Text className="mb-2 text-sm font-medium text-ink">Use a saved letter</Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {savedLetters.map((letter) => {
+                    const active = coverLetter === letter.content;
+                    return (
+                      <TouchableOpacity
+                        key={letter.id}
+                        className={`max-w-full flex-row items-center rounded-full border px-3 py-2 ${
+                          active ? "border-primary bg-primary-light" : "border-border bg-white"
+                        }`}
+                        onPress={() => setCoverLetter(letter.content.slice(0, COVER_LETTER_MAX))}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: active }}
+                      >
+                        {letter.is_default && (
+                          <Ionicons name="star" size={12} color="#0064EC" style={{ marginRight: 4 }} />
+                        )}
+                        <Text
+                          className={`shrink text-sm ${active ? "font-semibold text-primary" : "text-ink-soft"}`}
+                          numberOfLines={1}
+                        >
+                          {letter.name}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+            )}
 
             <TouchableOpacity
               className="mt-3 flex-row items-center self-start rounded-full bg-primary-light px-4 py-3"
@@ -600,7 +642,7 @@ export default function ApplyScreen() {
             </TouchableOpacity>
 
             <Text className="mt-2 text-right text-xs text-ink-muted">
-              {coverLetter.length}/2000 characters
+              {coverLetter.length}/{COVER_LETTER_MAX} characters
             </Text>
           </View>
         )}

@@ -35,6 +35,12 @@ export interface Interview {
   timezone?: string;
   /** Offered times while status is "awaiting_candidate"; empty otherwise. */
   slots: InterviewSlot[];
+  /** Who the candidate will meet, when the employer set it. */
+  interviewer_name?: string | null;
+  interviewer_title?: string | null;
+  /** What the employer asked the candidate to prepare. */
+  preparation_notes?: string | null;
+  description?: string | null;
 }
 
 export interface RecommendedJob {

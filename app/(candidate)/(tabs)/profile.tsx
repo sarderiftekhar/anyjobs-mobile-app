@@ -565,6 +565,7 @@ export default function ProfileScreen() {
         <LinkRow icon="ribbon-outline" label="Certifications" onPress={() => router.push("/(candidate)/profile/certifications")} />
         <LinkRow icon="language-outline" label="Languages" onPress={() => router.push("/(candidate)/profile/languages")} />
         <LinkRow icon="people-outline" label="References" onPress={() => router.push("/(candidate)/profile/references")} />
+        <LinkRow icon="document-attach-outline" label="My CVs" onPress={() => router.push("/(candidate)/profile/cvs")} />
         <LinkRow icon="document-text-outline" label="Cover letters" onPress={() => router.push("/(candidate)/profile/cover-letters")} last />
       </Card>
 

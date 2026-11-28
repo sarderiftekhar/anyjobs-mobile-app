@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { careerToolsApi } from "../api/careerTools";
 import { activitiesApi } from "../api/activities";
 import { isUpgradeRequired } from "../lib/apiErrors";
@@ -20,6 +20,23 @@ export function useInterviewPrep() {
   return useQuery({
     queryKey: ["candidate", "interview-prep"],
     queryFn: careerToolsApi.interviewPrep,
+  });
+}
+
+/** Industries for AI interview practice questions. */
+export function useInterviewPrepIndustries() {
+  return useQuery({
+    queryKey: ["candidate", "interview-prep", "industries"],
+    queryFn: careerToolsApi.interviewPrepIndustries,
+    staleTime: 60 * 60 * 1000,
+    retry: (count, err) => !isUpgradeRequired(err) && count < 2,
+  });
+}
+
+/** Get (or have the AI write) the practice questions for one industry. */
+export function usePracticeQuestions() {
+  return useMutation({
+    mutationFn: (industry: string | number) => careerToolsApi.practiceQuestions(industry),
   });
 }
 

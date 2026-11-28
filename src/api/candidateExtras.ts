@@ -24,6 +24,10 @@ function normaliseInterview(raw: any): Interview {
     application_id: raw.application_id ?? raw.application?.id,
     timezone: raw.timezone,
     slots: Array.isArray(raw.slots) ? raw.slots : [],
+    interviewer_name: raw.interviewer_name ?? null,
+    interviewer_title: raw.interviewer_title ?? null,
+    preparation_notes: raw.preparation_notes ?? null,
+    description: raw.description ?? null,
   };
 }
 
@@ -57,6 +61,11 @@ export const candidateExtrasApi = {
           scheduled_at: scheduledAt,
           reason,
         })
+        .then((r) => r.data),
+    /** None of the offered times work: declines them and tells the employer. */
+    declineSlots: (id: number, reason?: string) =>
+      apiClient
+        .post<ApiResponse>(`/candidate/interviews/${id}/decline-slots`, { reason })
         .then((r) => r.data),
     /** Book one of the offered times; 409 if it was taken meanwhile. */
     chooseSlot: (id: number, slotId: number) =>

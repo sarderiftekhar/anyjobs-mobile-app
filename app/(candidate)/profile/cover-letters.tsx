@@ -15,6 +15,7 @@ import type { CoverLetter } from "../../../src/types/user";
 import { alertIfUpgradeRequired } from "../../../src/lib/apiErrors";
 import { StickyFooter } from "../../../src/components/ui/StickyFooter";
 import { KEYBOARD_BEHAVIOR } from "../../../src/lib/keyboard";
+import { COVER_LETTER_MAX } from "../../../src/lib/coverLetter";
 
 export default function CoverLettersScreen() {
   const insets = useSafeAreaInsets();
@@ -75,6 +76,7 @@ export default function CoverLettersScreen() {
             label="Content"
             value={content}
             onChangeText={setContent}
+            maxLength={COVER_LETTER_MAX}
             multiline
             numberOfLines={12}
             style={{ minHeight: 240, textAlignVertical: "top" }}

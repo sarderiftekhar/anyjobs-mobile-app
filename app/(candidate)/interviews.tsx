@@ -17,7 +17,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { format, isPast, formatDistanceToNow } from "date-fns";
 import { candidateExtrasApi } from "../../src/api/candidateExtras";
-import { Card, Badge, Button, EmptyState, LoadingSpinner } from "../../src/components/ui";
+import { Card, Badge, Button, DatePicker, EmptyState, LoadingSpinner, Select } from "../../src/components/ui";
 import type { Interview } from "../../src/types/candidate";
 import { KeyboardDialog } from "../../src/components/ui/KeyboardDialog";
 import { MAX_CONTENT_WIDTH } from "../../src/theme/layout";
@@ -71,11 +71,13 @@ function SlotPickerModal({
   onClose,
   onChoose,
   choosing,
+  onDeclineAll,
 }: {
   interview: Interview | null;
   onClose: () => void;
   onChoose: (slotId: number) => void;
   choosing: boolean;
+  onDeclineAll: () => void;
 }) {
   const insets = useSafeAreaInsets();
   const [selected, setSelected] = useState<number | null>(null);
@@ -120,7 +122,98 @@ function SlotPickerModal({
               onPress={() => selected !== null && onChoose(selected)}
             />
             <Button title="Not now" variant="outline" disabled={choosing} onPress={onClose} />
+            <TouchableOpacity
+              className="items-center py-2"
+              onPress={onDeclineAll}
+              disabled={choosing}
+              accessibilityRole="button"
+            >
+              <Text className="text-sm font-medium text-danger">None of these times work</Text>
+            </TouchableOpacity>
           </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+/** Times offered when proposing a new interview slot, every 15 minutes. */
+const TIME_OPTIONS = Array.from({ length: (21 - 7) * 4 + 1 }, (_, i) => {
+  const minutes = 7 * 60 + i * 15;
+  const hh = String(Math.floor(minutes / 60)).padStart(2, "0");
+  const mm = String(minutes % 60).padStart(2, "0");
+  return { value: `${hh}:${mm}`, label: format(new Date(2000, 0, 1, minutes / 60, minutes % 60), "h:mm a") };
+});
+
+function DetailRow({ icon, label, value }: { icon: keyof typeof Ionicons.glyphMap; label: string; value?: string | null }) {
+  if (!value) return null;
+  return (
+    <View className="mt-3 flex-row items-start">
+      <Ionicons name={icon} size={16} color="#6B7F94" style={{ marginTop: 2 }} />
+      <View className="ml-2 flex-1">
+        <Text className="text-xs font-medium uppercase text-ink-muted">{label}</Text>
+        <Text className="mt-0.5 text-sm text-ink">{value}</Text>
+      </View>
+    </View>
+  );
+}
+
+/** Everything the employer shared about an interview. */
+function InterviewDetailSheet({ interview, onClose }: { interview: Interview | null; onClose: () => void }) {
+  const insets = useSafeAreaInsets();
+  const scheduled = interview?.scheduled_at ? new Date(interview.scheduled_at) : null;
+  const interviewer = interview
+    ? [interview.interviewer_name, interview.interviewer_title].filter(Boolean).join(", ")
+    : "";
+  return (
+    <Modal visible={!!interview} transparent animationType="slide" onRequestClose={onClose}>
+      <View className="flex-1 justify-end bg-black/40">
+        <View
+          className="w-full self-center rounded-t-3xl bg-white"
+          style={{ maxHeight: "85%", maxWidth: MAX_CONTENT_WIDTH }}
+        >
+          <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 16 }}>
+            <Text className="text-lg font-bold text-ink">{interview?.job_title}</Text>
+            {interview?.company_name ? (
+              <Text className="mt-0.5 text-sm text-ink-muted">{interview.company_name}</Text>
+            ) : null}
+            <DetailRow
+              icon="calendar-outline"
+              label="When"
+              value={scheduled ? format(scheduled, "EEEE d MMMM yyyy · h:mm a") : null}
+            />
+            <DetailRow
+              icon={interview?.type === "phone" ? "call-outline" : interview?.type === "video" ? "videocam-outline" : "location-outline"}
+              label="Format"
+              value={
+                interview
+                  ? `${interview.type.replace("-", " ")}${interview.duration_minutes ? ` · ${interview.duration_minutes} min` : ""}`
+                  : null
+              }
+            />
+            <DetailRow icon="pin-outline" label="Location" value={interview?.location} />
+            <DetailRow icon="person-outline" label="Interviewer" value={interviewer || null} />
+            <DetailRow icon="information-circle-outline" label="About this interview" value={interview?.description} />
+            <DetailRow icon="clipboard-outline" label="How to prepare" value={interview?.preparation_notes} />
+            {/* Older payloads put the description in `notes`; don't show it twice. */}
+            <DetailRow
+              icon="chatbox-ellipses-outline"
+              label="Notes"
+              value={interview?.notes && interview.notes !== interview.description ? interview.notes : null}
+            />
+            {interview?.meeting_url ? (
+              <View className="mt-5">
+                <Button
+                  title="Join meeting"
+                  icon={<Ionicons name="videocam-outline" size={18} color="#fff" />}
+                  onPress={() => Linking.openURL(interview.meeting_url!)}
+                />
+              </View>
+            ) : null}
+            <View className="mt-3">
+              <Button title="Close" variant="outline" onPress={onClose} />
+            </View>
+          </ScrollView>
         </View>
       </View>
     </Modal>
@@ -132,11 +225,13 @@ function InterviewCard({
   onConfirm,
   onCancel,
   onReschedule,
+  onOpen,
 }: {
   interview: Interview;
   onConfirm?: (id: number) => void;
   onCancel?: (id: number) => void;
   onReschedule?: (id: number) => void;
+  onOpen: (interview: Interview) => void;
 }) {
   const scheduled = interview.scheduled_at ? new Date(interview.scheduled_at) : null;
   const past = scheduled ? isPast(scheduled) : false;
@@ -203,6 +298,15 @@ function InterviewCard({
           </View>
         )}
       </View>
+
+      <TouchableOpacity
+        className="mt-3 flex-row items-center self-start py-1"
+        onPress={() => onOpen(interview)}
+        accessibilityRole="button"
+      >
+        <Text className="text-sm font-medium text-primary">View details</Text>
+        <Ionicons name="chevron-forward" size={14} color="#0064EC" />
+      </TouchableOpacity>
 
       {!past && (interview.status === "scheduled" || interview.status === "confirmed") && (
         // Up to four actions: two per row so labels never run off the card.
@@ -312,13 +416,43 @@ export default function InterviewsScreen() {
   };
 
   const [rescheduleId, setRescheduleId] = useState<number | null>(null);
-  const [whenText, setWhenText] = useState("");
+  const [rescheduleDate, setRescheduleDate] = useState(""); // YYYY-MM-DD
+  const [rescheduleTime, setRescheduleTime] = useState(""); // HH:mm
   const [rescheduleReason, setRescheduleReason] = useState("");
 
+  const [detail, setDetail] = useState<Interview | null>(null);
+
+  const [declineId, setDeclineId] = useState<number | null>(null);
+  const [declineReason, setDeclineReason] = useState("");
+  const declineMutation = useMutation({
+    mutationFn: ({ id, reason }: { id: number; reason?: string }) =>
+      candidateExtrasApi.interviews.declineSlots(id, reason),
+    onSettled: () => qc.invalidateQueries({ queryKey: ["candidate", "interviews"] }),
+  });
+  const submitDecline = async () => {
+    try {
+      const res = await declineMutation.mutateAsync({
+        id: declineId!,
+        reason: declineReason.trim() || undefined,
+      });
+      setDeclineId(null);
+      Alert.alert("Times declined", res.message ?? "The employer has been told.");
+    } catch (e: any) {
+      Alert.alert("Couldn't send", e?.response?.data?.message ?? "Please try again.");
+    }
+  };
+
   const submitReschedule = async () => {
-    const parsed = new Date(whenText.replace(" ", "T"));
+    if (!rescheduleDate || !rescheduleTime) {
+      Alert.alert("Pick a date and time", "Choose the new date and time you would like.");
+      return;
+    }
+    // Local time on the candidate's device, sent as UTC.
+    const [y, mo, d] = rescheduleDate.split("-").map(Number);
+    const [hh, mi] = rescheduleTime.split(":").map(Number);
+    const parsed = new Date(y, mo - 1, d, hh, mi);
     if (Number.isNaN(parsed.getTime()) || parsed.getTime() <= Date.now()) {
-      Alert.alert("Invalid date", "Enter a future date as YYYY-MM-DD HH:mm.");
+      Alert.alert("Pick a future time", "The new time must be in the future.");
       return;
     }
     try {
@@ -328,7 +462,8 @@ export default function InterviewsScreen() {
         reason: rescheduleReason.trim() || undefined,
       });
       setRescheduleId(null);
-      setWhenText("");
+      setRescheduleDate("");
+      setRescheduleTime("");
       Alert.alert("Interview rescheduled", res.message ?? "The employer has been sent the new time.");
     } catch (e: any) {
       Alert.alert("Couldn't reschedule", e?.response?.data?.message ?? "Please try again.");
@@ -413,9 +548,11 @@ export default function InterviewsScreen() {
               onCancel={handleCancel}
               onReschedule={(id) => {
                 setRescheduleId(id);
-                setWhenText("");
+                setRescheduleDate("");
+                setRescheduleTime("");
                 setRescheduleReason("");
               }}
+              onOpen={setDetail}
             />
           )}
           refreshControl={
@@ -433,7 +570,43 @@ export default function InterviewsScreen() {
         onClose={() => setPicking(null)}
         onChoose={chooseSlot}
         choosing={chooseSlotMutation.isPending}
+        onDeclineAll={() => {
+          const id = picking?.id ?? null;
+          setPicking(null);
+          setDeclineReason("");
+          // iOS can't present a Modal while another is still animating out,
+          // so open the decline dialog once the picker sheet has closed.
+          setTimeout(() => setDeclineId(id), 450);
+        }}
       />
+
+      <InterviewDetailSheet interview={detail} onClose={() => setDetail(null)} />
+
+      {/* Decline all offered times */}
+      <KeyboardDialog visible={declineId !== null} onRequestClose={() => setDeclineId(null)}>
+            <Text className="text-lg font-bold text-ink">None of these times work?</Text>
+            <Text className="mt-1 text-sm text-ink-muted">
+              This turns down the offered times and lets the employer know. Add a note if it helps (optional).
+            </Text>
+            <TextInput
+              className="mt-4 min-h-[80px] rounded-xl border border-border bg-surface px-4 py-3 text-base text-ink"
+              placeholder="e.g. Any weekday after 3pm suits me"
+              placeholderTextColor="#6B7F94"
+              value={declineReason}
+              onChangeText={setDeclineReason}
+              multiline
+              textAlignVertical="top"
+              maxLength={500}
+            />
+            <View className="mt-4 flex-row">
+              <View className="mr-2 flex-1">
+                <Button title="Back" variant="outline" onPress={() => setDeclineId(null)} />
+              </View>
+              <View className="ml-2 flex-1">
+                <Button title="Send" loading={declineMutation.isPending} onPress={submitDecline} />
+              </View>
+            </View>
+      </KeyboardDialog>
 
       {/* Cancel modal */}
       <KeyboardDialog visible={cancelId !== null} onRequestClose={() => setCancelId(null)}>
@@ -464,15 +637,24 @@ export default function InterviewsScreen() {
       {/* Reschedule modal */}
       <KeyboardDialog visible={rescheduleId !== null} onRequestClose={() => setRescheduleId(null)}>
             <Text className="text-lg font-bold text-ink">Propose a new time</Text>
-            <Text className="mt-1 text-sm text-ink-muted">Enter your preferred date and time.</Text>
-            <TextInput
-              className="mt-4 rounded-xl border border-border bg-surface px-4 py-3.5 text-base text-ink"
-              placeholder="YYYY-MM-DD HH:mm"
-              placeholderTextColor="#6B7F94"
-              value={whenText}
-              onChangeText={setWhenText}
-              autoCapitalize="none"
-            />
+            <Text className="mt-1 text-sm text-ink-muted">Pick your preferred date and time.</Text>
+            <View className="mt-4">
+              <DatePicker
+                label="Date"
+                value={rescheduleDate}
+                onChange={setRescheduleDate}
+                minDate={new Date()}
+                placeholder="Choose a date"
+              />
+              <Select
+                label="Time"
+                value={rescheduleTime}
+                onChange={setRescheduleTime}
+                options={TIME_OPTIONS}
+                placeholder="Choose a time"
+                icon="time-outline"
+              />
+            </View>
             <TextInput
               className="mt-3 rounded-xl border border-border bg-surface px-4 py-3.5 text-base text-ink"
               placeholder="Reason (optional)"

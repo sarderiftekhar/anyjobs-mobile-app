@@ -11,6 +11,8 @@ import { alertIfUpgradeRequired } from "../../src/lib/apiErrors";
 import { ReportAiContent } from "../../src/components/ai/ReportAiContent";
 import { StickyFooter } from "../../src/components/ui/StickyFooter";
 import { KEYBOARD_BEHAVIOR } from "../../src/lib/keyboard";
+import { COVER_LETTER_MAX, cleanCoverLetter } from "../../src/lib/coverLetter";
+import { useAuthStore } from "../../src/stores/authStore";
 
 const TONES = ["professional", "friendly", "formal", "enthusiastic"];
 
@@ -30,6 +32,7 @@ function CoverLetterAIScreen() {
 
   const [tone, setTone] = useState("professional");
   const [content, setContent] = useState("");
+  const user = useAuthStore((s) => s.user);
   const generate = useGenerateCoverLetter();
   const save = useCreateCoverLetter();
 
@@ -37,7 +40,11 @@ function CoverLetterAIScreen() {
     if (!numericJobId) return;
     try {
       const text = await generate.mutateAsync({ jobId: numericJobId, tone });
-      setContent(text);
+      setContent(
+        cleanCoverLetter(text, {
+          name: [user?.first_name, user?.last_name].filter(Boolean).join(" "),
+        }).slice(0, COVER_LETTER_MAX)
+      );
     } catch (e: any) {
       if (alertIfUpgradeRequired(e)) return;
       Alert.alert(
@@ -102,7 +109,7 @@ function CoverLetterAIScreen() {
 
         {content ? (
           <View className="mt-4">
-            <Input label="Your cover letter" value={content} onChangeText={setContent} multiline style={{ minHeight: 260, maxHeight: Math.max(260, windowHeight * 0.45), textAlignVertical: "top" }} />
+            <Input label="Your cover letter" value={content} onChangeText={setContent} maxLength={COVER_LETTER_MAX} multiline style={{ minHeight: 260, maxHeight: Math.max(260, windowHeight * 0.45), textAlignVertical: "top" }} />
             {typeof generate.data === "string" && generate.data ? (
               <ReportAiContent feature="cover_letter" content={generate.data} />
             ) : null}
