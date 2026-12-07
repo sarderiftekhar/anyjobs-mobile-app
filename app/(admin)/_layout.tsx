@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Stack, useRouter } from "expo-router";
 import { useAuthStore } from "../../src/stores/authStore";
+import { STACK_TRANSITION } from "../../src/lib/transitions";
 
 export default function AdminLayout() {
   const router = useRouter();
@@ -21,7 +22,7 @@ export default function AdminLayout() {
   }, [user, isAuthenticated, isLoading]);
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false, ...STACK_TRANSITION }}>
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="users/[id]" options={{ headerShown: true, title: "User" }} />
       <Stack.Screen name="users/create" options={{ headerShown: true, title: "Create User" }} />

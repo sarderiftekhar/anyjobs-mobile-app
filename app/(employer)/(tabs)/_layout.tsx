@@ -9,6 +9,7 @@ import Animated, {
 import { Tabs } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import { useTabTransition } from "../../../src/lib/transitions";
 
 function TabIcon({
   name,
@@ -57,12 +58,14 @@ const ts = StyleSheet.create({
 
 export default function EmployerTabLayout() {
   const insets = useSafeAreaInsets();
+  const tabTransition = useTabTransition();
   const bottomInset = insets.bottom + (Platform.OS === "android" ? 12 : 0);
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
+        ...tabTransition,
         tabBarActiveTintColor: "#0064EC",
         tabBarInactiveTintColor: "#B0B0B0",
         tabBarStyle: {

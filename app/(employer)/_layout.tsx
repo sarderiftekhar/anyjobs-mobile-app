@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Stack, useRouter } from "expo-router";
 import { useAuthStore } from "../../src/stores/authStore";
+import { MODAL_TRANSITION, STACK_TRANSITION } from "../../src/lib/transitions";
 
 export default function EmployerLayout() {
   const router = useRouter();
@@ -20,13 +21,13 @@ export default function EmployerLayout() {
   }, [user?.user_type, isAuthenticated, isLoading]);
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false, ...STACK_TRANSITION }}>
       <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="job/create" options={{ animation: "slide_from_bottom", presentation: "modal" }} />
-      <Stack.Screen name="applicant/[id]" options={{ animation: "slide_from_right" }} />
-      <Stack.Screen name="chat/[conversationId]" options={{ animation: "slide_from_right" }} />
-      <Stack.Screen name="notifications" options={{ animation: "slide_from_right" }} />
-      <Stack.Screen name="settings" options={{ animation: "slide_from_right" }} />
+      <Stack.Screen name="job/create" options={MODAL_TRANSITION} />
+      <Stack.Screen name="applicant/[id]" />
+      <Stack.Screen name="chat/[conversationId]" />
+      <Stack.Screen name="notifications" />
+      <Stack.Screen name="settings" />
     </Stack>
   );
 }

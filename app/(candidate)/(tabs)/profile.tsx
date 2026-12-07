@@ -10,7 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
-import Animated from "react-native-reanimated";
+import Animated, { FadeIn, ReduceMotion } from "react-native-reanimated";
 import { router } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -28,7 +28,7 @@ import {
 } from "../../../src/hooks/useProfile";
 import { Avatar, Card, Badge, Button } from "../../../src/components/ui";
 import { PressableScale } from "../../../src/components/animation/PressableScale";
-import { enterUp } from "../../../src/components/animation/entrance";
+import { enterUp, nativeOnly } from "../../../src/components/animation/entrance";
 import type { Experience, Education } from "../../../src/types/user";
 import { MAX_CONTENT_WIDTH } from "../../../src/theme/layout";
 import { KEYBOARD_BEHAVIOR } from "../../../src/lib/keyboard";
@@ -83,6 +83,124 @@ function LinkRow({
       </View>
       <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
     </PressableScale>
+  );
+}
+
+type MenuItem = {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  route: string;
+};
+
+type MenuGroupDef = {
+  key: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  /** Short names for the grey summary line shown under the group name. */
+  summary: string;
+  items: MenuItem[];
+};
+
+const PROFILE_GROUPS: MenuGroupDef[] = [
+  {
+    key: "personal",
+    icon: "person-outline",
+    label: "Personal details",
+    summary: "Basic info · Contact · Location",
+    items: [
+      { icon: "person-outline", label: "Basic info", route: "/(candidate)/profile/edit/basic-info" },
+      { icon: "call-outline", label: "Contact info", route: "/(candidate)/profile/edit/contact" },
+      { icon: "location-outline", label: "Location", route: "/(candidate)/profile/edit/location" },
+    ],
+  },
+  {
+    key: "work",
+    icon: "briefcase-outline",
+    label: "Work profile",
+    summary: "Professional details · Job preferences · Where you can work",
+    items: [
+      { icon: "briefcase-outline", label: "Professional details", route: "/(candidate)/profile/edit/professional" },
+      { icon: "options-outline", label: "Job preferences", route: "/(candidate)/profile/edit/preferences" },
+      { icon: "globe-outline", label: "Where you can work", route: "/(candidate)/profile/work-authorisation" },
+    ],
+  },
+  {
+    key: "qualifications",
+    icon: "ribbon-outline",
+    label: "Qualifications",
+    summary: "Certifications · Languages · References",
+    items: [
+      { icon: "ribbon-outline", label: "Certifications", route: "/(candidate)/profile/certifications" },
+      { icon: "language-outline", label: "Languages", route: "/(candidate)/profile/languages" },
+      { icon: "people-outline", label: "References", route: "/(candidate)/profile/references" },
+    ],
+  },
+  {
+    key: "documents",
+    icon: "document-attach-outline",
+    label: "CVs & cover letters",
+    summary: "My CVs · Cover letters",
+    items: [
+      { icon: "document-attach-outline", label: "My CVs", route: "/(candidate)/profile/cvs" },
+      { icon: "document-text-outline", label: "Cover letters", route: "/(candidate)/profile/cover-letters" },
+    ],
+  },
+];
+
+/** A menu row that expands in place to show its related items. */
+function MenuGroup({
+  group,
+  open,
+  onToggle,
+  last,
+}: {
+  group: MenuGroupDef;
+  open: boolean;
+  onToggle: () => void;
+  last?: boolean;
+}) {
+  return (
+    <View className={last ? "" : "border-b border-gray-100"}>
+      <PressableScale
+        className="flex-row items-center justify-between py-3.5"
+        onPress={onToggle}
+        scaleTo={0.985}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        accessibilityLabel={group.label}
+        accessibilityHint={open ? "Collapses this section" : `Shows ${group.summary.replace(/ · /g, ", ")}`}
+      >
+        <View className="flex-1 flex-row items-center pr-3">
+          <Ionicons name={group.icon} size={20} color="#6B7F94" />
+          <View className="ml-3 flex-1">
+            <Text className="text-base text-ink">{group.label}</Text>
+            {!open && (
+              <Text className="mt-0.5 text-xs text-ink-muted" numberOfLines={1}>
+                {group.summary}
+              </Text>
+            )}
+          </View>
+        </View>
+        <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color="#9CA3AF" />
+      </PressableScale>
+      {open && (
+        <Animated.View
+          className="mb-2 ml-8"
+          entering={nativeOnly(FadeIn.duration(180).reduceMotion(ReduceMotion.System))}
+        >
+          {group.items.map((item, i) => (
+            <LinkRow
+              key={item.route}
+              icon={item.icon}
+              label={item.label}
+              onPress={() => router.push(item.route as never)}
+              last={i === group.items.length - 1}
+            />
+          ))}
+        </Animated.View>
+      )}
+    </View>
   );
 }
 
@@ -254,6 +372,8 @@ export default function ProfileScreen() {
   const deleteEducation = useDeleteEducation();
 
   const [showExpModal, setShowExpModal] = useState(false);
+  // Which menu group is expanded; only one at a time, all closed at first.
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
   const updateAvatar = useUpdateAvatar();
   const deleteAvatar = useDeleteAvatar();
   const avatarBusy = updateAvatar.isPending || deleteAvatar.isPending;
@@ -556,32 +676,15 @@ export default function ProfileScreen() {
         Manage profile
       </Text>
       <Card className="mx-4" delay={340} animated={false}>
-        <LinkRow icon="person-outline" label="Basic info" onPress={() => router.push("/(candidate)/profile/edit/basic-info")} />
-        <LinkRow icon="briefcase-outline" label="Professional details" onPress={() => router.push("/(candidate)/profile/edit/professional")} />
-        <LinkRow icon="location-outline" label="Location" onPress={() => router.push("/(candidate)/profile/edit/location")} />
-        <LinkRow icon="call-outline" label="Contact info" onPress={() => router.push("/(candidate)/profile/edit/contact")} />
-        <LinkRow icon="options-outline" label="Job preferences" onPress={() => router.push("/(candidate)/profile/edit/preferences")} />
-        <LinkRow icon="globe-outline" label="Where you can work" onPress={() => router.push("/(candidate)/profile/work-authorisation")} />
-        <LinkRow icon="ribbon-outline" label="Certifications" onPress={() => router.push("/(candidate)/profile/certifications")} />
-        <LinkRow icon="language-outline" label="Languages" onPress={() => router.push("/(candidate)/profile/languages")} />
-        <LinkRow icon="people-outline" label="References" onPress={() => router.push("/(candidate)/profile/references")} />
-        <LinkRow icon="document-attach-outline" label="My CVs" onPress={() => router.push("/(candidate)/profile/cvs")} />
-        <LinkRow icon="document-text-outline" label="Cover letters" onPress={() => router.push("/(candidate)/profile/cover-letters")} last />
-      </Card>
-
-      {/* Career tools */}
-      <Text className="px-4 pb-2 pt-6 text-xs font-semibold uppercase text-ink-muted">
-        Career tools
-      </Text>
-      <Card className="mx-4" delay={380} animated={false}>
-        <LinkRow icon="bar-chart-outline" label="Profile insights" onPress={() => router.push("/(candidate)/profile/insights")} />
-        <LinkRow icon="sparkles-outline" label="AI profile analysis" onPress={() => router.push("/(candidate)/profile/analysis")} />
-        <LinkRow icon="notifications-outline" label="Job alerts" onPress={() => router.push("/(candidate)/job-alerts")} />
-        <LinkRow icon="trending-up-outline" label="Career path" onPress={() => router.push("/(candidate)/career-path")} />
-        <LinkRow icon="school-outline" label="Courses" onPress={() => router.push("/(candidate)/courses")} />
-        <LinkRow icon="clipboard-outline" label="Interview prep" onPress={() => router.push("/(candidate)/interview-prep")} />
-        <LinkRow icon="calendar-outline" label="Interviews" onPress={() => router.push("/(candidate)/interviews")} />
-        <LinkRow icon="pulse-outline" label="Activity" onPress={() => router.push("/(candidate)/activities")} last />
+        {PROFILE_GROUPS.map((g, i) => (
+          <MenuGroup
+            key={g.key}
+            group={g}
+            open={openGroup === g.key}
+            onToggle={() => setOpenGroup((cur) => (cur === g.key ? null : g.key))}
+            last={i === PROFILE_GROUPS.length - 1}
+          />
+        ))}
       </Card>
 
       {/* Sign out */}

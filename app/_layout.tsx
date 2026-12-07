@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Platform, StyleSheet, View } from "react-native";
-import { Slot, router, useRouter, useSegments } from "expo-router";
+import { Stack, router, useRouter, useSegments } from "expo-router";
 import { QueryClient, QueryClientProvider, focusManager } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import * as Notifications from "expo-notifications";
@@ -14,6 +14,7 @@ import { AiConsentModal } from "../src/components/ai/AiConsentModal";
 import { AnimatedSplash } from "../src/components/animation/AnimatedSplash";
 import { armIntro, isIntroPending } from "../src/components/animation/introState";
 import { MAX_CONTENT_WIDTH } from "../src/theme/layout";
+import { useRootTransition } from "../src/lib/transitions";
 import "../global.css";
 import "../src/lib/webAlert";
 
@@ -66,7 +67,11 @@ function AuthRedirect() {
     }
   }, [isAuthenticated, isLoading, segments, user?.needs_onboarding, user?.user_type]);
 
-  return <Slot />;
+  const rootTransition = useRootTransition();
+
+  // A stack (not a bare Slot) so moving between the logged-out screens and
+  // the app on login / logout fades instead of swapping instantly.
+  return <Stack screenOptions={rootTransition} />;
 }
 
 /**

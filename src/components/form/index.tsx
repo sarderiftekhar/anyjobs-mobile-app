@@ -2,9 +2,20 @@ import { useState } from "react";
 import { View, Text, TouchableOpacity, Switch, TextInput } from "react-native";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "../../theme/colors";
+import { PressableScale } from "../animation/PressableScale";
 
-/** Standard sub-screen header: back chevron + title (+ optional right slot). */
+/**
+ * Standard sub-screen header: a brand-tinted band (same family as the Profile
+ * tab's hero) with a round back button, an optional right slot, and a large
+ * title underneath.
+ *
+ * Every screen renders this inside a `<View style={{ paddingTop: insets.top }}>`.
+ * The band pulls itself up by that inset so the tint runs under the status bar
+ * instead of leaving a plain strip above it.
+ */
 export function ScreenHeader({
   title,
   onBack,
@@ -14,21 +25,49 @@ export function ScreenHeader({
   onBack?: () => void;
   right?: React.ReactNode;
 }) {
+  const insets = useSafeAreaInsets();
   return (
-    <View className="flex-row items-center justify-between px-4 py-3">
-      <View className="flex-1 flex-row items-center">
-        <TouchableOpacity
+    <LinearGradient
+      colors={["#D6E7FE", colors.primary.light, "#EEF4FD"]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={{
+        marginTop: -insets.top,
+        paddingTop: insets.top + 10,
+        paddingHorizontal: 16,
+        paddingBottom: 18,
+        borderBottomLeftRadius: 24,
+        borderBottomRightRadius: 24,
+      }}
+    >
+      <View className="flex-row items-center justify-between">
+        <PressableScale
+          className="h-10 w-10 items-center justify-center rounded-full bg-white/80"
+          style={{
+            shadowColor: colors.brand.navy,
+            shadowOpacity: 0.08,
+            shadowRadius: 8,
+            shadowOffset: { width: 0, height: 2 },
+            elevation: 2,
+          }}
           onPress={onBack ?? (() => router.back())}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          scaleTo={0.9}
+          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={24} color={colors.ink.DEFAULT} />
-        </TouchableOpacity>
-        <Text className="ml-4 flex-1 text-lg font-semibold text-ink" numberOfLines={1}>
-          {title}
-        </Text>
+          <Ionicons name="arrow-back" size={20} color={colors.ink.DEFAULT} />
+        </PressableScale>
+        {right ? <View className="flex-row items-center">{right}</View> : null}
       </View>
-      {right}
-    </View>
+      <Text
+        className="mt-4 text-2xl font-bold text-ink"
+        numberOfLines={2}
+        accessibilityRole="header"
+      >
+        {title}
+      </Text>
+    </LinearGradient>
   );
 }
 

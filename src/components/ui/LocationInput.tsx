@@ -191,21 +191,25 @@ const s = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 9999,
   },
+  // The vertical padding lives on the TextInput itself (not this row), so the
+  // typing area fills the whole box and a tap anywhere on it focuses the field.
   inputCompact: {
     paddingHorizontal: 18,
-    paddingVertical: 12,
     minHeight: 52,
   },
   inputNormal: {
     paddingHorizontal: 18,
-    paddingVertical: 14,
     minHeight: 56,
   },
   input: {
     flex: 1,
+    alignSelf: "stretch",
     marginLeft: 10,
     color: colors.ink.DEFAULT,
-    paddingVertical: 0,
+    paddingVertical: 12,
+    // The row's blue border already shows focus; hide the browser's own
+    // outline, which only wrapped the text line, in the web preview.
+    ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null),
   },
   inputTextCompact: {
     fontSize: 15,

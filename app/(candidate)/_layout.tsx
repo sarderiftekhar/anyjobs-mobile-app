@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Stack, useRouter } from "expo-router";
 import { useAuthStore } from "../../src/stores/authStore";
+import { MODAL_TRANSITION, STACK_TRANSITION } from "../../src/lib/transitions";
 
 export default function CandidateLayout() {
   const router = useRouter();
@@ -22,8 +23,7 @@ export default function CandidateLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        animation: "slide_from_right",
-        animationDuration: 250,
+        ...STACK_TRANSITION,
         contentStyle: { backgroundColor: "#FFFFFF" },
       }}
     >
@@ -31,7 +31,7 @@ export default function CandidateLayout() {
       <Stack.Screen name="job/[id]" />
       <Stack.Screen
         name="apply/[jobId]"
-        options={{ animation: "slide_from_bottom", presentation: "modal" }}
+        options={MODAL_TRANSITION}
       />
       <Stack.Screen name="chat/[conversationId]" />
       <Stack.Screen name="notifications" />
@@ -42,7 +42,7 @@ export default function CandidateLayout() {
       />
       <Stack.Screen
         name="cover-letter-ai"
-        options={{ animation: "slide_from_bottom", presentation: "modal" }}
+        options={MODAL_TRANSITION}
       />
     </Stack>
   );
