@@ -23,7 +23,7 @@
         "backgroundColor": "#FFFFFF"
       },
       "package": "com.continentjobs.mobile",
-      "versionCode": 5
+      "versionCode": 6
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -47,7 +47,8 @@
           "photosPermission": "ContinentJobs needs access to your photos so you can add a profile photo or upload your company logo, banner and gallery images.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-video"
     ],
     "notification": {
       "color": "#0064EC"

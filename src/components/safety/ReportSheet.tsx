@@ -100,15 +100,15 @@ export function ReportSheet<R extends string>({
                 onPress={() => setReason(r.value)}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: active }}
-                className={`mt-2 flex-row items-center rounded-xl border px-4 ${
-                  active ? "border-primary bg-primary-light" : "border-border bg-white"
+                className={`mt-2 flex-row items-center rounded-2xl border px-4 ${
+                  active ? "border-violet bg-violet-light" : "border-border bg-white"
                 }`}
                 style={{ minHeight: 48 }}
               >
                 <Ionicons
                   name={active ? "radio-button-on" : "radio-button-off"}
                   size={20}
-                  color={active ? "#0064EC" : "#9CA3AF"}
+                  color={active ? "#7C3AED" : "#9CA3AF"}
                 />
                 <Text className="ml-3 text-sm text-ink">{r.label}</Text>
               </TouchableOpacity>
@@ -116,7 +116,7 @@ export function ReportSheet<R extends string>({
           })}
 
           <TextInput
-            className="mt-3 min-h-[72px] rounded-xl border border-border bg-gray-50 px-4 py-3 text-sm text-ink"
+            className="mt-3 min-h-[72px] rounded-2xl border border-border bg-background px-4 py-3 text-sm text-ink"
             placeholder="Anything else we should know? (optional)"
             placeholderTextColor="#9CA3AF"
             multiline

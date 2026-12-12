@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, Alert, KeyboardAvoidingView } from "react-native";
+import { ScrollView, Alert, KeyboardAvoidingView, View } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
-import { Input, Button, LoadingSpinner, EmptyState } from "../../../src/components/ui";
+import { Input, Button, LoadingSpinner, EmptyState, Card } from "../../../src/components/ui";
+import { ScreenHeader } from "../../../src/components/form";
 import { useCompany, useUpdateCompany } from "../../../src/hooks/useCompany";
 import type { UpdateCompanyPayload } from "../../../src/types/company";
 import { KEYBOARD_BEHAVIOR } from "../../../src/lib/keyboard";
@@ -58,14 +58,7 @@ export default function CompanyEditScreen() {
       }}
       keyboardShouldPersistTaps="handled"
     >
-      <View className="flex-row items-center px-4 py-3">
-        <TouchableOpacity onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={24} color="#1A2230" />
-        </TouchableOpacity>
-        <Text className="ml-4 text-lg font-semibold text-ink">
-          Edit Company
-        </Text>
-      </View>
+      <ScreenHeader title="Edit Company" />
 
       {isLoading ? (
         <LoadingSpinner />
@@ -80,7 +73,8 @@ export default function CompanyEditScreen() {
           onAction={() => refetch()}
         />
       ) : (
-        <View className="px-4">
+        <View className="px-4 pt-5">
+          <Card variant="elevated" className="p-5">
           <Input
             label="Company name"
             value={form.name ?? ""}
@@ -131,12 +125,14 @@ export default function CompanyEditScreen() {
             placeholder="2019"
             keyboardType="number-pad"
           />
+          </Card>
 
           <Button
             title="Save changes"
             onPress={submit}
             loading={update.isPending}
-            className="mt-4"
+            size="lg"
+            className="mt-5"
           />
         </View>
       )}

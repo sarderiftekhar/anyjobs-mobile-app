@@ -36,9 +36,19 @@ export function markIntroDone() {
   revealAt = 0;
 }
 
+// A page transition (LiquidReveal) covering a newly opened screen: entrances
+// on that screen wait until the cover starts to drain away.
+let coverUntil = 0;
+
+/** Hold entrances that mount in the next moment back for `ms`. */
+export function holdEntrancesFor(ms: number) {
+  coverUntil = Date.now() + ms;
+}
+
 /** Milliseconds until the app underneath the intro becomes visible (0 once revealed). */
 export function introRemainingMs() {
-  if (phase === "pending") return PENDING_REVEAL_MS;
-  if (phase === "playing") return Math.max(0, revealAt - Date.now());
-  return 0;
+  const cover = Math.max(0, coverUntil - Date.now());
+  if (phase === "pending") return Math.max(PENDING_REVEAL_MS, cover);
+  if (phase === "playing") return Math.max(0, revealAt - Date.now(), cover);
+  return cover;
 }

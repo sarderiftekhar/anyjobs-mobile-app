@@ -9,18 +9,24 @@ import { useUnreadNotificationCount } from "../../../src/hooks/useNotifications"
 import { Card, Button, Avatar, LoadingSpinner } from "../../../src/components/ui";
 import { PressableScale } from "../../../src/components/animation/PressableScale";
 import { listItemEntering } from "../../../src/components/animation/entrance";
+import { LinearGradient } from "expo-linear-gradient";
+import { GradientHero } from "../../../src/components/ui/GradientHero";
+import { useLightStatusBar } from "../../../src/hooks/useLightStatusBar";
+import { colors, gradients } from "../../../src/theme/colors";
+import { shadows } from "../../../src/theme/shadows";
 
 export default function EmployerDashboard() {
   const insets = useSafeAreaInsets();
   const user = useAuthStore((s) => s.user);
   const { data: dashboard, isLoading, refetch, isRefetching } = useEmployerDashboard();
   const { data: unreadCount } = useUnreadNotificationCount();
+  useLightStatusBar();
 
   const metrics = [
-    { label: "Active Jobs", value: dashboard?.active_jobs ?? 0, icon: "briefcase-outline" as const, color: "#0064EC", route: "/(employer)/(tabs)/jobs" as const },
-    { label: "Applicants", value: dashboard?.total_applicants ?? 0, icon: "people-outline" as const, color: "#1E3A8A", route: "/(employer)/(tabs)/applicants" as const },
-    { label: "New Today", value: dashboard?.new_today ?? 0, icon: "trending-up-outline" as const, color: "#22C55E", route: "/(employer)/(tabs)/applicants" as const },
-    { label: "Interviews", value: dashboard?.interviews_this_week ?? 0, icon: "calendar-outline" as const, color: "#F59E0B", route: "/(employer)/interviews" as const },
+    { label: "Active Jobs", value: dashboard?.active_jobs ?? 0, icon: "briefcase-outline" as const, gradient: gradients.cta, route: "/(employer)/(tabs)/jobs" as const },
+    { label: "Applicants", value: dashboard?.total_applicants ?? 0, icon: "people-outline" as const, gradient: gradients.cta, route: "/(employer)/(tabs)/applicants" as const },
+    { label: "New Today", value: dashboard?.new_today ?? 0, icon: "trending-up-outline" as const, gradient: gradients.cta, route: "/(employer)/(tabs)/applicants" as const },
+    { label: "Interviews", value: dashboard?.interviews_this_week ?? 0, icon: "calendar-outline" as const, gradient: gradients.cta, route: "/(employer)/interviews" as const },
   ];
 
   return (
@@ -29,32 +35,29 @@ export default function EmployerDashboard() {
       contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
       showsVerticalScrollIndicator={false}
       refreshControl={
-        <RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} tintColor="#0064EC" />
+        <RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} tintColor={colors.primary.DEFAULT} />
       }
     >
-      {/* Brand-tinted greeting hero */}
-      <View
-        className="bg-primary-light px-4 pb-10"
-        style={{ paddingTop: insets.top + 12 }}
-      >
+      {/* Gradient greeting hero */}
+      <GradientHero style={{ paddingTop: insets.top + 16, paddingHorizontal: 20, paddingBottom: 56 }}>
         <View className="flex-row items-center justify-between">
           <View className="flex-1">
-            <Text className="text-sm font-medium text-ink-soft">Welcome back</Text>
-            <Text className="text-2xl font-bold text-ink">
+            <Text className="text-sm font-medium text-white/75">Welcome back</Text>
+            <Text className="text-[28px] font-extrabold text-white" style={{ letterSpacing: -0.4 }}>
               {user?.first_name ?? "there"}
             </Text>
-            <Text className="mt-0.5 text-xs text-ink-soft">Here's your hiring overview</Text>
+            <Text className="mt-0.5 text-xs text-white/75">Here's your hiring overview</Text>
           </View>
           <PressableScale
-            className="relative h-11 w-11 items-center justify-center rounded-full bg-white/70"
+            className="relative h-[46px] w-[46px] items-center justify-center rounded-full border border-white/15 bg-black/20"
             onPress={() => router.push("/(employer)/notifications")}
             scaleTo={0.9}
             accessibilityRole="button"
             accessibilityLabel="Notifications"
           >
-            <Ionicons name="notifications-outline" size={22} color="#1A2230" />
+            <Ionicons name="notifications-outline" size={22} color="#FFFFFF" />
             {(unreadCount ?? 0) > 0 && (
-              <View className="absolute -right-1 -top-1 h-5 w-5 items-center justify-center rounded-full bg-danger border-2 border-white">
+              <View className="absolute -right-1 -top-1 h-5 w-5 items-center justify-center rounded-full bg-danger border-2 border-brand-navy">
                 <Text className="text-[10px] font-bold text-white">
                   {unreadCount! > 9 ? "9+" : unreadCount}
                 </Text>
@@ -62,17 +65,17 @@ export default function EmployerDashboard() {
             )}
           </PressableScale>
         </View>
-      </View>
+      </GradientHero>
 
       {/* Metrics grid — overlaps hero edge */}
       {isLoading ? (
-        <View className="-mt-7 mx-4">
+        <View className="-mt-10 mx-4">
           <Card>
             <LoadingSpinner message="Loading dashboard..." />
           </Card>
         </View>
       ) : (
-        <View className="-mt-7 mx-4">
+        <View className="-mt-10 mx-4">
           <View className="-mx-1.5 flex-row flex-wrap">
             {metrics.map((m, i) => (
               <View key={m.label} className="w-1/2 p-1.5">
@@ -81,20 +84,24 @@ export default function EmployerDashboard() {
                   activeOpacity={0.85}
                   scaleTo={0.96}
                   onPress={() => router.push(m.route)}
-                  className="rounded-2xl border border-border bg-surface px-3.5 py-3"
-                  style={{ shadowColor: "#1E3A8A", shadowOpacity: 0.06, shadowRadius: 14, shadowOffset: { width: 0, height: 3 }, elevation: 3 }}
+                  className="rounded-3xl border border-border bg-surface px-4 py-3.5"
+                  style={shadows.cardHover}
                   accessibilityRole="button"
                 >
                   <View className="flex-row items-center justify-between">
-                    <View
-                      className="h-9 w-9 items-center justify-center rounded-full"
-                      style={{ backgroundColor: m.color + "20" }}
+                    <LinearGradient
+                      colors={m.gradient}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={{ width: 40, height: 40, borderRadius: 13, alignItems: "center", justifyContent: "center" }}
                     >
-                      <Ionicons name={m.icon} size={18} color={m.color} />
+                      <Ionicons name={m.icon} size={19} color="#FFFFFF" />
+                    </LinearGradient>
+                    <View className="h-7 w-7 items-center justify-center rounded-full bg-background">
+                      <Ionicons name="chevron-forward" size={14} color={colors.ink.muted} />
                     </View>
-                    <Ionicons name="chevron-forward" size={15} color="#6B7F94" />
                   </View>
-                  <Text className="mt-2 text-2xl font-bold text-ink">{m.value}</Text>
+                  <Text className="mt-3 text-[26px] font-extrabold text-ink" style={{ letterSpacing: -0.5 }}>{m.value}</Text>
                   <Text className="text-xs font-medium text-ink-muted">{m.label}</Text>
                 </PressableScale>
                 </Animated.View>
@@ -106,7 +113,7 @@ export default function EmployerDashboard() {
 
       {/* Quick actions */}
       <View className="px-4 pt-4">
-        <Text className="mb-3 text-base font-semibold text-ink">Quick Actions</Text>
+        <View className="mb-3 flex-row items-center"><Ionicons name="flash" size={18} color={colors.violet.DEFAULT} /><Text className="ml-2 text-[17px] font-extrabold text-ink" style={{ letterSpacing: -0.3 }}>Quick Actions</Text></View>
         <Button
           title="Post New Job"
           size="lg"
@@ -119,7 +126,7 @@ export default function EmployerDashboard() {
             variant="outline"
             size="sm"
             style={{ flex: 1 }}
-            icon={<Ionicons name="search-outline" size={16} color="#0064EC" />}
+            icon={<Ionicons name="search-outline" size={16} color={colors.primary.DEFAULT} />}
             onPress={() => router.push("/(employer)/talent")}
           />
           <Button
@@ -127,7 +134,7 @@ export default function EmployerDashboard() {
             variant="outline"
             size="sm"
             style={{ flex: 1 }}
-            icon={<Ionicons name="bar-chart-outline" size={16} color="#0064EC" />}
+            icon={<Ionicons name="bar-chart-outline" size={16} color={colors.primary.DEFAULT} />}
             onPress={() => router.push("/(employer)/analytics")}
           />
         </View>
@@ -136,13 +143,13 @@ export default function EmployerDashboard() {
       {/* Recent applications */}
       <View className="px-4 pt-6">
         <View className="mb-3 flex-row items-center justify-between">
-          <Text className="text-base font-semibold text-ink">Recent Applications</Text>
+          <View className="flex-row items-center"><Ionicons name="sparkles" size={18} color={colors.violet.DEFAULT} /><Text className="ml-2 text-[17px] font-extrabold text-ink" style={{ letterSpacing: -0.3 }}>Recent Applications</Text></View>
           <PressableScale
             onPress={() => router.push("/(employer)/(tabs)/applicants")}
             activeOpacity={0.6}
             accessibilityRole="link"
           >
-            <Text className="text-sm font-medium text-primary">See all</Text>
+            <View className="rounded-full bg-primary-light px-3 py-1"><Text className="text-xs font-bold text-primary">See all</Text></View>
           </PressableScale>
         </View>
 
@@ -152,7 +159,7 @@ export default function EmployerDashboard() {
               <PressableScale
                 key={app.id}
                 className={`flex-row items-center py-3 ${
-                  i > 0 ? "border-t border-gray-100" : ""
+                  i > 0 ? "border-t border-border" : ""
                 }`}
                 onPress={() => router.push(`/(employer)/applicant/${app.id}`)}
                 scaleTo={0.985}
@@ -167,9 +174,9 @@ export default function EmployerDashboard() {
                   <Text className="text-xs text-ink-muted">{app.job_title}</Text>
                 </View>
                 <View className="items-end">
-                  <View className="flex-row items-center">
-                    <Ionicons name="star" size={12} color="#F59E0B" />
-                    <Text className="ml-1 text-xs font-semibold text-ink">
+                  <View className="flex-row items-center rounded-full bg-violet-light px-2 py-0.5">
+                    <Ionicons name="star" size={11} color="#F59E0B" />
+                    <Text className="ml-1 text-xs font-bold text-violet">
                       {app.match_score}%
                     </Text>
                   </View>
@@ -191,19 +198,27 @@ export default function EmployerDashboard() {
 
       {/* Upcoming interviews */}
       <View className="px-4 pt-6">
-        <Text className="mb-3 text-base font-semibold text-ink">
-          Upcoming Interviews
-        </Text>
+        <View className="mb-3 flex-row items-center">
+          <Ionicons name="calendar" size={18} color={colors.violet.DEFAULT} />
+          <Text className="ml-2 text-[17px] font-extrabold text-ink" style={{ letterSpacing: -0.3 }}>
+            Upcoming Interviews
+          </Text>
+        </View>
         {dashboard?.upcoming_interviews && dashboard.upcoming_interviews.length > 0 ? (
           <Card delay={180}>
             {dashboard.upcoming_interviews.map((interview, i) => (
               <View
                 key={interview.id}
                 className={`flex-row items-center py-3 ${
-                  i > 0 ? "border-t border-gray-100" : ""
+                  i > 0 ? "border-t border-border" : ""
                 }`}
               >
-                <View className="mr-3 h-10 w-10 items-center justify-center rounded-full bg-primary-light">
+                <LinearGradient
+                  colors={gradients.cta}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={{ width: 40, height: 40, borderRadius: 13, alignItems: "center", justifyContent: "center", marginRight: 12 }}
+                >
                   <Ionicons
                     name={
                       interview.type === "video"
@@ -213,9 +228,9 @@ export default function EmployerDashboard() {
                           : "location-outline"
                     }
                     size={18}
-                    color="#0064EC"
+                    color="#FFFFFF"
                   />
-                </View>
+                </LinearGradient>
                 <View className="flex-1">
                   <Text className="text-sm font-semibold text-ink">
                     {interview.candidate_name}

@@ -12,6 +12,8 @@ import { useInterviewPrepIndustries, usePracticeQuestions } from "../../../src/h
 import { isUpgradeRequired, planLimitMessage } from "../../../src/lib/apiErrors";
 import { KEYBOARD_BEHAVIOR } from "../../../src/lib/keyboard";
 import { colors } from "../../../src/theme/colors";
+import { LinearGradient } from "expo-linear-gradient";
+import { gradients } from "../../../src/theme/colors";
 
 /** Only this part of Interview Prep uses AI, so only it sits behind the consent guard. */
 export default function AiPracticeScreenGuarded() {
@@ -139,7 +141,7 @@ function AiPracticeScreen() {
           <Card animated={false} accessibilityLiveRegion="polite">
             <View className="flex-row items-center">
               <Ionicons name="sparkles" size={20} color={colors.primary.DEFAULT} />
-              <Text className="ml-2 flex-1 text-base font-bold text-ink">Writing your practice questions</Text>
+              <Text className="ml-2 flex-1 text-base font-extrabold text-ink">Writing your practice questions</Text>
             </View>
             <Text className="mt-2 text-sm text-ink-soft">
               AI is writing 20–30 questions with sample answers for {progress.industry}.
@@ -149,7 +151,12 @@ function AiPracticeScreen() {
               accessibilityRole="progressbar"
               accessibilityValue={{ min: 0, max: 100, now: percent }}
             >
-              <View className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+              <LinearGradient
+                colors={gradients.cta}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={{ height: "100%", borderRadius: 999, width: `${percent}%` }}
+              />
             </View>
             <Text className="mt-1.5 text-right text-xs text-ink-muted">{percent}%</Text>
             <View className="mt-2 gap-2">
@@ -213,7 +220,7 @@ function AiPracticeScreen() {
           <Card animated={false}>
             <View className="mb-3 flex-row items-center">
               <Ionicons name="sparkles-outline" size={18} color={colors.primary.DEFAULT} />
-              <Text className="ml-2 flex-1 text-base font-bold text-ink">AI questions for your industry</Text>
+              <Text className="ml-2 flex-1 text-base font-extrabold text-ink">AI questions for your industry</Text>
             </View>
             <Select
               label="Industry"

@@ -1,7 +1,6 @@
-import { useMemo } from "react";
 import { View, type ViewProps } from "react-native";
 import Animated from "react-native-reanimated";
-import { enterUp } from "../animation/entrance";
+import { useEnter, BUILD } from "../animation/useEnter";
 import { shadows } from "../../theme/shadows";
 import { splitLayoutClasses } from "../../lib/layoutClasses";
 
@@ -25,7 +24,9 @@ export function Card({
 }: CardProps) {
   // Layout animations only run on mount, so a re-render or refetch never
   // replays them. Memoised so we don't rebuild the animation every render.
-  const entering = useMemo(() => (animated ? enterUp(delay) : undefined), [animated, delay]);
+  // Layered build-up: the plain surface rises in, then its content fades in.
+  const surfaceIn = useEnter({ delay, x: 16, y: 30, rotate: 2.5, scale: 0.93, enabled: animated });
+  const contentIn = useEnter({ delay: delay + BUILD.content, y: 6, duration: 360, enabled: animated });
 
   const shadowStyle =
     variant === "elevated"
@@ -39,14 +40,14 @@ export function Card({
   const { outer, inner } = splitLayoutClasses(className);
 
   const card = (
-    <Animated.View entering={entering} style={[shadowStyle, outer ? { flexGrow: 1 } : null, style]}>
+    <Animated.View style={[shadowStyle, outer ? { flexGrow: 1 } : null, style, surfaceIn]}>
       <View
         className={`rounded-2xl bg-surface p-4 ${
           variant === "flat" ? "" : "border border-border"
         } ${inner}`}
         {...props}
       >
-        {children}
+        <Animated.View style={contentIn}>{children}</Animated.View>
       </View>
     </Animated.View>
   );

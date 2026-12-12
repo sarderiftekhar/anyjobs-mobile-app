@@ -8,6 +8,8 @@ import { useAuthStore } from "../../src/stores/authStore";
 import { useCompleteOnboarding } from "../../src/hooks/useOnboarding";
 import { StickyFooter } from "../../src/components/ui/StickyFooter";
 import { KEYBOARD_BEHAVIOR } from "../../src/lib/keyboard";
+import { GradientHero } from "../../src/components/ui/GradientHero";
+import { useLightStatusBar } from "../../src/hooks/useLightStatusBar";
 
 const JOB_TYPES = ["full_time", "part_time", "contract", "freelance", "internship"];
 const WORK_ARRANGEMENTS = ["on_site", "remote", "hybrid"];
@@ -18,6 +20,7 @@ const STEPS = ["Your role", "About you", "Preferences"];
 
 export default function OnboardingScreen() {
   const insets = useSafeAreaInsets();
+  useLightStatusBar();
   const user = useAuthStore((s) => s.user);
   const complete = useCompleteOnboarding();
 
@@ -74,16 +77,21 @@ export default function OnboardingScreen() {
 
   return (
     <KeyboardAvoidingView behavior={KEYBOARD_BEHAVIOR} className="flex-1 bg-background">
-      <View style={{ paddingTop: insets.top + 8 }} className="px-5">
+      <GradientHero style={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 26 }}>
         {/* progress */}
         <View className="flex-row">
           {STEPS.map((_, i) => (
-            <View key={i} className={`mr-2 h-1.5 flex-1 rounded-full ${i <= step ? "bg-primary" : "bg-border"}`} />
+            <View
+              key={i}
+              className={`mr-2 h-1.5 flex-1 rounded-full ${i <= step ? "bg-white" : "bg-white/20"}`}
+            />
           ))}
         </View>
-        <Text className="mt-4 text-2xl font-bold text-ink">{STEPS[step]}</Text>
-        <Text className="mt-1 text-sm text-ink-muted">Step {step + 1} of {STEPS.length} · Help us match you to the right jobs</Text>
-      </View>
+        <Text className="mt-5 text-[28px] font-extrabold text-white" style={{ letterSpacing: -0.4 }}>
+          {STEPS[step]}
+        </Text>
+        <Text className="mt-1 text-sm text-white/75">Step {step + 1} of {STEPS.length} · Help us match you to the right jobs</Text>
+      </GradientHero>
 
       <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
         {step === 0 && (
@@ -124,7 +132,7 @@ export default function OnboardingScreen() {
 
       <StickyFooter className="flex-row" style={{ paddingHorizontal: 20 }}>
         {step > 0 && (
-          <TouchableOpacity className="mr-3 items-center justify-center rounded-full border border-border px-5" onPress={() => setStep(step - 1)}>
+          <TouchableOpacity className="mr-3 items-center justify-center rounded-full border border-border bg-surface px-5" onPress={() => setStep(step - 1)}>
             <Text className="font-semibold text-ink-soft">Back</Text>
           </TouchableOpacity>
         )}

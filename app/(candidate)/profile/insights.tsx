@@ -56,7 +56,7 @@ export default function InsightsScreen() {
             <Card className="mb-3 flex-row items-center" delay={0}>
               <ScoreRing score={Number(overall)} />
               <View className="ml-4 flex-1">
-                <Text className="text-base font-bold text-ink">Overall profile score</Text>
+                <Text className="text-base font-extrabold text-ink">Overall profile score</Text>
                 <Text className="mt-1 text-sm text-ink-muted">
                   {competitiveness?.overall_ranking ?? competitiveness?.ranking ?? "Keep improving your profile to rank higher."}
                 </Text>
@@ -66,7 +66,7 @@ export default function InsightsScreen() {
 
           {!!(skills?.top_skills?.length || skills?.skill_gaps?.length) && (
             <Card className="mb-3" delay={60}>
-              <Text className="text-base font-bold text-ink">Skills</Text>
+              <Text className="text-base font-extrabold text-ink">Skills</Text>
               {skills?.top_skills?.length ? (
                 <>
                   <Text className="mt-2 text-sm font-medium text-ink-soft">Your strengths</Text>
@@ -84,7 +84,7 @@ export default function InsightsScreen() {
 
           {!!(competitiveness?.strengths?.length || competitiveness?.improvement_areas?.length) && (
             <Card className="mb-3" delay={120}>
-              <Text className="text-base font-bold text-ink">Competitiveness</Text>
+              <Text className="text-base font-extrabold text-ink">Competitiveness</Text>
               {competitiveness?.strengths?.length ? (
                 <>
                   <Text className="mt-2 text-sm font-medium text-ink-soft">Strengths</Text>
@@ -106,7 +106,7 @@ export default function InsightsScreen() {
 
           {recommendations.length > 0 && (
             <Card delay={180}>
-              <Text className="mb-1 text-base font-bold text-ink">Recommendations</Text>
+              <Text className="mb-1 text-base font-extrabold text-ink">Recommendations</Text>
               {recommendations.map((r, i) => (
                 <View key={i} className="mt-2 border-t border-gray-100 pt-2">
                   <View className="flex-row items-center">

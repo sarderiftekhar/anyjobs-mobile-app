@@ -11,6 +11,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { publicApiClient } from "../../api/client";
 import { colors } from "../../theme/colors";
+import { focusedPill, noWebOutline } from "./inputFocus";
 
 interface LocationSuggestion {
   place_id: string;
@@ -113,7 +114,7 @@ export function LocationInput({
         style={[
           s.inputRow,
           compact ? s.inputCompact : s.inputNormal,
-          focused && { borderColor: colors.primary.DEFAULT },
+          focused && focusedPill,
         ]}
       >
         <Ionicons
@@ -209,7 +210,7 @@ const s = StyleSheet.create({
     paddingVertical: 12,
     // The row's blue border already shows focus; hide the browser's own
     // outline, which only wrapped the text line, in the web preview.
-    ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null),
+    ...noWebOutline,
   },
   inputTextCompact: {
     fontSize: 15,

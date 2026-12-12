@@ -9,7 +9,9 @@ import {
   StyleSheet,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors } from "../../theme/colors";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, gradients } from "../../theme/colors";
+import { focusedPill, noWebOutline } from "./inputFocus";
 import {
   fetchSearchSuggestions,
   type SearchSuggestion,
@@ -99,8 +101,12 @@ export function SearchBar({
   return (
     <View style={s.wrapper}>
       <View style={s.row}>
-        <View style={[s.inputWrap, focused && { borderColor: colors.primary.DEFAULT }]}>
-          <Ionicons name="search-outline" size={20} color={colors.ink.muted} />
+        <View style={[s.inputWrap, focused && focusedPill]}>
+          <Ionicons
+            name="search-outline"
+            size={20}
+            color={focused ? colors.primary.DEFAULT : colors.ink.muted}
+          />
           <TextInput
             style={s.input}
             placeholder={placeholder}
@@ -131,8 +137,20 @@ export function SearchBar({
           )}
         </View>
         {onFilterPress && (
-          <TouchableOpacity style={s.filterBtn} onPress={onFilterPress} activeOpacity={0.85}>
-            <Ionicons name="options-outline" size={22} color="#FFFFFF" />
+          <TouchableOpacity
+            onPress={onFilterPress}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel="Filters"
+          >
+            <LinearGradient
+              colors={gradients.cta}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={s.filterBtn}
+            >
+              <Ionicons name="options-outline" size={22} color="#FFFFFF" />
+            </LinearGradient>
           </TouchableOpacity>
         )}
       </View>
@@ -199,12 +217,14 @@ const s = StyleSheet.create({
     color: colors.ink.DEFAULT,
     marginLeft: 10,
     paddingVertical: 0,
+    ...noWebOutline,
   },
   filterBtn: {
     width: 52,
     height: 52,
     borderRadius: 9999,
-    backgroundColor: colors.primary.DEFAULT,
+    borderWidth: 1.5,
+    borderColor: "rgba(255,255,255,0.45)",
     alignItems: "center",
     justifyContent: "center",
     shadowColor: colors.primary.DEFAULT,

@@ -97,7 +97,7 @@ export default function CoverLettersScreen() {
           title="Cover Letters"
           right={
             <TouchableOpacity onPress={openNew} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <Ionicons name="add-circle" size={26} color="#0064EC" />
+              <Ionicons name="add-circle" size={30} color="#FFFFFF" />
             </TouchableOpacity>
           }
         />

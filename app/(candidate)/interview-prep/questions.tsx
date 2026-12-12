@@ -23,7 +23,7 @@ export default function PracticeQuestionsScreen() {
         <View className="mb-3 flex-row flex-wrap items-center justify-between gap-2">
           <Text className="flex-1 text-sm text-ink-soft">Tap a question to write your answer.</Text>
           <TouchableOpacity
-            onPress={() => router.push("/(candidate)/interviews")}
+            onPress={() => router.navigate("/(candidate)/(tabs)/my-jobs?view=interviews")}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityRole="link"
           >

@@ -1,5 +1,6 @@
 import { View, Text, TextInput, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { colors } from "../../theme/colors";
 import type { ScreeningAnswer, ScreeningQuestion } from "../../types/job";
 
 interface Props {
@@ -27,13 +28,13 @@ function Choice({
     <TouchableOpacity
       activeOpacity={0.8}
       onPress={onPress}
-      className={`mt-2 flex-row items-center rounded-xl border px-4 ${
-        selected ? "border-primary bg-primary-light" : "border-border bg-white"
+      className={`mt-2 flex-row items-center rounded-2xl border px-4 ${
+        selected ? "border-violet/50 bg-violet-light" : "border-border bg-white"
       }`}
-      style={{ minHeight: 48 }}
+      style={{ minHeight: 50 }}
     >
-      <Ionicons name={icon} size={20} color={selected ? "#0064EC" : "#9CA3AF"} />
-      <Text className="ml-3 flex-1 text-sm text-ink">{label}</Text>
+      <Ionicons name={icon} size={20} color={selected ? colors.violet.DEFAULT : colors.borderStrong} />
+      <Text className={`ml-3 flex-1 text-sm ${selected ? "font-semibold text-ink" : "text-ink"}`}>{label}</Text>
     </TouchableOpacity>
   );
 }
@@ -81,7 +82,7 @@ export function ScreeningQuestionField({ question, value, onChange, error }: Pro
     case "number":
       input = (
         <TextInput
-          className="mt-2 rounded-md border border-border bg-gray-50 px-4 py-3 text-sm text-ink"
+          className="mt-2 rounded-2xl border border-border bg-white px-4 py-3.5 text-sm text-ink"
           keyboardType="numeric"
           placeholder="Enter a number"
           placeholderTextColor="#9CA3AF"
@@ -93,7 +94,7 @@ export function ScreeningQuestionField({ question, value, onChange, error }: Pro
     case "short_text":
       input = (
         <TextInput
-          className="mt-2 rounded-md border border-border bg-gray-50 px-4 py-3 text-sm text-ink"
+          className="mt-2 rounded-2xl border border-border bg-white px-4 py-3.5 text-sm text-ink"
           placeholder="Your answer"
           placeholderTextColor="#9CA3AF"
           maxLength={500}
@@ -105,7 +106,7 @@ export function ScreeningQuestionField({ question, value, onChange, error }: Pro
     default:
       input = (
         <TextInput
-          className="mt-2 min-h-[110px] rounded-md border border-border bg-gray-50 p-4 text-sm text-ink"
+          className="mt-2 min-h-[110px] rounded-2xl border border-border bg-white p-4 text-sm text-ink"
           multiline
           textAlignVertical="top"
           placeholder="Your answer"

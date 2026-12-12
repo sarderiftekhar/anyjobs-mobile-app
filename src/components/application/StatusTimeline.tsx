@@ -2,6 +2,9 @@ import { View, Text } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import type { StatusChange, ApplicationStatus } from "../../types/application";
 import { format } from "date-fns";
+import { LinearGradient } from "expo-linear-gradient";
+import { gradients } from "../../theme/colors";
+import { shadows } from "../../theme/shadows";
 
 const STATUS_ORDER: ApplicationStatus[] = [
   "applied",
@@ -44,30 +47,32 @@ export function StatusTimeline({ history, currentStatus }: StatusTimelineProps) 
         return (
           <View key={status} className="flex-row">
             {/* Timeline dot + line */}
-            <View className="mr-4 items-center" style={{ width: 24 }}>
-              <View
-                className={`h-6 w-6 items-center justify-center rounded-full ${
-                  isCompleted
-                    ? "bg-success"
-                    : isCurrent
-                      ? "bg-primary"
-                      : "bg-gray-200"
-                }`}
-              >
-                {isCompleted ? (
-                  <Ionicons name="checkmark" size={14} color="#FFFFFF" />
-                ) : (
-                  <View
-                    className={`h-2 w-2 rounded-full ${
-                      isCurrent ? "bg-white" : "bg-gray-400"
-                    }`}
-                  />
-                )}
-              </View>
+            <View className="mr-4 items-center" style={{ width: 28 }}>
+              {isCompleted || isCurrent ? (
+                <LinearGradient
+                  colors={isCompleted ? ["#22C55E", "#22C55E"] : gradients.cta}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={[
+                    { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+                    isCurrent && !isCompleted ? shadows.brand : null,
+                  ]}
+                >
+                  {isCompleted ? (
+                    <Ionicons name="checkmark" size={15} color="#FFFFFF" />
+                  ) : (
+                    <View className="h-2.5 w-2.5 rounded-full bg-white" />
+                  )}
+                </LinearGradient>
+              ) : (
+                <View className="h-7 w-7 items-center justify-center rounded-full border-2 border-border bg-white">
+                  <View className="h-2 w-2 rounded-full bg-border-strong" />
+                </View>
+              )}
               {!isLast && (
                 <View
-                  className={`w-0.5 flex-1 ${
-                    isCompleted ? "bg-success" : "bg-gray-200"
+                  className={`my-1 w-0.5 flex-1 rounded-full ${
+                    isCompleted ? "bg-success" : "bg-border"
                   }`}
                   style={{ minHeight: 40 }}
                 />
@@ -77,10 +82,10 @@ export function StatusTimeline({ history, currentStatus }: StatusTimelineProps) 
             {/* Content */}
             <View className="flex-1 pb-6">
               <Text
-                className={`text-sm font-semibold ${
+                className={`text-[15px] ${
                   isCompleted || isCurrent
-                    ? "text-ink"
-                    : "text-ink-muted"
+                    ? "font-bold text-ink"
+                    : "font-semibold text-ink-muted"
                 }`}
               >
                 {STATUS_LABELS[status]}
@@ -109,13 +114,13 @@ export function StatusTimeline({ history, currentStatus }: StatusTimelineProps) 
       {/* Rejected/Withdrawn node */}
       {(isRejected || isWithdrawn) && (
         <View className="flex-row">
-          <View className="mr-4 items-center" style={{ width: 24 }}>
-            <View className="h-6 w-6 items-center justify-center rounded-full bg-danger">
-              <Ionicons name="close" size={14} color="#FFFFFF" />
+          <View className="mr-4 items-center" style={{ width: 28 }}>
+            <View className="h-7 w-7 items-center justify-center rounded-full bg-danger">
+              <Ionicons name="close" size={15} color="#FFFFFF" />
             </View>
           </View>
           <View className="flex-1 pb-6">
-            <Text className="text-sm font-semibold text-danger">
+            <Text className="text-[15px] font-bold text-danger">
               {isRejected ? "Rejected" : "Withdrawn"}
             </Text>
             {history.find((h) => h.status === currentStatus) && (

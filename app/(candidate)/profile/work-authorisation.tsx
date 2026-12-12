@@ -162,7 +162,7 @@ export default function WorkAuthorisationScreen() {
           {relocation.map((id) => (
             <View
               key={id}
-              className="mb-2 flex-row items-center justify-between rounded-xl border border-border bg-white px-4"
+              className="mb-2 flex-row items-center justify-between rounded-2xl border border-border bg-white px-4"
               style={{ minHeight: 48 }}
             >
               <Text className="flex-1 pr-2 text-sm text-ink" numberOfLines={2}>{countryName(id) || `Country #${id}`}</Text>

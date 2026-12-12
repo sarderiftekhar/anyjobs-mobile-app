@@ -31,6 +31,11 @@ module.exports = {
           muted: "#6B7F94",
         },
         accent: "#0064EC",
+        violet: {
+          DEFAULT: "#7C3AED",
+          soft: "#A78BFA",
+          light: "#F3EEFF",
+        },
         success: "#22C55E",
         warning: "#F59E0B",
         danger: "#EF4444",

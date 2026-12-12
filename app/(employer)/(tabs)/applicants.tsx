@@ -11,6 +11,9 @@ import type { Applicant } from "../../../src/api/employer";
 import { PressableScale } from "../../../src/components/animation/PressableScale";
 import { useMessageCandidate } from "../../../src/hooks/useMessageCandidate";
 import { MAX_ANIMATED_INDEX, staggerDelay } from "../../../src/components/animation/entrance";
+import { LinearGradient } from "expo-linear-gradient";
+import { TabHero, GlassChip } from "../../../src/components/employer/TabHero";
+import { colors, gradients } from "../../../src/theme/colors";
 
 const STATUS_TABS = [
   { key: "all", label: "All" },
@@ -49,7 +52,7 @@ function ApplicantCard({ applicant, index = 0 }: { applicant: Applicant; index?:
         <View className="flex-row items-center">
           <Avatar name={applicant.candidate.name} uri={applicant.candidate.avatar_url} size="lg" />
           <View className="ml-3 flex-1">
-            <Text className="text-base font-semibold text-ink">
+            <Text className="text-[17px] font-extrabold text-ink" style={{ letterSpacing: -0.2 }}>
               {applicant.candidate.name}
             </Text>
             <Text className="text-sm text-ink-muted" numberOfLines={1}>
@@ -62,12 +65,17 @@ function ApplicantCard({ applicant, index = 0 }: { applicant: Applicant; index?:
         </View>
 
         {/* Job + match */}
-        <View className="mt-2 flex-row items-center justify-between">
-          <Text className="mr-2 flex-1 text-xs text-ink-muted" numberOfLines={1}>For: {applicant.job_title}</Text>
-          <View className="flex-row items-center">
-            <Ionicons name="star" size={14} color="#F59E0B" />
-            <Text className="ml-1 text-sm font-bold text-primary">{applicant.match_score}%</Text>
-          </View>
+        <View className="mt-3 flex-row items-center justify-between rounded-xl bg-background px-3 py-2">
+          <Text className="mr-2 flex-1 text-xs font-medium text-ink-soft" numberOfLines={1}>For: {applicant.job_title}</Text>
+          <LinearGradient
+            colors={gradients.cta}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ flexDirection: "row", alignItems: "center", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}
+          >
+            <Ionicons name="star" size={12} color="#FDE68A" />
+            <Text className="ml-1 text-xs font-extrabold text-white">{applicant.match_score}%</Text>
+          </LinearGradient>
         </View>
 
         {/* Skills */}
@@ -85,7 +93,7 @@ function ApplicantCard({ applicant, index = 0 }: { applicant: Applicant; index?:
         </Text>
 
         {/* Quick actions */}
-        <View className="mt-3 flex-row gap-2">
+        <View className="mt-3 flex-row gap-2 border-t border-dashed border-border pt-3">
           {applicant.status === "applied" && (
             <>
               <Button title="Shortlist" size="sm" className="flex-1" onPress={() => handleAction("shortlisted")} />
@@ -96,14 +104,14 @@ function ApplicantCard({ applicant, index = 0 }: { applicant: Applicant; index?:
             <Button title="Schedule Interview" size="sm" className="flex-1" onPress={() => handleAction("interviewed")} />
           )}
           <PressableScale
-            className="items-center justify-center rounded-md border border-border px-3 py-2"
+            className="items-center justify-center rounded-full bg-violet-light px-3.5 py-2"
             onPress={() => startChat.mutate(applicant.candidate.id)}
             disabled={startChat.isPending}
             scaleTo={0.9}
             accessibilityRole="button"
             accessibilityLabel="Message candidate"
           >
-            <Ionicons name="chatbubble-outline" size={16} color="#0064EC" />
+            <Ionicons name="chatbubble-outline" size={16} color={colors.violet.DEFAULT} />
           </PressableScale>
         </View>
       </Card>
@@ -123,44 +131,37 @@ export default function ApplicantsScreen() {
   const applicants = useMemo(() => data?.pages.flatMap((p) => p.data) ?? [], [data]);
 
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <View className="px-4 pb-2 pt-4">
-        <Text className="text-2xl font-bold text-ink">Applicants</Text>
-      </View>
-
-      {/* Tabs */}
-      <View className="border-b border-border">
+    <View className="flex-1 bg-background">
+      <TabHero title="Applicants">
+        {/* Tabs */}
         <FlatList
           horizontal
           data={STATUS_TABS}
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 16, gap: 4, paddingVertical: 8 }}
+          style={{ marginHorizontal: -16 }}
+          contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}
           renderItem={({ item }) => (
-            <PressableScale
-              className={`rounded-full px-4 py-2 ${activeTab === item.key ? "bg-primary" : "bg-white border border-border"}`}
+            <GlassChip
+              label={item.label}
+              active={activeTab === item.key}
               onPress={() => setActiveTab(item.key)}
-              scaleTo={0.95}
-              accessibilityRole="button"
-              accessibilityState={{ selected: activeTab === item.key }}
-            >
-              <Text className={`text-sm font-medium ${activeTab === item.key ? "text-white" : "text-ink-muted"}`}>
-                {item.label}
-              </Text>
-            </PressableScale>
+            />
           )}
           keyExtractor={(item) => item.key}
         />
-      </View>
+      </TabHero>
 
       {/* Sort */}
-      <View className="flex-row items-center justify-end px-4 py-2">
-        <Text className="text-xs text-ink-muted">Sort by: </Text>
+      <View className="flex-row items-center justify-end px-4 pt-3">
         <PressableScale
           onPress={() => setSortBy(sortBy === "match_score" ? "applied_at" : "match_score")}
           activeOpacity={0.6}
           accessibilityRole="button"
+          className="flex-row items-center rounded-full border border-border bg-surface px-3 py-1.5"
         >
-          <Text className="text-xs font-medium text-primary">
+          <Ionicons name="swap-vertical" size={13} color={colors.violet.DEFAULT} />
+          <Text className="ml-1 text-xs text-ink-muted">Sort by: </Text>
+          <Text className="text-xs font-bold text-primary">
             {sortBy === "match_score" ? "Match Score" : "Date Applied"}
           </Text>
         </PressableScale>
@@ -183,8 +184,8 @@ export default function ApplicantsScreen() {
           showsVerticalScrollIndicator={false}
           onEndReached={() => hasNextPage && !isFetchingNextPage && fetchNextPage()}
           onEndReachedThreshold={0.5}
-          ListFooterComponent={isFetchingNextPage ? <ActivityIndicator size="small" color="#0064EC" /> : null}
-          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} tintColor="#0064EC" />}
+          ListFooterComponent={isFetchingNextPage ? <ActivityIndicator size="small" color={colors.primary.DEFAULT} /> : null}
+          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} tintColor={colors.primary.DEFAULT} />}
         />
       )}
     </View>

@@ -109,7 +109,7 @@ export function AIGenerateModal({
         <View className="flex-row items-center justify-between border-b border-border px-4 py-3">
           <View className="flex-row items-center">
             <Ionicons name="sparkles" size={18} color="#0064EC" />
-            <Text className="ml-2 text-lg font-semibold text-ink">
+            <Text className="ml-2 text-lg font-extrabold text-ink">
               Generate with AI
             </Text>
           </View>
@@ -123,7 +123,7 @@ export function AIGenerateModal({
             Describe the role
           </Text>
           <TextInput
-            className="min-h-[100px] rounded-md border border-border px-3 py-3 text-sm text-ink"
+            className="min-h-[100px] rounded-2xl border border-border px-3 py-3 text-sm text-ink"
             placeholder="e.g. Senior React developer, remote, €70k, 5+ years"
             multiline
             textAlignVertical="top"

@@ -57,6 +57,11 @@ function useProfileStats() {
 import { format } from "date-fns";
 import { useCandidateTabBar } from "../../../src/hooks/useCandidateTabBar";
 import { appendFile } from "../../../src/lib/formFile";
+import { LinearGradient } from "expo-linear-gradient";
+import { GradientHero } from "../../../src/components/ui/GradientHero";
+import { colors, gradients } from "../../../src/theme/colors";
+import { shadows } from "../../../src/theme/shadows";
+import { useLightStatusBar } from "../../../src/hooks/useLightStatusBar";
 
 function LinkRow({
   icon,
@@ -78,10 +83,12 @@ function LinkRow({
       accessibilityRole="button"
     >
       <View className="flex-row items-center">
-        <Ionicons name={icon} size={20} color="#6B7F94" />
-        <Text className="ml-3 text-base text-ink">{label}</Text>
+        <View className="h-8 w-8 items-center justify-center rounded-lg bg-violet-light">
+          <Ionicons name={icon} size={16} color={colors.violet.DEFAULT} />
+        </View>
+        <Text className="ml-3 text-[15px] text-ink">{label}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+      <Ionicons name="chevron-forward" size={18} color={colors.borderStrong} />
     </PressableScale>
   );
 }
@@ -172,9 +179,16 @@ function MenuGroup({
         accessibilityHint={open ? "Collapses this section" : `Shows ${group.summary.replace(/ · /g, ", ")}`}
       >
         <View className="flex-1 flex-row items-center pr-3">
-          <Ionicons name={group.icon} size={20} color="#6B7F94" />
+          <LinearGradient
+            colors={gradients.cta}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ width: 40, height: 40, borderRadius: 13, alignItems: "center", justifyContent: "center" }}
+          >
+            <Ionicons name={group.icon} size={19} color="#FFFFFF" />
+          </LinearGradient>
           <View className="ml-3 flex-1">
-            <Text className="text-base text-ink">{group.label}</Text>
+            <Text className="text-base font-semibold text-ink">{group.label}</Text>
             {!open && (
               <Text className="mt-0.5 text-xs text-ink-muted" numberOfLines={1}>
                 {group.summary}
@@ -182,11 +196,13 @@ function MenuGroup({
             )}
           </View>
         </View>
-        <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color="#9CA3AF" />
+        <View className={`h-7 w-7 items-center justify-center rounded-full ${open ? "bg-violet-light" : "bg-background"}`}>
+          <Ionicons name={open ? "chevron-up" : "chevron-down"} size={16} color={open ? colors.violet.DEFAULT : colors.ink.muted} />
+        </View>
       </PressableScale>
       {open && (
         <Animated.View
-          className="mb-2 ml-8"
+          style={{ marginBottom: 8, marginLeft: 52 }}
           entering={nativeOnly(FadeIn.duration(180).reduceMotion(ReduceMotion.System))}
         >
           {group.items.map((item, i) => (
@@ -344,10 +360,24 @@ function ExperienceModal({
   );
 }
 
+/** Small gradient icon tile for card headings. */
+function SectionIcon({ icon }: { icon: keyof typeof Ionicons.glyphMap }) {
+  return (
+    <LinearGradient
+      colors={gradients.cta}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={{ width: 34, height: 34, borderRadius: 11, alignItems: "center", justifyContent: "center" }}
+    >
+      <Ionicons name={icon} size={17} color="#FFFFFF" />
+    </LinearGradient>
+  );
+}
+
 function Stat({ value, label }: { value: number | undefined; label: string }) {
   return (
     <View className="flex-1 items-center">
-      <Text className="text-2xl font-bold text-primary">{value ?? "–"}</Text>
+      <Text className="text-[26px] font-extrabold text-ink" style={{ letterSpacing: -0.5 }}>{value ?? "–"}</Text>
       <Text
         className="mt-0.5 text-xs font-medium text-ink-muted"
         numberOfLines={1}
@@ -364,6 +394,7 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const tabBar = useCandidateTabBar();
   const stats = useProfileStats();
+  useLightStatusBar();
   const { user, logout } = useAuthStore();
   const updateProfile = useUpdateProfile();
   const addExperience = useAddExperience();
@@ -468,28 +499,25 @@ export default function ProfileScreen() {
       contentContainerStyle={{ paddingBottom: tabBar.height + 32 }}
       showsVerticalScrollIndicator={false}
     >
-      {/* Brand-tinted hero — avatar + identity */}
-      <View
-        className="bg-primary-light px-4 pb-12"
-        style={{ paddingTop: insets.top + 12 }}
-      >
+      {/* Gradient hero — avatar + identity */}
+      <GradientHero style={{ paddingTop: insets.top + 12, paddingHorizontal: 16, paddingBottom: 56 }}>
         <View className="flex-row items-center justify-end">
           <PressableScale
-            className="h-10 w-10 items-center justify-center rounded-full bg-white/70"
+            className="h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/20"
             onPress={() => router.push("/(candidate)/settings")}
             scaleTo={0.9}
             accessibilityRole="button"
             accessibilityLabel="Settings"
           >
-            <Ionicons name="settings-outline" size={20} color="#1A2230" />
+            <Ionicons name="settings-outline" size={20} color="#FFFFFF" />
           </PressableScale>
         </View>
 
         <Animated.View entering={enterIdentity}>
         <View className="mt-2 items-center">
           <View
-            className="rounded-full bg-white p-1.5"
-            style={{ shadowColor: "#1E3A8A", shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 4 }}
+            className="rounded-full border border-white/25 bg-white/15 p-1.5"
+            style={shadows.cardHover}
           >
             <PressableScale
               activeOpacity={0.8}
@@ -500,39 +528,42 @@ export default function ProfileScreen() {
               accessibilityLabel="Change profile photo"
             >
               <Avatar name={user?.name} size="xl" uri={user?.profile?.avatar_url} />
-              <View
-                className="absolute bottom-0 right-0 h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-primary"
+              <LinearGradient
+                colors={gradients.cta}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{ position: "absolute", bottom: 0, right: 0, width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: "#FFFFFF", alignItems: "center", justifyContent: "center" }}
               >
                 {avatarBusy ? (
                   <ActivityIndicator size="small" color="#fff" />
                 ) : (
                   <Ionicons name="camera" size={15} color="#fff" />
                 )}
-              </View>
+              </LinearGradient>
             </PressableScale>
           </View>
-          <Text className="mt-3 text-xl font-bold text-ink">{user?.name}</Text>
-          <Text className="mt-0.5 text-sm text-ink-soft">
+          <Text className="mt-3 text-2xl font-extrabold text-white" style={{ letterSpacing: -0.3 }}>{user?.name}</Text>
+          <Text className="mt-0.5 text-sm text-white/75">
             {user?.profile?.title ?? "Add your professional title"}
           </Text>
           {user?.profile?.location && (
             <View className="mt-1.5 flex-row items-center">
-              <Ionicons name="location-outline" size={14} color="#3A4F64" />
-              <Text className="ml-1 text-sm text-ink-soft">
+              <Ionicons name="location-outline" size={14} color="rgba(255,255,255,0.75)" />
+              <Text className="ml-1 text-sm text-white/75">
                 {user.profile.location}
               </Text>
             </View>
           )}
         </View>
         </Animated.View>
-      </View>
+      </GradientHero>
 
       {/* Stats row — overlaps the hero edge */}
-      <View className="-mt-7">
+      <View className="-mt-10">
       <Animated.View entering={enterStats}>
       <View
-        className="mx-4 flex-row rounded-2xl border border-border bg-surface p-4"
-        style={{ shadowColor: "#1E3A8A", shadowOpacity: 0.06, shadowRadius: 14, shadowOffset: { width: 0, height: 3 }, elevation: 3 }}
+        className="mx-4 flex-row rounded-3xl border border-border bg-surface px-4 py-5"
+        style={shadows.cardHover}
       >
         <Stat value={stats.applications} label="Applications" />
         <View className="mx-2 w-px bg-border" />
@@ -547,17 +578,21 @@ export default function ProfileScreen() {
       <Card className="mx-4 mt-4" delay={50}>
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center">
-            <Ionicons name="trending-up" size={18} color="#0064EC" />
-            <Text className="ml-2 text-sm font-semibold text-ink">
+            <SectionIcon icon="trending-up" />
+            <Text className="ml-2.5 text-base font-bold text-ink">
               Profile Strength
             </Text>
           </View>
-          <Text className="text-base font-bold text-primary">{strengthPercent}%</Text>
+          <View className="rounded-full bg-violet-light px-2.5 py-1">
+            <Text className="text-sm font-extrabold text-violet">{strengthPercent}%</Text>
+          </View>
         </View>
-        <View className="mt-3 h-2 rounded-full bg-primary/10 overflow-hidden">
-          <View
-            className="h-2 rounded-full bg-primary"
-            style={{ width: `${strengthPercent}%` }}
+        <View className="mt-4 h-2.5 overflow-hidden rounded-full bg-primary/10">
+          <LinearGradient
+            colors={gradients.cta}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={{ height: 10, borderRadius: 999, width: `${strengthPercent}%` }}
           />
         </View>
         {strengthPercent < 100 && (
@@ -572,14 +607,19 @@ export default function ProfileScreen() {
       {/* Experience section */}
       <Card className="mx-4 mt-4" delay={120}>
         <View className="flex-row items-center justify-between">
-          <Text className="text-base font-semibold text-ink">Experience</Text>
+          <View className="flex-row items-center">
+            <SectionIcon icon="briefcase-outline" />
+            <Text className="ml-2.5 text-base font-bold text-ink">Experience</Text>
+          </View>
           <PressableScale onPress={() => setShowExpModal(true)} scaleTo={0.85} accessibilityRole="button" accessibilityLabel="Add experience">
-            <Ionicons name="add-circle-outline" size={22} color="#0064EC" />
+            <View className="h-8 w-8 items-center justify-center rounded-full bg-primary/10">
+              <Ionicons name="add" size={20} color={colors.primary.DEFAULT} />
+            </View>
           </PressableScale>
         </View>
         {user?.experiences && user.experiences.length > 0 ? (
           user.experiences.map((exp) => (
-            <View key={exp.id} className="mt-3 border-t border-gray-100 pt-3">
+            <View key={exp.id} className="mt-3 rounded-2xl bg-background p-3">
               <View className="flex-row items-start justify-between">
                 <View className="flex-1">
                   <Text className="text-sm font-semibold text-ink">
@@ -612,16 +652,21 @@ export default function ProfileScreen() {
       </Card>
 
       {/* Education section */}
-      <Card className="mx-4 mt-3" delay={180}>
+      <Card className="mx-4 mt-4" delay={180}>
         <View className="flex-row items-center justify-between">
-          <Text className="text-base font-semibold text-ink">Education</Text>
+          <View className="flex-row items-center">
+            <SectionIcon icon="school-outline" />
+            <Text className="ml-2.5 text-base font-bold text-ink">Education</Text>
+          </View>
           <PressableScale scaleTo={0.85} accessibilityRole="button" accessibilityLabel="Add education">
-            <Ionicons name="add-circle-outline" size={22} color="#0064EC" />
+            <View className="h-8 w-8 items-center justify-center rounded-full bg-primary/10">
+              <Ionicons name="add" size={20} color={colors.primary.DEFAULT} />
+            </View>
           </PressableScale>
         </View>
         {user?.educations && user.educations.length > 0 ? (
           user.educations.map((edu) => (
-            <View key={edu.id} className="mt-3 border-t border-gray-100 pt-3">
+            <View key={edu.id} className="mt-3 rounded-2xl bg-background p-3">
               <Text className="text-sm font-semibold text-ink">
                 {edu.degree} {edu.field ? `in ${edu.field}` : ""}
               </Text>
@@ -638,17 +683,22 @@ export default function ProfileScreen() {
       </Card>
 
       {/* Skills section */}
-      <Card className="mx-4 mt-3" delay={240}>
+      <Card className="mx-4 mt-4" delay={240}>
         <View className="flex-row items-center justify-between">
-          <Text className="text-base font-semibold text-ink">Skills</Text>
+          <View className="flex-row items-center">
+            <SectionIcon icon="flash-outline" />
+            <Text className="ml-2.5 text-base font-bold text-ink">Skills</Text>
+          </View>
           <PressableScale scaleTo={0.85} accessibilityRole="button" accessibilityLabel="Add skills">
-            <Ionicons name="add-circle-outline" size={22} color="#0064EC" />
+            <View className="h-8 w-8 items-center justify-center rounded-full bg-primary/10">
+              <Ionicons name="add" size={20} color={colors.primary.DEFAULT} />
+            </View>
           </PressableScale>
         </View>
         {user?.skills && user.skills.length > 0 ? (
-          <View className="mt-2 flex-row flex-wrap gap-1.5">
+          <View className="mt-3 flex-row flex-wrap gap-2">
             {user.skills.map((skill) => (
-              <Badge key={skill.id} text={skill.name} variant="primary" />
+              <Badge key={skill.id} text={skill.name} variant="primary" size="md" />
             ))}
           </View>
         ) : (
@@ -659,11 +709,16 @@ export default function ProfileScreen() {
       </Card>
 
       {/* Bio section */}
-      <Card className="mx-4 mt-3" delay={300}>
+      <Card className="mx-4 mt-4" delay={300}>
         <View className="flex-row items-center justify-between">
-          <Text className="text-base font-semibold text-ink">About</Text>
+          <View className="flex-row items-center">
+            <SectionIcon icon="person-outline" />
+            <Text className="ml-2.5 text-base font-bold text-ink">About</Text>
+          </View>
           <PressableScale onPress={() => router.push("/(candidate)/profile/edit/professional")} scaleTo={0.85} accessibilityRole="button" accessibilityLabel="Edit about">
-            <Ionicons name="create-outline" size={20} color="#0064EC" />
+            <View className="h-8 w-8 items-center justify-center rounded-full bg-primary/10">
+              <Ionicons name="create-outline" size={17} color={colors.primary.DEFAULT} />
+            </View>
           </PressableScale>
         </View>
         <Text className="mt-2 text-sm text-ink-muted">
@@ -672,7 +727,7 @@ export default function ProfileScreen() {
       </Card>
 
       {/* Manage profile */}
-      <Text className="px-4 pb-2 pt-6 text-xs font-semibold uppercase text-ink-muted">
+      <Text className="px-5 pb-2.5 pt-7 text-xs font-bold uppercase tracking-wider text-ink-muted">
         Manage profile
       </Text>
       <Card className="mx-4" delay={340} animated={false}>
@@ -693,7 +748,7 @@ export default function ProfileScreen() {
           title="Sign Out"
           variant="outline"
           onPress={logout}
-          icon={<Ionicons name="log-out-outline" size={18} color="#0064EC" />}
+          icon={<Ionicons name="log-out-outline" size={18} color={colors.primary.DEFAULT} />}
         />
       </View>
 

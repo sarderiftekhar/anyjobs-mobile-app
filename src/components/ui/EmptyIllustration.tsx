@@ -10,7 +10,8 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 import { Ionicons } from "@expo/vector-icons";
-import { colors } from "../../theme/colors";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, gradients } from "../../theme/colors";
 
 interface EmptyIllustrationProps {
   icon?: keyof typeof Ionicons.glyphMap;
@@ -67,7 +68,7 @@ export function EmptyIllustration({
             width: size,
             height: size,
             borderRadius: size / 2,
-            backgroundColor: colors.primary.light,
+            backgroundColor: colors.violet.light,
           },
         ]}
       />
@@ -91,8 +92,8 @@ export function EmptyIllustration({
             width: inner,
             height: inner,
             borderRadius: inner / 2,
-            backgroundColor: colors.primary.DEFAULT,
-            shadowColor: colors.primary.DEFAULT,
+            overflow: "hidden",
+            shadowColor: colors.violet.DEFAULT,
             shadowOpacity: 0.3,
             shadowRadius: 16,
             shadowOffset: { width: 0, height: 8 },
@@ -100,6 +101,12 @@ export function EmptyIllustration({
           },
         ]}
       >
+        <LinearGradient
+          colors={gradients.logo}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[StyleSheet.absoluteFillObject, { borderRadius: inner / 2 }]}
+        />
         <Ionicons name={icon} size={inner * 0.4} color="#FFFFFF" />
       </View>
 
@@ -153,7 +160,7 @@ function Satellite({
 
   return (
     <Animated.View style={[s.satellite, style]}>
-      <Ionicons name={icon} size={14} color={colors.primary.DEFAULT} />
+      <Ionicons name={icon} size={14} color={colors.violet.DEFAULT} />
     </Animated.View>
   );
 }

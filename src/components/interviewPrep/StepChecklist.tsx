@@ -3,6 +3,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { Button, Card } from "../ui";
 import { CHECKLIST_STEPS } from "../../data/interviewQuestions";
 import { useChecklistState } from "./prepStorage";
+import { LinearGradient } from "expo-linear-gradient";
+import { gradients } from "../../theme/colors";
 
 /**
  * One checklist step at a time with progress, like the website's
@@ -31,10 +33,10 @@ export function StepChecklist() {
   };
 
   return (
-    <Card animated={false}>
+    <Card animated={false} variant="elevated">
       <View className="flex-row items-start">
         <View className="flex-1 pr-3">
-          <Text className="text-xs font-semibold uppercase text-ink-muted">
+          <Text className="text-xs font-bold uppercase tracking-wider text-violet">
             Step {index + 1} of {total}
           </Text>
           <Text className="mt-1 text-base font-bold text-primary">{current.section}</Text>
@@ -54,10 +56,15 @@ export function StepChecklist() {
         accessibilityRole="progressbar"
         accessibilityValue={{ min: 0, max: 100, now: percent }}
       >
-        <View className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+        <LinearGradient
+          colors={gradients.cta}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={{ height: "100%", borderRadius: 999, width: `${percent}%` }}
+        />
       </View>
 
-      <View className="mt-4 flex-row items-start rounded-xl border border-primary/20 bg-primary-light p-4">
+      <View className="mt-4 flex-row items-start rounded-2xl border border-violet/20 bg-violet-light p-4">
         <View
           className={`h-6 w-6 items-center justify-center rounded-full ${
             isDone ? "bg-primary" : "border-2 border-primary/40"

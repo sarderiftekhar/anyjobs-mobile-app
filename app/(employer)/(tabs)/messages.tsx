@@ -8,6 +8,10 @@ import { messagesApi } from "../../../src/api/messages";
 import { Avatar, EmptyState, LoadingSpinner } from "../../../src/components/ui";
 import type { Conversation } from "../../../src/types/message";
 import { formatDistanceToNow } from "date-fns";
+import { LinearGradient } from "expo-linear-gradient";
+import { TabHero } from "../../../src/components/employer/TabHero";
+import { colors, gradients } from "../../../src/theme/colors";
+import { shadows } from "../../../src/theme/shadows";
 
 export default function EmployerMessagesScreen() {
   const insets = useSafeAreaInsets();
@@ -28,13 +32,15 @@ export default function EmployerMessagesScreen() {
   const conversations = useMemo(() => data?.data ?? [], [data]);
 
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <View className="flex-row items-center justify-between px-4 pb-2 pt-4">
-        <Text className="text-2xl font-bold text-ink">Messages</Text>
-        <TouchableOpacity>
-          <Ionicons name="search-outline" size={22} color="#1A2230" />
-        </TouchableOpacity>
-      </View>
+    <View className="flex-1 bg-background">
+      <TabHero
+        title="Messages"
+        right={
+          <TouchableOpacity className="h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/20">
+            <Ionicons name="search-outline" size={20} color="#FFFFFF" />
+          </TouchableOpacity>
+        }
+      />
 
       {isLoading ? (
         <LoadingSpinner fullScreen message="Loading messages..." />
@@ -49,7 +55,8 @@ export default function EmployerMessagesScreen() {
           data={conversations}
           renderItem={({ item }) => (
             <TouchableOpacity
-              className="flex-row items-center border-b border-gray-100 bg-white px-4 py-3"
+              className="mx-4 mb-2.5 flex-row items-center rounded-2xl border border-border bg-surface px-3.5 py-3"
+              style={shadows.card}
               onPress={() => router.push(`/(employer)/chat/${item.id}`)}
             >
               <Avatar name={item.participant.name} uri={item.participant.avatar_url} size="md" />
@@ -63,7 +70,7 @@ export default function EmployerMessagesScreen() {
                   </Text>
                 </View>
                 {item.job_title && (
-                  <Text className="text-xs text-primary" numberOfLines={1}>{item.job_title}</Text>
+                  <View className="mt-0.5 self-start rounded-md bg-violet-light px-1.5 py-0.5"><Text className="text-[11px] font-semibold text-violet" numberOfLines={1}>{item.job_title}</Text></View>
                 )}
                 {item.last_message && (
                   <Text className="text-sm text-ink-muted" numberOfLines={1}>
@@ -72,14 +79,20 @@ export default function EmployerMessagesScreen() {
                 )}
               </View>
               {item.unread_count > 0 && (
-                <View className="ml-2 h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1">
+                <LinearGradient
+                  colors={gradients.cta}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={{ marginLeft: 8, height: 22, minWidth: 22, borderRadius: 11, paddingHorizontal: 5, alignItems: "center", justifyContent: "center" }}
+                >
                   <Text className="text-[10px] font-bold text-white">{item.unread_count}</Text>
-                </View>
+                </LinearGradient>
               )}
             </TouchableOpacity>
           )}
           keyExtractor={(item) => item.id.toString()}
-          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} tintColor="#0064EC" />}
+          contentContainerStyle={{ paddingTop: 16, paddingBottom: 16 }}
+          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} tintColor={colors.primary.DEFAULT} />}
         />
       )}
     </View>

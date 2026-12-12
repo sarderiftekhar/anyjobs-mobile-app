@@ -1,13 +1,13 @@
-import { View, Text, TouchableOpacity, Alert } from "react-native";
+import { View, Alert } from "react-native";
 import { useLocalSearchParams, router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
 import { InterviewForm } from "../_form";
 import {
   useInterview,
   useRescheduleInterview,
 } from "../../../../src/hooks/useInterviews";
 import { LoadingSpinner } from "../../../../src/components/ui";
+import { ScreenHeader } from "../../../../src/components/form";
 
 export default function RescheduleInterviewScreen() {
   const insets = useSafeAreaInsets();
@@ -18,15 +18,8 @@ export default function RescheduleInterviewScreen() {
   const reschedule = useRescheduleInterview();
 
   return (
-    <View className="flex-1 bg-white" style={{ paddingTop: insets.top }}>
-      <View className="flex-row items-center border-b border-border px-4 py-3">
-        <TouchableOpacity onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={24} color="#1A2230" />
-        </TouchableOpacity>
-        <Text className="ml-4 text-lg font-semibold text-ink">
-          Reschedule
-        </Text>
-      </View>
+    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
+      <ScreenHeader title="Reschedule" />
 
       {isLoading || !interview ? (
         <LoadingSpinner fullScreen />

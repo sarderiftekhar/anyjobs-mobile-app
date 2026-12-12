@@ -6,6 +6,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "../ui/Button";
 import { LocationInput } from "../ui/LocationInput";
 import type { JobFilters, JobType, WorkArrangement } from "../../types/job";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, gradients } from "../../theme/colors";
+import { shadows } from "../../theme/shadows";
 
 interface FilterModalProps {
   bottomSheetRef: React.RefObject<BottomSheet>;
@@ -60,21 +63,54 @@ function ChipSelect<T extends string>({
         return (
           <TouchableOpacity
             key={opt.value}
-            className={`rounded-full border px-3.5 py-2 ${
-              isActive ? "border-primary bg-primary" : "border-border bg-white"
-            }`}
             onPress={() => onToggle(opt.value)}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityState={{ selected: isActive }}
           >
-            <Text
-              className={`text-sm font-medium ${
-                isActive ? "text-white" : "text-ink-muted"
-              }`}
-            >
-              {opt.label}
-            </Text>
+            {isActive ? (
+              <LinearGradient
+                colors={gradients.cta}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{ borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, flexDirection: "row", alignItems: "center" }}
+              >
+                <Ionicons name="checkmark" size={14} color="#FFFFFF" style={{ marginRight: 4 }} />
+                <Text className="text-sm font-semibold text-white">{opt.label}</Text>
+              </LinearGradient>
+            ) : (
+              <View className="rounded-full border border-border bg-white px-3.5 py-2">
+                <Text className="text-sm font-medium text-ink-soft">{opt.label}</Text>
+              </View>
+            )}
           </TouchableOpacity>
         );
       })}
+    </View>
+  );
+}
+
+/** Section heading with a gradient icon tile. */
+function SectionLabel({
+  icon,
+  title,
+  first = false,
+}: {
+  icon: React.ComponentProps<typeof Ionicons>["name"];
+  title: string;
+  first?: boolean;
+}) {
+  return (
+    <View className={`mb-3 flex-row items-center ${first ? "" : "mt-6"}`}>
+      <LinearGradient
+        colors={gradients.ctaSoft}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ width: 30, height: 30, borderRadius: 10, alignItems: "center", justifyContent: "center", marginRight: 10 }}
+      >
+        <Ionicons name={icon} size={15} color={colors.violet.DEFAULT} />
+      </LinearGradient>
+      <Text className="text-[15px] font-bold text-ink">{title}</Text>
     </View>
   );
 }
@@ -146,8 +182,8 @@ export function FilterModal({
       keyboardBlurBehavior="restore"
       android_keyboardInputMode="adjustResize"
       backdropComponent={renderBackdrop}
-      backgroundStyle={{ borderRadius: 20 }}
-      handleIndicatorStyle={{ backgroundColor: "#D1D5DB", width: 40 }}
+      backgroundStyle={{ borderRadius: 28 }}
+      handleIndicatorStyle={{ backgroundColor: colors.borderStrong, width: 44 }}
     >
       <BottomSheetScrollView
         keyboardShouldPersistTaps="handled"
@@ -158,14 +194,29 @@ export function FilterModal({
       >
         {/* Header */}
         <View className="mb-6 flex-row items-center justify-between">
-          <Text className="text-xl font-bold text-ink">Filters</Text>
-          <TouchableOpacity onPress={resetFilters}>
-            <Text className="text-sm font-medium text-primary">Reset</Text>
+          <View className="flex-row items-center">
+            <LinearGradient
+              colors={gradients.cta}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[{ width: 40, height: 40, borderRadius: 13, alignItems: "center", justifyContent: "center", marginRight: 12 }, shadows.brand]}
+            >
+              <Ionicons name="options" size={20} color="#FFFFFF" />
+            </LinearGradient>
+            <Text className="text-[24px] font-extrabold text-ink" style={{ letterSpacing: -0.4 }}>Filters</Text>
+          </View>
+          <TouchableOpacity
+            onPress={resetFilters}
+            className="flex-row items-center rounded-full bg-violet-light px-3.5 py-2"
+            accessibilityRole="button"
+          >
+            <Ionicons name="refresh" size={14} color={colors.violet.DEFAULT} />
+            <Text className="ml-1 text-sm font-semibold text-violet">Reset</Text>
           </TouchableOpacity>
         </View>
 
         {/* Location */}
-        <Text className="mb-2 text-sm font-semibold text-ink">Location</Text>
+        <SectionLabel icon="location-outline" title="Location" first />
         <LocationInput
           value={localFilters.location ?? ""}
           onSelect={(loc) => setLocalFilters({ ...localFilters, location: loc || undefined })}
@@ -174,7 +225,7 @@ export function FilterModal({
         />
 
         {/* Job Type */}
-        <Text className="mb-2 mt-5 text-sm font-semibold text-ink">Job Type</Text>
+        <SectionLabel icon="briefcase-outline" title="Job Type" />
         <ChipSelect
           options={JOB_TYPES}
           selected={localFilters.job_types ?? []}
@@ -182,9 +233,7 @@ export function FilterModal({
         />
 
         {/* Work Arrangement */}
-        <Text className="mb-2 mt-5 text-sm font-semibold text-ink">
-          Work Arrangement
-        </Text>
+        <SectionLabel icon="laptop-outline" title="Work Arrangement" />
         <ChipSelect
           options={WORK_ARRANGEMENTS}
           selected={localFilters.work_arrangements ?? []}
@@ -192,27 +241,25 @@ export function FilterModal({
         />
 
         {/* Salary Range */}
-        <Text className="mb-2 mt-5 text-sm font-semibold text-ink">
-          Salary Range
-        </Text>
+        <SectionLabel icon="cash-outline" title="Salary Range" />
         <View className="flex-row items-center gap-3">
-          <View className="flex-1 rounded-md border border-border bg-white px-3 py-2.5">
+          <View className="flex-1 rounded-2xl border border-border bg-background px-4 py-3">
             <Text className="text-xs text-ink-muted">Min</Text>
-            <Text className="text-sm font-medium text-ink">
+            <Text className="text-base font-bold text-ink">
               {localFilters.salary_min ? `£${localFilters.salary_min / 1000}k` : "Any"}
             </Text>
           </View>
           <Text className="text-ink-muted">—</Text>
-          <View className="flex-1 rounded-md border border-border bg-white px-3 py-2.5">
+          <View className="flex-1 rounded-2xl border border-border bg-background px-4 py-3">
             <Text className="text-xs text-ink-muted">Max</Text>
-            <Text className="text-sm font-medium text-ink">
+            <Text className="text-base font-bold text-ink">
               {localFilters.salary_max ? `£${localFilters.salary_max / 1000}k` : "Any"}
             </Text>
           </View>
         </View>
 
         {/* Quick salary presets */}
-        <View className="mt-2 flex-row flex-wrap gap-1.5">
+        <View className="mt-3 flex-row flex-wrap gap-1.5">
           {[
             { min: 0, max: 30000, label: "<£30k" },
             { min: 30000, max: 50000, label: "£30-50k" },
@@ -227,7 +274,7 @@ export function FilterModal({
               <TouchableOpacity
                 key={preset.label}
                 className={`rounded-full border px-2.5 py-1.5 ${
-                  isActive ? "border-primary bg-primary-light" : "border-border bg-white"
+                  isActive ? "border-violet bg-violet-light" : "border-border bg-white"
                 }`}
                 onPress={() =>
                   setLocalFilters({
@@ -239,7 +286,7 @@ export function FilterModal({
               >
                 <Text
                   className={`text-xs font-medium ${
-                    isActive ? "text-primary" : "text-ink-muted"
+                    isActive ? "text-violet" : "text-ink-muted"
                   }`}
                 >
                   {preset.label}
@@ -250,9 +297,7 @@ export function FilterModal({
         </View>
 
         {/* Experience Level */}
-        <Text className="mb-2 mt-5 text-sm font-semibold text-ink">
-          Experience Level
-        </Text>
+        <SectionLabel icon="trending-up-outline" title="Experience Level" />
         <ChipSelect
           options={EXPERIENCE_LEVELS.map((l) => ({ value: l, label: l }))}
           selected={localFilters.experience_level ? [localFilters.experience_level] : []}
@@ -260,9 +305,7 @@ export function FilterModal({
         />
 
         {/* Date Posted */}
-        <Text className="mb-2 mt-5 text-sm font-semibold text-ink">
-          Date Posted
-        </Text>
+        <SectionLabel icon="calendar-outline" title="Date Posted" />
         <ChipSelect
           options={DATE_POSTED_OPTIONS}
           selected={localFilters.date_posted ? [localFilters.date_posted] : ["all"]}

@@ -16,6 +16,11 @@ import { z } from "zod";
 import { authApi } from "../../src/api/auth";
 import { Button, Input } from "../../src/components/ui";
 import { KEYBOARD_BEHAVIOR } from "../../src/lib/keyboard";
+import { LinearGradient } from "expo-linear-gradient";
+import { GradientHero } from "../../src/components/ui/GradientHero";
+import { shadows } from "../../src/theme/shadows";
+import { gradients } from "../../src/theme/colors";
+import { RevealText } from "../../src/components/ui/RevealText";
 
 const schema = z.object({
   email: z.string().email("Please enter a valid email"),
@@ -55,33 +60,52 @@ export default function ForgotPasswordScreen() {
 
   return (
     <KeyboardAvoidingView
-      className="flex-1 bg-surface"
+      className="flex-1 bg-background"
       behavior={KEYBOARD_BEHAVIOR}
     >
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <ScrollView
         className="flex-1"
         contentContainerStyle={{
-          paddingTop: insets.top + 16,
           paddingBottom: insets.bottom + 32,
-          paddingHorizontal: 24,
         }}
         keyboardShouldPersistTaps="handled"
       >
-        <TouchableOpacity
-          onPress={() =>
-            router.canGoBack() ? router.back() : router.replace("/(auth)/welcome")
-          }
-          className="mb-8 h-10 w-10 items-center justify-center rounded-full bg-background"
-        >
-          <Ionicons name="arrow-back" size={20} color="#1A2230" />
-        </TouchableOpacity>
+        {/* Gradient hero: back + heading */}
+        <GradientHero style={{ paddingTop: insets.top + 16, paddingHorizontal: 24, paddingBottom: 72 }}>
+          <TouchableOpacity
+            onPress={() =>
+              router.canGoBack() ? router.back() : router.replace("/(auth)/welcome")
+            }
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+            className={`${sent ? "" : "mb-8 "}h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/20`}
+          >
+            <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
+          </TouchableOpacity>
 
+          {!sent && (
+            <>
+              <RevealText className="text-[32px] font-extrabold text-white" style={{ letterSpacing: -0.5 }} text="Forgot Password?" />
+              <Text className="mt-2 text-base text-white/75">
+                Enter your email and we'll send you a link to reset your password.
+              </Text>
+            </>
+          )}
+        </GradientHero>
+
+        {/* Content card — overlaps the hero edge */}
+        <View className="-mt-12 mx-4 rounded-3xl bg-surface px-5 pb-6 pt-2" style={shadows.cardHover}>
         {sent ? (
           <View className="items-center py-12">
-            <View className="mb-4 h-20 w-20 items-center justify-center rounded-full bg-success/10">
-              <Ionicons name="mail-outline" size={36} color="#22C55E" />
-            </View>
+            <LinearGradient
+              colors={gradients.cta}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{ width: 80, height: 80, borderRadius: 40, alignItems: "center", justifyContent: "center", marginBottom: 16 }}
+            >
+              <Ionicons name="mail-outline" size={36} color="#FFFFFF" />
+            </LinearGradient>
             <Text className="text-center text-2xl font-bold text-ink">
               Check Your Email
             </Text>
@@ -96,20 +120,13 @@ export default function ForgotPasswordScreen() {
           </View>
         ) : (
           <>
-            <Text className="text-3xl font-bold text-ink">
-              Forgot Password?
-            </Text>
-            <Text className="mt-2 text-base text-ink-soft">
-              Enter your email and we'll send you a link to reset your password.
-            </Text>
-
             {error && (
               <View className="mt-4 rounded-xl bg-danger/10 p-3.5">
                 <Text className="text-sm text-danger">{error}</Text>
               </View>
             )}
 
-            <View className="mt-8">
+            <View className="mt-5">
               <Controller
                 control={control}
                 name="email"
@@ -137,6 +154,7 @@ export default function ForgotPasswordScreen() {
             </View>
           </>
         )}
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );

@@ -6,6 +6,8 @@ import { Card, Badge, EmptyState, LoadingSpinner } from "../../../src/components
 import { ScreenHeader, ToggleRow } from "../../../src/components/form";
 import { useJobAlerts, useToggleJobAlert, useDeleteJobAlert } from "../../../src/hooks/useJobAlerts";
 import type { JobAlert } from "../../../src/types/profileExtras";
+import { LinearGradient } from "expo-linear-gradient";
+import { gradients } from "../../../src/theme/colors";
 
 const labelize = (v: string) => v.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
@@ -36,7 +38,7 @@ export default function JobAlertsScreen() {
           title="Job Alerts"
           right={
             <TouchableOpacity onPress={() => router.push("/(candidate)/job-alerts/new")} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <Ionicons name="add-circle" size={26} color="#0064EC" />
+              <Ionicons name="add-circle" size={30} color="#FFFFFF" />
             </TouchableOpacity>
           }
         />
@@ -56,25 +58,33 @@ export default function JobAlertsScreen() {
       ) : (
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 32 }}>
           {alerts.map((a) => (
-            <Card key={a.id} className="mb-3" animated={false}>
+            <Card key={a.id} className="mb-4" variant="elevated" animated={false}>
               <TouchableOpacity onPress={() => router.push(`/(candidate)/job-alerts/${a.id}`)}>
                 <View className="flex-row items-center justify-between">
-                  <Text className="flex-1 text-base font-semibold text-ink" numberOfLines={1}>{a.name}</Text>
+                  <LinearGradient
+                    colors={gradients.cta}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={{ width: 40, height: 40, borderRadius: 13, alignItems: "center", justifyContent: "center", marginRight: 12 }}
+                  >
+                    <Ionicons name="notifications" size={18} color="#FFFFFF" />
+                  </LinearGradient>
+                  <Text className="flex-1 text-base font-extrabold text-ink" numberOfLines={1}>{a.name}</Text>
                   <Badge text={labelize(a.frequency)} variant="info" />
                 </View>
                 <Text className="mt-1 text-sm text-ink-muted" numberOfLines={2}>{summary(a)}</Text>
               </TouchableOpacity>
-              <View className="mt-2 border-t border-gray-100 pt-1">
+              <View className="mt-3 border-t border-border pt-1">
                 <ToggleRow label="Active" value={a.is_active} onValueChange={() => toggle.mutate(a.id)} />
               </View>
               <View className="mt-1 flex-row">
-                <TouchableOpacity className="mr-5 flex-row items-center" onPress={() => router.push(`/(candidate)/job-alerts/${a.id}`)}>
-                  <Ionicons name="create-outline" size={16} color="#3A4F64" />
-                  <Text className="ml-1 text-sm text-ink-soft">Edit</Text>
+                <TouchableOpacity className="mr-3 flex-row items-center rounded-full bg-primary/10 px-3 py-1.5" onPress={() => router.push(`/(candidate)/job-alerts/${a.id}`)}>
+                  <Ionicons name="create-outline" size={16} color="#0064EC" />
+                  <Text className="ml-1 text-sm font-semibold text-primary">Edit</Text>
                 </TouchableOpacity>
-                <TouchableOpacity className="flex-row items-center" onPress={() => confirmDelete(a)}>
+                <TouchableOpacity className="flex-row items-center rounded-full bg-danger/10 px-3 py-1.5" onPress={() => confirmDelete(a)}>
                   <Ionicons name="trash-outline" size={16} color="#EF4444" />
-                  <Text className="ml-1 text-sm text-danger">Delete</Text>
+                  <Text className="ml-1 text-sm font-semibold text-danger">Delete</Text>
                 </TouchableOpacity>
               </View>
             </Card>

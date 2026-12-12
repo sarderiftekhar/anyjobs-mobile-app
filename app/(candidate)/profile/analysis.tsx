@@ -15,7 +15,7 @@ function Section({ title, items }: { title: string; items?: any[] }) {
   if (!items || items.length === 0) return null;
   return (
     <Card className="mb-3" animated={false}>
-      <Text className="mb-1 text-base font-bold text-ink">{title}</Text>
+      <Text className="mb-1 text-base font-extrabold text-ink">{title}</Text>
       {items.map((it, i) => {
         const text = typeof it === "string" ? it : it?.title ?? it?.name ?? JSON.stringify(it);
         return (

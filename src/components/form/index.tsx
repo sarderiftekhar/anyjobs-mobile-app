@@ -3,71 +3,91 @@ import { View, Text, TouchableOpacity, Switch, TextInput } from "react-native";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { GradientHero } from "../ui/GradientHero";
+import { useLightStatusBar } from "../../hooks/useLightStatusBar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors } from "../../theme/colors";
+import { colors, gradients } from "../../theme/colors";
 import { PressableScale } from "../animation/PressableScale";
+import { RevealText } from "../ui/RevealText";
+import { WaveItem } from "../animation/WaveItem";
 
 /**
- * Standard sub-screen header: a brand-tinted band (same family as the Profile
- * tab's hero) with a round back button, an optional right slot, and a large
- * title underneath.
+ * Standard sub-screen header: the navy → blue → violet gradient hero (same as
+ * the Home tab) with a round glass back button, an optional right slot, and a
+ * large white title underneath. Right-slot icons should be white (use
+ * <HeaderIconButton>).
  *
  * Every screen renders this inside a `<View style={{ paddingTop: insets.top }}>`.
- * The band pulls itself up by that inset so the tint runs under the status bar
- * instead of leaving a plain strip above it.
+ * The hero pulls itself up by that inset so the gradient runs under the status
+ * bar instead of leaving a plain strip above it.
  */
 export function ScreenHeader({
   title,
+  subtitle,
   onBack,
   right,
 }: {
   title: string;
+  subtitle?: string;
   onBack?: () => void;
   right?: React.ReactNode;
 }) {
   const insets = useSafeAreaInsets();
+  useLightStatusBar();
   return (
-    <LinearGradient
-      colors={["#D6E7FE", colors.primary.light, "#EEF4FD"]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
+    <GradientHero
+      radius={28}
       style={{
         marginTop: -insets.top,
         paddingTop: insets.top + 10,
         paddingHorizontal: 16,
-        paddingBottom: 18,
-        borderBottomLeftRadius: 24,
-        borderBottomRightRadius: 24,
+        paddingBottom: 22,
       }}
     >
       <View className="flex-row items-center justify-between">
         <PressableScale
-          className="h-10 w-10 items-center justify-center rounded-full bg-white/80"
-          style={{
-            shadowColor: colors.brand.navy,
-            shadowOpacity: 0.08,
-            shadowRadius: 8,
-            shadowOffset: { width: 0, height: 2 },
-            elevation: 2,
-          }}
+          className="h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/20"
           onPress={onBack ?? (() => router.back())}
           scaleTo={0.9}
           hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
           accessibilityRole="button"
           accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={20} color={colors.ink.DEFAULT} />
+          <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
         </PressableScale>
-        {right ? <View className="flex-row items-center">{right}</View> : null}
+        {right ? <View className="flex-row items-center gap-2">{right}</View> : null}
       </View>
-      <Text
-        className="mt-4 text-2xl font-bold text-ink"
-        numberOfLines={2}
-        accessibilityRole="header"
-      >
-        {title}
-      </Text>
-    </LinearGradient>
+      <RevealText
+        className="mt-4 text-[26px] font-extrabold text-white"
+        style={{ letterSpacing: -0.4 }}
+        text={title}
+      />
+      {subtitle ? <Text className="mt-1 text-sm text-white/75">{subtitle}</Text> : null}
+    </GradientHero>
+  );
+}
+
+/** Round glass icon button for the right slot of a gradient header. */
+export function HeaderIconButton({
+  icon,
+  onPress,
+  accessibilityLabel,
+}: {
+  icon: React.ComponentProps<typeof Ionicons>["name"];
+  onPress: () => void;
+  accessibilityLabel: string;
+}) {
+  return (
+    <PressableScale
+      className="h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/20"
+      onPress={onPress}
+      scaleTo={0.9}
+      hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+    >
+      <Ionicons name={icon} size={20} color="#FFFFFF" />
+    </PressableScale>
   );
 }
 
@@ -132,22 +152,34 @@ export function ChipSelect({
 
   return (
     <View className="flex-row flex-wrap">
-      {opts.map((o) => {
+      {opts.map((o, i) => {
         const active = value.includes(o.value);
         return (
+          <WaveItem key={o.value} index={i}>
           <TouchableOpacity
-            key={o.value}
             onPress={() => toggle(o.value)}
-            className={`mb-2 mr-2 rounded-full border px-3.5 py-2 ${
-              active ? "border-primary bg-primary/10" : "border-border bg-surface"
-            }`}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+            className="mb-2 mr-2"
           >
-            <Text
-              className={`text-sm font-medium ${active ? "text-primary" : "text-ink-soft"}`}
-            >
-              {o.label}
-            </Text>
+            {active ? (
+              <LinearGradient
+                colors={gradients.cta}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{ borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, flexDirection: "row", alignItems: "center" }}
+              >
+                <Ionicons name="checkmark" size={14} color="#FFFFFF" style={{ marginRight: 4 }} />
+                <Text className="text-sm font-semibold text-white">{o.label}</Text>
+              </LinearGradient>
+            ) : (
+              <View className="rounded-full border border-border bg-surface px-3.5 py-2">
+                <Text className="text-sm font-medium text-ink-soft">{o.label}</Text>
+              </View>
+            )}
           </TouchableOpacity>
+          </WaveItem>
         );
       })}
     </View>
@@ -187,11 +219,15 @@ export function TagInput({
             returnKeyType="done"
           />
         </View>
-        <TouchableOpacity
-          onPress={add}
-          className="h-[52px] w-[52px] items-center justify-center rounded-xl bg-primary"
-        >
-          <Ionicons name="add" size={24} color="#FFFFFF" />
+        <TouchableOpacity onPress={add} accessibilityRole="button" accessibilityLabel="Add">
+          <LinearGradient
+            colors={gradients.cta}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ height: 52, width: 52, borderRadius: 14, alignItems: "center", justifyContent: "center" }}
+          >
+            <Ionicons name="add" size={24} color="#FFFFFF" />
+          </LinearGradient>
         </TouchableOpacity>
       </View>
 

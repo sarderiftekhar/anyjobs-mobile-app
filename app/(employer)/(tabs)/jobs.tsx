@@ -10,6 +10,9 @@ import { Card, Badge, Button, EmptyState, LoadingSpinner } from "../../../src/co
 import type { EmployerJob } from "../../../src/api/employer";
 import { PressableScale } from "../../../src/components/animation/PressableScale";
 import { MAX_ANIMATED_INDEX, staggerDelay } from "../../../src/components/animation/entrance";
+import { LinearGradient } from "expo-linear-gradient";
+import { TabHero, GlassChip, HeroPillButton } from "../../../src/components/employer/TabHero";
+import { colors, gradients } from "../../../src/theme/colors";
 
 const STATUS_TABS = [
   { key: "all", label: "All" },
@@ -52,14 +55,26 @@ function EmployerJobCard({ job, index = 0 }: { job: EmployerJob; index?: number 
       animated={index < MAX_ANIMATED_INDEX}
       delay={staggerDelay(index)}
     >
-      <Text className="text-base font-semibold text-ink" numberOfLines={1}>
-        {job.title}
-      </Text>
-      <Text className="text-sm text-ink-muted" numberOfLines={1}>
-        {[job.location, job.work_arrangement].filter(Boolean).join(" · ")}
-      </Text>
+      <View className="flex-row items-center">
+        <LinearGradient
+          colors={gradients.logo}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ width: 44, height: 44, borderRadius: 14, alignItems: "center", justifyContent: "center", marginRight: 12 }}
+        >
+          <Ionicons name="briefcase" size={20} color="#FFFFFF" />
+        </LinearGradient>
+        <View className="flex-1">
+          <Text className="text-[17px] font-extrabold text-ink" style={{ letterSpacing: -0.2 }} numberOfLines={1}>
+            {job.title}
+          </Text>
+          <Text className="text-sm text-ink-muted" numberOfLines={1}>
+            {[job.location, job.work_arrangement].filter(Boolean).join(" · ")}
+          </Text>
+        </View>
+      </View>
 
-      <View className="mt-2 flex-row items-center gap-2">
+      <View className="mt-3 flex-row items-center gap-2">
         <Badge text={job.status} variant={STATUS_BADGE[job.status] ?? "gray"} />
         <Text className="text-xs text-ink-muted">
           Posted {new Date(job.posted_at).toLocaleDateString()}
@@ -67,23 +82,23 @@ function EmployerJobCard({ job, index = 0 }: { job: EmployerJob; index?: number 
       </View>
 
       {/* Analytics */}
-      <View className="mt-3 flex-row flex-wrap gap-x-4 gap-y-1">
-        <View className="flex-row items-center">
-          <Ionicons name="eye-outline" size={14} color="#6B7F94" />
-          <Text className="ml-1 text-xs text-ink-muted">{job.views_count} views</Text>
+      <View className="mt-3 flex-row flex-wrap gap-2">
+        <View className="flex-row items-center rounded-lg bg-primary-light px-2.5 py-1.5">
+          <Ionicons name="eye" size={13} color={colors.primary.DEFAULT} />
+          <Text className="ml-1 text-xs font-semibold text-primary">{job.views_count} views</Text>
         </View>
-        <View className="flex-row items-center">
-          <Ionicons name="document-text-outline" size={14} color="#6B7F94" />
-          <Text className="ml-1 text-xs text-ink-muted">{job.applications_count} applicants</Text>
+        <View className="flex-row items-center rounded-lg bg-violet-light px-2.5 py-1.5">
+          <Ionicons name="document-text" size={13} color={colors.violet.DEFAULT} />
+          <Text className="ml-1 text-xs font-semibold text-violet">{job.applications_count} applicants</Text>
         </View>
-        <View className="flex-row items-center">
-          <Ionicons name="star-outline" size={14} color="#6B7F94" />
-          <Text className="ml-1 text-xs text-ink-muted">{job.shortlisted_count} shortlisted</Text>
+        <View className="flex-row items-center rounded-lg bg-warning/15 px-2.5 py-1.5">
+          <Ionicons name="star" size={13} color={colors.warning} />
+          <Text className="ml-1 text-xs font-semibold text-ink-soft">{job.shortlisted_count} shortlisted</Text>
         </View>
       </View>
 
       {/* Actions */}
-      <View className="mt-3 flex-row items-center gap-2">
+      <View className="mt-4 flex-row items-center gap-2 border-t border-dashed border-border pt-3.5">
         <Button
           title="Edit"
           variant="outline"
@@ -102,13 +117,13 @@ function EmployerJobCard({ job, index = 0 }: { job: EmployerJob; index?: number 
           <Button title="Resume" size="sm" radius="lg" style={{ flex: 1 }} loading={updateStatus.isPending} onPress={() => handleStatusAction("active")} />
         )}
         <PressableScale
-          className="h-9 w-9 items-center justify-center rounded-lg border border-border"
+          className="h-9 w-9 items-center justify-center rounded-lg bg-danger/10"
           onPress={handleDelete}
           scaleTo={0.9}
           accessibilityRole="button"
           accessibilityLabel="Delete job"
         >
-          <Ionicons name="trash-outline" size={18} color="#EF4444" />
+          <Ionicons name="trash-outline" size={18} color={colors.danger} />
         </PressableScale>
       </View>
     </Card>
@@ -126,42 +141,34 @@ export default function EmployerJobsScreen() {
   const jobs = useMemo(() => data?.pages.flatMap((p) => p.data) ?? [], [data]);
 
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <View className="flex-row items-center justify-between px-4 pb-2 pt-4">
-        <Text className="text-2xl font-bold text-ink">My Jobs</Text>
-        <Button
-          title="New"
-          size="sm"
-          icon={<Ionicons name="add" size={16} color="#FFFFFF" />}
-          onPress={() => router.push("/(employer)/job/create")}
-        />
-      </View>
-
-      {/* Status tabs */}
-      <View className="border-b border-border">
+    <View className="flex-1 bg-background">
+      <TabHero
+        title="My Jobs"
+        right={
+          <HeroPillButton
+            label="New"
+            icon={<Ionicons name="add" size={16} color={colors.primary.DEFAULT} />}
+            onPress={() => router.push("/(employer)/job/create")}
+          />
+        }
+      >
+        {/* Status tabs */}
         <FlatList
           horizontal
           data={STATUS_TABS}
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 16, gap: 4, paddingVertical: 8 }}
+          style={{ marginHorizontal: -16 }}
+          contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}
           renderItem={({ item }) => (
-            <PressableScale
-              className={`rounded-full px-4 py-2 ${
-                activeTab === item.key ? "bg-primary" : "bg-white border border-border"
-              }`}
+            <GlassChip
+              label={item.label}
+              active={activeTab === item.key}
               onPress={() => setActiveTab(item.key)}
-              scaleTo={0.95}
-              accessibilityRole="button"
-              accessibilityState={{ selected: activeTab === item.key }}
-            >
-              <Text className={`text-sm font-medium ${activeTab === item.key ? "text-white" : "text-ink-muted"}`}>
-                {item.label}
-              </Text>
-            </PressableScale>
+            />
           )}
           keyExtractor={(item) => item.key}
         />
-      </View>
+      </TabHero>
 
       {isLoading ? (
         <LoadingSpinner fullScreen message="Loading jobs..." />
@@ -182,8 +189,8 @@ export default function EmployerJobsScreen() {
           showsVerticalScrollIndicator={false}
           onEndReached={() => hasNextPage && !isFetchingNextPage && fetchNextPage()}
           onEndReachedThreshold={0.5}
-          ListFooterComponent={isFetchingNextPage ? <ActivityIndicator size="small" color="#0064EC" /> : null}
-          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} tintColor="#0064EC" />}
+          ListFooterComponent={isFetchingNextPage ? <ActivityIndicator size="small" color={colors.primary.DEFAULT} /> : null}
+          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} tintColor={colors.primary.DEFAULT} />}
         />
       )}
     </View>

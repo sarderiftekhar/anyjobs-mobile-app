@@ -8,29 +8,44 @@ import { Card, Button } from "../../src/components/ui";
 import { config } from "../../src/constants/config";
 import { openExternalUrl, openSupportEmail } from "../../src/lib/openExternal";
 import { DeleteAccountModal } from "../../src/components/account/DeleteAccountModal";
+import { ScreenHeader } from "../../src/components/form";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, gradients } from "../../src/theme/colors";
 
 function SettingsRow({
   icon,
   title,
   onPress,
+  last,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   title: string;
   onPress?: () => void;
+  last?: boolean;
 }) {
   return (
     <TouchableOpacity
-      className="flex-row items-center justify-between border-b border-gray-100 py-3.5"
-      style={{ minHeight: 48 }}
+      className={`flex-row items-center justify-between py-3 ${last ? "" : "border-b border-border"}`}
+      style={{ minHeight: 52 }}
       onPress={onPress}
       disabled={!onPress}
+      activeOpacity={0.7}
     >
-      <View className="flex-row items-center">
-        <Ionicons name={icon} size={20} color="#6B7F94" />
-        <Text className="ml-3 text-base text-ink">{title}</Text>
+      <View className="flex-1 flex-row items-center">
+        <LinearGradient
+          colors={gradients.ctaSoft}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center" }}
+        >
+          <Ionicons name={icon} size={18} color={colors.violet.DEFAULT} />
+        </LinearGradient>
+        <Text className="ml-3 text-base font-medium text-ink">{title}</Text>
       </View>
       {onPress ? (
-        <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+        <View className="h-7 w-7 items-center justify-center rounded-full bg-background">
+          <Ionicons name="chevron-forward" size={16} color={colors.ink.muted} />
+        </View>
       ) : null}
     </TouchableOpacity>
   );
@@ -49,20 +64,12 @@ export default function EmployerSettingsScreen() {
         paddingBottom: insets.bottom + 32,
       }}
     >
-      <View className="flex-row items-center px-4 py-3">
-        <TouchableOpacity
-          onPress={() => router.back()}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        >
-          <Ionicons name="arrow-back" size={24} color="#1A2230" />
-        </TouchableOpacity>
-        <Text className="ml-4 text-lg font-semibold text-ink">Settings</Text>
-      </View>
+      <ScreenHeader title="Settings" />
 
-      <Text className="px-4 pb-2 pt-4 text-xs font-semibold uppercase text-ink-muted">
+      <Text className="px-5 pb-2 pt-6 text-xs font-bold uppercase tracking-wider text-violet">
         Support & Legal
       </Text>
-      <Card className="mx-4">
+      <Card className="mx-4 py-1" variant="elevated">
         <SettingsRow
           icon="ban-outline"
           title="Blocked users"
@@ -89,6 +96,7 @@ export default function EmployerSettingsScreen() {
           icon="shield-outline"
           title="Privacy Policy"
           onPress={() => openExternalUrl(config.PRIVACY_POLICY_URL)}
+          last
         />
       </Card>
 

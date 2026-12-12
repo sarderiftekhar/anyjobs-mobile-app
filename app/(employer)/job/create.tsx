@@ -6,7 +6,11 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useCreateJob, useUpdateJob, useEmployerJobDetail, useCompanyProfile } from "../../../src/hooks/useEmployer";
-import { Button, Badge, Select, ChipInput, DatePicker } from "../../../src/components/ui";
+import { Button, Badge, Select, ChipInput, DatePicker, Card, GradientHero } from "../../../src/components/ui";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, gradients } from "../../../src/theme/colors";
+import { shadows } from "../../../src/theme/shadows";
+import { useLightStatusBar } from "../../../src/hooks/useLightStatusBar";
 import { AIGenerateModal } from "../../../src/components/ai/AIGenerateModal";
 import {
   INDUSTRY_OPTIONS, CURRENCIES, EXPERIENCE_LEVELS, JOB_TYPES,
@@ -84,7 +88,7 @@ function Field({
       <TextInput
         className={`rounded-xl border bg-surface px-4 text-base text-ink ${error ? "border-danger" : "border-border"} ${multiline ? "min-h-[120px] py-3" : "py-3.5 min-h-[52px]"}`}
         placeholder={placeholder}
-        placeholderTextColor="#6B7F94"
+        placeholderTextColor={colors.ink.muted}
         value={value}
         onChangeText={onChangeText}
         keyboardType={keyboardType}
@@ -106,18 +110,26 @@ function CheckRow({
   return (
     <View className="mb-3">
       <TouchableOpacity
-        className={`flex-row items-center justify-between rounded-xl border p-4 ${error ? "border-danger" : "border-border"}`}
+        className={`flex-row items-center justify-between rounded-2xl border p-4 ${error ? "border-danger" : value ? "border-violet/30 bg-violet-light" : "border-border bg-surface"}`}
         onPress={onToggle}
+        activeOpacity={0.85}
       >
         <View className="flex-1 pr-3">
           <Text className="text-sm font-medium text-ink">{label}</Text>
           {hint && <Text className="mt-0.5 text-xs text-ink-muted">{hint}</Text>}
         </View>
-        <Ionicons
-          name={value ? "checkbox" : "square-outline"}
-          size={24}
-          color={value ? "#0064EC" : "#6B7F94"}
-        />
+        {value ? (
+          <LinearGradient
+            colors={gradients.cta}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ width: 26, height: 26, borderRadius: 8, alignItems: "center", justifyContent: "center" }}
+          >
+            <Ionicons name="checkmark" size={18} color="#FFFFFF" />
+          </LinearGradient>
+        ) : (
+          <View style={{ width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: colors.borderStrong }} />
+        )}
       </TouchableOpacity>
       {error ? <Text className="mt-1 text-xs text-danger">{error}</Text> : null}
     </View>
@@ -126,6 +138,7 @@ function CheckRow({
 
 export default function CreateJobScreen() {
   const insets = useSafeAreaInsets();
+  useLightStatusBar();
   const params = useLocalSearchParams<{ id?: string }>();
   const jobId = params.id ? Number(params.id) : undefined;
   const isEdit = !!jobId;
@@ -406,34 +419,45 @@ export default function CreateJobScreen() {
   const liveSalary = salaryErrors(form);
 
   return (
-    <KeyboardAvoidingView behavior={KEYBOARD_BEHAVIOR} className="flex-1 bg-white" style={{ paddingTop: insets.top }}>
-      {/* Header */}
-      <View className="flex-row items-center justify-between border-b border-border px-4 py-3">
-        <TouchableOpacity
-          onPress={() =>
-            router.canGoBack() ? router.back() : router.replace("/(employer)/(tabs)/jobs")
-          }
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Ionicons name="close" size={24} color="#1A2230" />
-        </TouchableOpacity>
-        <Text className="text-lg font-semibold text-ink">{isEdit ? "Edit Job" : "Post a Job"}</Text>
-        <TouchableOpacity onPress={() => handlePublish("draft")}>
-          <Text className="text-sm font-medium text-primary">Save Draft</Text>
-        </TouchableOpacity>
-      </View>
+    <KeyboardAvoidingView behavior={KEYBOARD_BEHAVIOR} className="flex-1 bg-background">
+      {/* Header + progress on the gradient hero */}
+      <GradientHero radius={28} style={{ paddingTop: insets.top + 10, paddingHorizontal: 16, paddingBottom: 20 }}>
+        <View className="flex-row items-center justify-between">
+          <TouchableOpacity
+            onPress={() =>
+              router.canGoBack() ? router.back() : router.replace("/(employer)/(tabs)/jobs")
+            }
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            className="h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/20"
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+          >
+            <Ionicons name="close" size={22} color="#FFFFFF" />
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => handlePublish("draft")}
+            className="flex-row items-center rounded-full border border-white/15 bg-black/20 px-3.5 py-2"
+          >
+            <Ionicons name="bookmark-outline" size={14} color="#FFFFFF" />
+            <Text className="ml-1.5 text-sm font-semibold text-white">Save Draft</Text>
+          </TouchableOpacity>
+        </View>
+        <Text className="mt-4 text-[26px] font-extrabold text-white" style={{ letterSpacing: -0.4 }}>
+          {isEdit ? "Edit Job" : "Post a Job"}
+        </Text>
 
-      {/* Progress */}
-      <View className="flex-row px-4 pt-4">
-        {STEPS.map((s, i) => (
-          <View key={s} className="mr-1 flex-1">
-            <View className={`h-1 rounded-full ${i <= currentIndex ? "bg-primary" : "bg-gray-200"}`} />
-          </View>
-        ))}
-      </View>
-      <Text className="px-4 pt-2 text-xs text-ink-muted">
-        Step {currentIndex + 1} of {STEPS.length} · {progress}% — {STEP_TITLES[step]}
-      </Text>
+        {/* Progress */}
+        <View className="mt-4 flex-row">
+          {STEPS.map((s, i) => (
+            <View key={s} className="mr-1 flex-1">
+              <View className={`h-1.5 rounded-full ${i <= currentIndex ? "bg-white" : "bg-white/20"}`} />
+            </View>
+          ))}
+        </View>
+        <Text className="pt-2 text-xs font-medium text-white/80">
+          Step {currentIndex + 1} of {STEPS.length} · {progress}% — {STEP_TITLES[step]}
+        </Text>
+      </GradientHero>
 
       <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: 24, paddingTop: 16 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
         {submitError && (
@@ -443,6 +467,7 @@ export default function CreateJobScreen() {
           </View>
         )}
 
+        <Card variant="elevated" className="p-5" animated={false}>
         {/* STEP 1: Basic Information */}
         {step === "basic" && (
           <>
@@ -547,7 +572,7 @@ export default function CreateJobScreen() {
           <>
             {company && (
               <View className="mb-4 flex-row items-center rounded-xl bg-primary-light px-3.5 py-3">
-                <Ionicons name="information-circle" size={18} color="#0064EC" />
+                <Ionicons name="information-circle" size={18} color={colors.primary.DEFAULT} />
                 <Text className="ml-2 flex-1 text-xs text-primary">
                   Auto-filled from your company profile. Edit any field for this posting.
                 </Text>
@@ -618,9 +643,16 @@ export default function CreateJobScreen() {
             <Text className="-mt-2 mb-3 text-xs text-ink-muted">
               {form.description?.trim().length ?? 0}/50 characters minimum
             </Text>
-            <TouchableOpacity className="mb-4 flex-row items-center" onPress={() => setAiOpen(true)}>
-              <Ionicons name="sparkles" size={16} color="#0064EC" />
-              <Text className="ml-1.5 text-sm font-medium text-primary">Generate with AI</Text>
+            <TouchableOpacity className="mb-4 self-start" onPress={() => setAiOpen(true)} activeOpacity={0.85}>
+              <LinearGradient
+                colors={gradients.cta}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[{ flexDirection: "row", alignItems: "center", borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 }, shadows.brand]}
+              >
+                <Ionicons name="sparkles" size={15} color="#FFFFFF" />
+                <Text className="ml-1.5 text-sm font-bold text-white">Generate with AI</Text>
+              </LinearGradient>
             </TouchableOpacity>
             <Field
               label="Requirements"
@@ -807,8 +839,13 @@ export default function CreateJobScreen() {
         {/* STEP 8: Publish */}
         {step === "publish" && (
           <>
-            <View className="mb-4 rounded-xl border border-border p-4">
-              <Text className="text-xl font-bold text-ink">{form.title || "Untitled"}</Text>
+            <LinearGradient
+              colors={gradients.ctaSoft}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{ marginBottom: 16, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: "rgba(124,58,237,0.15)" }}
+            >
+              <Text className="text-xl font-extrabold text-ink">{form.title || "Untitled"}</Text>
               <Text className="mt-1 text-sm text-ink-muted">
                 {[form.category, form.work_arrangement].filter(Boolean).join(" · ")}
               </Text>
@@ -830,7 +867,7 @@ export default function CreateJobScreen() {
                   {form.skills_required.slice(0, 6).map((s) => <Badge key={s} text={s} variant="neutral" />)}
                 </View>
               )}
-            </View>
+            </LinearGradient>
 
             <CheckRow
               label="Featured Job"
@@ -852,6 +889,7 @@ export default function CreateJobScreen() {
             />
           </>
         )}
+        </Card>
       </ScrollView>
 
       {/* Bottom nav — rides up with the keyboard */}

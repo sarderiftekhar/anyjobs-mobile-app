@@ -16,7 +16,17 @@ const labelize = (v: string) => v.replace(/_/g, " ").replace(/\b\w/g, (c) => c.t
 
 export default function JobAlertEditor() {
   const insets = useSafeAreaInsets();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, ...prefill } = useLocalSearchParams<{
+    id: string;
+    // Optional pre-fill for a new alert, sent by "Create alert for this search".
+    name?: string;
+    keywords?: string;
+    location?: string;
+    job_types?: string;
+    work_arrangements?: string;
+    salary_min?: string;
+    salary_max?: string;
+  }>();
   const isNew = id === "new";
 
   const { data: alerts } = useJobAlerts();
@@ -25,14 +35,19 @@ export default function JobAlertEditor() {
   const create = useCreateJobAlert();
   const update = useUpdateJobAlert();
 
+  // Comma list from the search screen, kept to the values alerts support.
+  const fromList = (raw: string | undefined, allowed: string[]) =>
+    (raw ?? "").split(",").filter((v) => allowed.includes(v));
+  const seed = isNew ? prefill : {};
+
   const [form, setForm] = useState(() => ({
-    name: existing?.name ?? "",
-    keywords: existing?.keywords ?? "",
-    location: existing?.location ?? "",
-    job_types: existing?.job_types ?? [],
-    work_arrangements: existing?.work_arrangements ?? [],
-    salary_min: existing?.salary_min != null ? String(existing.salary_min) : "",
-    salary_max: existing?.salary_max != null ? String(existing.salary_max) : "",
+    name: existing?.name ?? seed.name ?? "",
+    keywords: existing?.keywords ?? seed.keywords ?? "",
+    location: existing?.location ?? seed.location ?? "",
+    job_types: existing?.job_types ?? fromList(seed.job_types, JOB_TYPES),
+    work_arrangements: existing?.work_arrangements ?? fromList(seed.work_arrangements, WORK_ARRANGEMENTS),
+    salary_min: existing?.salary_min != null ? String(existing.salary_min) : seed.salary_min ?? "",
+    salary_max: existing?.salary_max != null ? String(existing.salary_max) : seed.salary_max ?? "",
     frequency: (existing?.frequency ?? "daily") as AlertFrequency,
     is_active: existing?.is_active ?? true,
   }));

@@ -1,16 +1,32 @@
 import { View, Text, ScrollView, TouchableOpacity, Share, Alert } from "react-native";
 import { useLocalSearchParams, router } from "expo-router";
+import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useJobDetail, useSaveJob, useUnsaveJob } from "../../../src/hooks/useJobs";
 import { jobsApi } from "../../../src/api/jobs";
-import { Card, Badge, Button, LoadingSpinner } from "../../../src/components/ui";
+import {
+  Card,
+  Badge,
+  Button,
+  LoadingSpinner,
+  ScreenHero,
+  HeroIconButton,
+  InfoTile,
+  InfoTileGrid,
+  SectionCard,
+  BulletList,
+} from "../../../src/components/ui";
+import { colors } from "../../../src/theme/colors";
+import { shadows } from "../../../src/theme/shadows";
 import { MatchScoreCard } from "../../../src/components/ai/MatchScoreCard";
 import { formatDistanceToNow } from "date-fns";
 import { applyButtonTitle, openOutsideApply } from "../../../src/lib/applyRoute";
 import { config } from "../../../src/constants/config";
 import { useBottomBarPadding } from "../../../src/hooks/useBottomBarPadding";
 import { formatSalary } from "../../../src/lib/salary";
+import { RevealText } from "../../../src/components/ui/RevealText";
+import { WaveItem } from "../../../src/components/animation/WaveItem";
 
 export default function JobDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -19,6 +35,10 @@ export default function JobDetailScreen() {
   const jobId = parseInt(id!, 10);
 
   const { data: job, isLoading, isError } = useJobDetail(jobId);
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollY.value = e.contentOffset.y;
+  });
   const saveJob = useSaveJob();
   const unsaveJob = useUnsaveJob();
 
@@ -79,62 +99,42 @@ export default function JobDetailScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
-        {/* Brand-tinted hero header — back/save/share + company + title */}
-        <View
-          className="bg-primary-light px-4 pb-12"
-          style={{ paddingTop: insets.top + 8 }}
-        >
-          {/* Action row */}
-          <View className="flex-row items-center justify-between">
-            <TouchableOpacity
-              onPress={() => router.back()}
-              className="h-10 w-10 items-center justify-center rounded-full bg-white/70"
-            >
-              <Ionicons name="arrow-back" size={20} color="#1A2230" />
-            </TouchableOpacity>
-            <View className="flex-row gap-2">
-              <TouchableOpacity
+      <Animated.ScrollView
+        className="flex-1"
+        contentContainerStyle={{ paddingBottom: 32 }}
+        showsVerticalScrollIndicator={false}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+      >
+        {/* Navy hero — back/save/share/report + company + title */}
+        <ScreenHero
+          scrollY={scrollY}
+          actions={
+            <>
+              <HeroIconButton
+                icon={job.is_saved ? "heart" : "heart-outline"}
+                color={job.is_saved ? colors.danger : undefined}
+                accessibilityLabel={job.is_saved ? "Remove from saved" : "Save job"}
                 onPress={handleSave}
-                className="h-10 w-10 items-center justify-center rounded-full bg-white/70"
-              >
-                <Ionicons
-                  name={job.is_saved ? "heart" : "heart-outline"}
-                  size={20}
-                  color={job.is_saved ? "#EF4444" : "#1A2230"}
-                />
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={handleShare}
-                className="h-10 w-10 items-center justify-center rounded-full bg-white/70"
-              >
-                <Ionicons name="share-outline" size={20} color="#1A2230" />
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={handleReport}
-                className="h-10 w-10 items-center justify-center rounded-full bg-white/70"
-              >
-                <Ionicons name="flag-outline" size={20} color="#1A2230" />
-              </TouchableOpacity>
-            </View>
-          </View>
-
+              />
+              <HeroIconButton icon="share-outline" accessibilityLabel="Share job" onPress={handleShare} />
+              <HeroIconButton icon="flag-outline" accessibilityLabel="Report job" onPress={handleReport} />
+            </>
+          }
+        >
           {/* Company logo + name */}
-          <View className="mt-5 flex-row items-center">
-            <View
-              className="mr-3 h-14 w-14 items-center justify-center rounded-2xl bg-white"
-              style={{ shadowColor: "#1E3A8A", shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 3 }}
-            >
+          <View className="mt-6 flex-row items-center">
+            <View className="mr-3 h-14 w-14 items-center justify-center rounded-2xl bg-white" style={shadows.card}>
               <Text className="text-base font-bold text-primary">
                 {job.company.name.slice(0, 2).toUpperCase()}
               </Text>
             </View>
             <View className="flex-1">
-              <Text className="text-base font-semibold text-ink" numberOfLines={1}>
+              <Text className="text-base font-semibold text-white" numberOfLines={1}>
                 {job.company.name}
               </Text>
               {job.company.industry && (
-                <Text className="text-xs text-ink-soft" numberOfLines={1}>
+                <Text className="text-xs text-white/60" numberOfLines={1}>
                   {job.company.industry}
                 </Text>
               )}
@@ -142,66 +142,61 @@ export default function JobDetailScreen() {
           </View>
 
           {/* Title */}
-          <Text className="mt-4 text-2xl font-bold text-ink leading-7">{job.title}</Text>
+          <View className="mt-4">
+            <RevealText className="text-2xl font-bold leading-8 text-white" text={job.title} delay={260} />
+          </View>
 
           {/* Featured / Urgent */}
           {(job.is_featured || job.is_urgent) && (
-            <View className="mt-2 flex-row gap-2">
-              {job.is_featured && <Badge text="Featured" variant="warning" />}
-              {job.is_urgent && <Badge text="Urgent Hiring" variant="danger" />}
+            <View className="mt-3 flex-row gap-2">
+              {job.is_featured && (
+                <View className="flex-row items-center rounded-full border border-white/10 bg-black/20 px-3 py-1">
+                  <Ionicons name="star" size={12} color={colors.warning} />
+                  <Text className="ml-1 text-xs font-semibold text-white">Featured</Text>
+                </View>
+              )}
+              {job.is_urgent && (
+                <View className="flex-row items-center rounded-full border border-white/10 bg-black/20 px-3 py-1">
+                  <Ionicons name="flash" size={12} color={colors.danger} />
+                  <Text className="ml-1 text-xs font-semibold text-white">Urgent Hiring</Text>
+                </View>
+              )}
             </View>
           )}
-        </View>
+        </ScreenHero>
 
-        {/* Meta card — overlaps hero edge */}
-        <View
-          className="-mt-7 mx-4 rounded-2xl border border-border bg-surface p-4"
-          style={{ shadowColor: "#1E3A8A", shadowOpacity: 0.06, shadowRadius: 14, shadowOffset: { width: 0, height: 3 }, elevation: 3 }}
-        >
-          <View className="flex-row items-center">
-            <Ionicons name="location-outline" size={16} color="#6B7F94" />
-            <Text className="ml-1.5 flex-1 text-sm text-ink-soft">{job.location}</Text>
-          </View>
-          <View className="mt-2 flex-row items-center">
-            <Ionicons name="briefcase-outline" size={16} color="#6B7F94" />
-            <Text className="ml-1.5 flex-1 text-sm text-ink-soft">
-              {job.job_type.join(", ")} · {job.work_arrangement}
-            </Text>
-          </View>
-          {salaryText && (
-            <View className="mt-2 flex-row items-center">
-              <Ionicons name="cash-outline" size={16} color="#0064EC" />
-              <Text className="ml-1.5 flex-1 text-sm font-semibold text-ink">{salaryText}</Text>
-            </View>
-          )}
-          {job.experience_level && (
-            <View className="mt-2 flex-row items-center">
-              <Ionicons name="trending-up-outline" size={16} color="#6B7F94" />
-              <Text className="ml-1.5 flex-1 text-sm text-ink-soft">{job.experience_level}</Text>
-            </View>
-          )}
-          <View className="mt-2 flex-row items-center">
-            <Ionicons name="calendar-outline" size={16} color="#6B7F94" />
-            <Text className="ml-1.5 flex-1 text-sm text-ink-soft">Posted {postedAgo}</Text>
-          </View>
-          {job.application_deadline && (
-            <View className="mt-2 flex-row items-center">
-              <Ionicons name="alarm-outline" size={16} color="#EF4444" />
-              <Text className="ml-1.5 flex-1 text-sm text-danger">
-                Deadline: {new Date(job.application_deadline).toLocaleDateString()}
-              </Text>
-            </View>
-          )}
-        </View>
+        {/* Fact grid — overlaps the hero edge */}
+        <Card className="-mt-9 mx-4" variant="elevated">
+          <InfoTileGrid>
+            <InfoTile icon="location" label="Location" value={job.location} wide />
+            {salaryText && <InfoTile icon="cash" label="Salary" value={salaryText} tone="success" wide />}
+            <InfoTile icon="briefcase" label="Job type" value={job.job_type.join(", ")} />
+            <InfoTile icon="laptop-outline" label="Work setup" value={job.work_arrangement} />
+            {job.experience_level && (
+              <InfoTile icon="trending-up" label="Experience" value={job.experience_level} />
+            )}
+            <InfoTile icon="calendar" label="Posted" value={postedAgo} tone="neutral" />
+            {job.application_deadline && (
+              <InfoTile
+                icon="alarm"
+                label="Deadline"
+                value={new Date(job.application_deadline).toLocaleDateString()}
+                tone="danger"
+              />
+            )}
+          </InfoTileGrid>
+        </Card>
 
         {/* Body content — padded */}
         <View className="px-4">
 
         {/* Skills */}
         {job.skills.length > 0 && (
-          <View className="mt-4 flex-row flex-wrap gap-1.5">
-            {job.skills.map((skill) => (
-              <Badge key={skill} text={skill} variant="primary" />
+          <View className="mt-4 flex-row flex-wrap gap-2">
+            {job.skills.map((skill, i) => (
+              <WaveItem key={skill} index={i} delay={420}>
+                <Badge text={skill} variant="primary" size="md" />
+              </WaveItem>
             ))}
           </View>
         )}
@@ -209,76 +204,53 @@ export default function JobDetailScreen() {
         {/* AI match score */}
         <MatchScoreCard jobId={job.id} />
 
-        {/* Divider */}
-        <View className="my-6 border-t border-border" />
-
         {/* Description */}
-        <Text className="text-lg font-semibold text-ink">About this role</Text>
-        <Text className="mt-2 text-sm leading-6 text-ink-muted">{job.description}</Text>
+        <SectionCard title="About this role" icon="document-text-outline">
+          <Text className="text-sm leading-6 text-ink-soft">{job.description}</Text>
+        </SectionCard>
 
         {/* Requirements */}
         {job.requirements && job.requirements.length > 0 && (
-          <View className="mt-6">
-            <Text className="text-lg font-semibold text-ink">Requirements</Text>
-            {job.requirements.map((req, i) => (
-              <View key={i} className="mt-2 flex-row items-start">
-                <Text className="mr-2 text-primary">•</Text>
-                <Text className="flex-1 text-sm text-ink-muted">{req}</Text>
-              </View>
-            ))}
-          </View>
+          <SectionCard title="Requirements" icon="list-outline">
+            <BulletList items={job.requirements} />
+          </SectionCard>
         )}
 
         {/* Responsibilities */}
         {job.responsibilities && job.responsibilities.length > 0 && (
-          <View className="mt-6">
-            <Text className="text-lg font-semibold text-ink">Responsibilities</Text>
-            {job.responsibilities.map((resp, i) => (
-              <View key={i} className="mt-2 flex-row items-start">
-                <Text className="mr-2 text-primary">•</Text>
-                <Text className="flex-1 text-sm text-ink-muted">{resp}</Text>
-              </View>
-            ))}
-          </View>
+          <SectionCard title="Responsibilities" icon="checkbox-outline">
+            <BulletList items={job.responsibilities} />
+          </SectionCard>
         )}
 
         {/* Benefits */}
         {job.benefits && job.benefits.length > 0 && (
-          <View className="mt-6">
-            <Text className="text-lg font-semibold text-ink">Benefits</Text>
-            {job.benefits.map((benefit, i) => (
-              <View key={i} className="mt-2 flex-row items-start">
-                <Ionicons name="checkmark-circle" size={16} color="#22C55E" style={{ marginTop: 2 }} />
-                <Text className="ml-2 flex-1 text-sm text-ink-muted">{benefit}</Text>
-              </View>
-            ))}
-          </View>
+          <SectionCard title="Benefits" icon="gift-outline">
+            <BulletList items={job.benefits} variant="check" />
+          </SectionCard>
         )}
 
         {/* Company info card */}
-        <Card className="mt-6 bg-background" variant="flat">
-          <Text className="text-base font-semibold text-ink">
-            About {job.company.name}
-          </Text>
-          {job.company.industry && (
-            <Text className="mt-1 text-sm text-ink-muted">
-              Industry: {job.company.industry}
-            </Text>
-          )}
-          {job.company.size && (
-            <Text className="text-sm text-ink-muted">Size: {job.company.size}</Text>
-          )}
-          {job.company.website && (
-            <Text className="text-sm text-primary">{job.company.website}</Text>
-          )}
-        </Card>
+        <SectionCard title={`About ${job.company.name}`} icon="business-outline">
+          <InfoTileGrid>
+            {job.company.industry && (
+              <InfoTile icon="layers-outline" label="Industry" value={job.company.industry} tone="neutral" />
+            )}
+            {job.company.size && (
+              <InfoTile icon="people-outline" label="Size" value={job.company.size} tone="neutral" />
+            )}
+            {job.company.website && (
+              <InfoTile icon="globe-outline" label="Website" value={job.company.website} wide />
+            )}
+          </InfoTileGrid>
+        </SectionCard>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
 
       {/* Sticky apply bar */}
       <View
-        className="border-t border-border bg-white px-4 pt-4"
-        style={{ paddingBottom: bottomBarPadding }}
+        className="rounded-t-3xl bg-white px-4 pt-4"
+        style={[shadows.tab, { paddingBottom: bottomBarPadding }]}
       >
        <View style={{ alignSelf: "center", width: "100%", maxWidth: 480 }}>
         {job.has_applied ? (
@@ -319,6 +291,7 @@ export default function JobDetailScreen() {
             <Button
               title="Apply Now"
               size="lg"
+              morph
               onPress={() => {
                 jobsApi.recordApplyClick(job.id);
                 router.push(`/(candidate)/apply/${job.id}`);

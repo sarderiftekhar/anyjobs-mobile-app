@@ -33,6 +33,11 @@ import { applyButtonTitle, openOutsideApply } from "../../../src/lib/applyRoute"
 import type { ScreeningAnswer } from "../../../src/types/job";
 import { StickyFooter } from "../../../src/components/ui/StickyFooter";
 import { KEYBOARD_BEHAVIOR } from "../../../src/lib/keyboard";
+import { LinearGradient } from "expo-linear-gradient";
+import { GradientHero } from "../../../src/components/ui/GradientHero";
+import { StatusBar } from "expo-status-bar";
+import { colors, gradients } from "../../../src/theme/colors";
+import { shadows } from "../../../src/theme/shadows";
 import { appendFile } from "../../../src/lib/formFile";
 import { COVER_LETTER_MAX, cleanCoverLetter } from "../../../src/lib/coverLetter";
 import { useCoverLetters } from "../../../src/hooks/useCoverLetters";
@@ -313,32 +318,32 @@ export default function ApplyScreen() {
   if (job?.has_applied && !submitted) {
     return (
       <ScrollView
-        style={{ flex: 1, backgroundColor: "#fff" }}
+        style={{ flex: 1, backgroundColor: colors.background }}
         contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }}
       >
-        <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: "#FFF7ED", alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
-          <Ionicons name="information-circle" size={48} color="#F59E0B" />
-        </View>
-        <Text style={{ fontSize: 22, fontWeight: "700", color: "#1A2230", textAlign: "center" }}>
+        <StatusDisc colors={gradients.featured}>
+          <Ionicons name="information-circle" size={44} color="#FFFFFF" />
+        </StatusDisc>
+        <Text style={{ fontSize: 24, fontWeight: "800", color: colors.ink.DEFAULT, textAlign: "center" }}>
           Already Applied
         </Text>
         <Text style={{ fontSize: 15, color: "#6B7F94", textAlign: "center", marginTop: 8, lineHeight: 22 }}>
           You have already submitted an application for {job.title} at {job.company.name}.
         </Text>
-        <TouchableOpacity
-          style={{ backgroundColor: "#0064EC", borderRadius: 999, paddingVertical: 14, paddingHorizontal: 32, marginTop: 28 }}
+        <Button
+          title="Go Back"
+          size="lg"
+          className="mt-7 w-full max-w-[320px]"
           onPress={() => {
             if (router.canGoBack()) router.back();
             else router.replace("/(candidate)/(tabs)");
           }}
-        >
-          <Text style={{ color: "#fff", fontSize: 16, fontWeight: "600" }}>Go Back</Text>
-        </TouchableOpacity>
+        />
         <TouchableOpacity
           style={{ marginTop: 16 }}
-          onPress={() => router.replace("/(candidate)/(tabs)/applications")}
+          onPress={() => router.replace("/(candidate)/(tabs)/my-jobs?view=applied")}
         >
-          <Text style={{ color: "#0064EC", fontSize: 14, fontWeight: "600" }}>View My Applications</Text>
+          <Text style={{ color: colors.violet.DEFAULT, fontSize: 14, fontWeight: "700" }}>View My Applications</Text>
         </TouchableOpacity>
       </ScrollView>
     );
@@ -350,13 +355,13 @@ export default function ApplyScreen() {
     const route = job.apply_route;
     return (
       <ScrollView
-        style={{ flex: 1, backgroundColor: "#fff" }}
+        style={{ flex: 1, backgroundColor: colors.background }}
         contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }}
       >
-        <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: "#EFF6FF", alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
-          <Ionicons name={route.kind === "email" ? "mail" : "open-outline"} size={40} color="#0064EC" />
-        </View>
-        <Text style={{ fontSize: 22, fontWeight: "700", color: "#1A2230", textAlign: "center" }}>
+        <StatusDisc colors={gradients.logo}>
+          <Ionicons name={route.kind === "email" ? "mail" : "open-outline"} size={38} color="#FFFFFF" />
+        </StatusDisc>
+        <Text style={{ fontSize: 24, fontWeight: "800", color: colors.ink.DEFAULT, textAlign: "center" }}>
           Apply with the employer
         </Text>
         <Text style={{ fontSize: 15, color: "#6B7F94", textAlign: "center", marginTop: 8, lineHeight: 22 }}>
@@ -376,7 +381,7 @@ export default function ApplyScreen() {
             else router.replace("/(candidate)/(tabs)");
           }}
         >
-          <Text style={{ color: "#0064EC", fontSize: 14, fontWeight: "600" }}>Back to job</Text>
+          <Text style={{ color: colors.violet.DEFAULT, fontSize: 14, fontWeight: "700" }}>Back to job</Text>
         </TouchableOpacity>
       </ScrollView>
     );
@@ -386,29 +391,24 @@ export default function ApplyScreen() {
   if (submitted) {
     return (
       <ScrollView
-        style={{ flex: 1, backgroundColor: "#fff" }}
+        style={{ flex: 1, backgroundColor: colors.background }}
         contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }}
       >
-        <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: "#F0FDF4", alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
-          <Ionicons name="checkmark-circle" size={48} color="#22C55E" />
-        </View>
-        <Text style={{ fontSize: 24, fontWeight: "700", color: "#1A2230", textAlign: "center" }}>
+        <StatusDisc colors={["#22C55E", "#22C55E"]}>
+          <Ionicons name="checkmark-circle" size={46} color="#FFFFFF" />
+        </StatusDisc>
+        <Text style={{ fontSize: 26, fontWeight: "800", color: colors.ink.DEFAULT, textAlign: "center" }}>
           Application Submitted!
         </Text>
         <Text style={{ fontSize: 15, color: "#6B7F94", textAlign: "center", marginTop: 8, lineHeight: 22 }}>
           Your application for {job?.title} at {job?.company.name} has been sent successfully.
         </Text>
-        <TouchableOpacity
-          style={{ backgroundColor: "#0064EC", borderRadius: 999, paddingVertical: 14, paddingHorizontal: 32, marginTop: 28 }}
-          onPress={() => router.back()}
-        >
-          <Text style={{ color: "#fff", fontSize: 16, fontWeight: "600" }}>Done</Text>
-        </TouchableOpacity>
+        <Button title="Done" size="lg" className="mt-7 w-full max-w-[320px]" onPress={() => router.back()} />
         <TouchableOpacity
           style={{ marginTop: 16 }}
-          onPress={() => router.replace("/(candidate)/(tabs)/applications")}
+          onPress={() => router.replace("/(candidate)/(tabs)/my-jobs?view=applied")}
         >
-          <Text style={{ color: "#0064EC", fontSize: 14, fontWeight: "600" }}>View My Applications</Text>
+          <Text style={{ color: colors.violet.DEFAULT, fontSize: 14, fontWeight: "700" }}>View My Applications</Text>
         </TouchableOpacity>
       </ScrollView>
     );
@@ -416,43 +416,55 @@ export default function ApplyScreen() {
 
   return (
     <KeyboardAvoidingView behavior={KEYBOARD_BEHAVIOR} className="flex-1 bg-white" style={{ paddingTop: insets.top }}>
+      <StatusBar style="light" />
       {/* Header */}
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: "#E5E7EB", paddingHorizontal: 16, paddingVertical: 12 }}>
-        <TouchableOpacity
-          onPress={() => {
-            if (router.canGoBack()) router.back();
-            else router.replace("/(candidate)/(tabs)");
-          }}
-          style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: "#F3F4F6", alignItems: "center", justifyContent: "center" }}
-        >
-          <Ionicons name="close" size={22} color="#1A2230" />
-        </TouchableOpacity>
-        <Text style={{ fontSize: 18, fontWeight: "600", color: "#1A2230" }}>Apply</Text>
-        <View style={{ width: 40 }} />
-      </View>
-
-      {/* Progress bar */}
-      <View className="flex-row px-4 pt-4">
-        {steps.map((s, i) => (
-          <View key={s} className="mr-2 flex-1">
-            <View
-              className={`h-1 rounded-full ${
-                i <= currentIndex ? "bg-primary" : "bg-gray-200"
-              }`}
-            />
-          </View>
-        ))}
-      </View>
-
-      {/* Job info header */}
-      {job && (
-        <View className="border-b border-border px-4 py-3">
-          <Text className="text-sm font-semibold text-ink" numberOfLines={1}>
-            {job.title}
-          </Text>
-          <Text className="text-xs text-ink-muted" numberOfLines={1}>{job.company.name}</Text>
+      <GradientHero radius={28} style={{ marginTop: -insets.top, paddingTop: insets.top + 10, paddingHorizontal: 16, paddingBottom: 20 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <TouchableOpacity
+            onPress={() => {
+              if (router.canGoBack()) router.back();
+              else router.replace("/(candidate)/(tabs)");
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+            className="h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/20"
+          >
+            <Ionicons name="close" size={22} color="#FFFFFF" />
+          </TouchableOpacity>
+          <Text style={{ fontSize: 18, fontWeight: "800", color: "#FFFFFF" }}>Apply</Text>
+          <View style={{ width: 40 }} />
         </View>
-      )}
+
+        {/* Job info header */}
+        {job && (
+          <View className="mt-5 flex-row items-center">
+            <View className="mr-3 h-12 w-12 items-center justify-center rounded-2xl bg-white">
+              <Text className="text-sm font-bold text-primary">
+                {job.company.name.slice(0, 2).toUpperCase()}
+              </Text>
+            </View>
+            <View className="flex-1">
+              <Text className="text-base font-bold text-white" numberOfLines={1}>
+                {job.title}
+              </Text>
+              <Text className="text-xs text-white/70" numberOfLines={1}>{job.company.name}</Text>
+            </View>
+          </View>
+        )}
+
+        {/* Progress bar */}
+        <View className="mt-5 flex-row">
+          {steps.map((s, i) => (
+            <View key={s} className="mr-2 flex-1">
+              <View
+                className={`h-1.5 rounded-full ${
+                  i <= currentIndex ? "bg-white" : "bg-white/20"
+                }`}
+              />
+            </View>
+          ))}
+        </View>
+      </GradientHero>
 
       <ScrollView
         className="flex-1 px-4"
@@ -463,7 +475,7 @@ export default function ApplyScreen() {
         {/* Step: Select CV */}
         {step === "cv" && (
           <View className="pt-6">
-            <Text className="text-lg font-semibold text-ink">
+            <Text className="text-xl font-extrabold text-ink">
               Select your CV
             </Text>
             <Text className="mt-1 text-sm text-ink-muted">
@@ -472,11 +484,11 @@ export default function ApplyScreen() {
 
             {cvsLoading ? (
               <View className="mt-6 items-center">
-                <ActivityIndicator color="#0064EC" />
+                <ActivityIndicator color={colors.primary.DEFAULT} />
               </View>
             ) : !cvs || cvs.length === 0 ? (
-              <Card className="mt-4 items-center border border-dashed border-border bg-gray-50">
-                <Ionicons name="document-outline" size={32} color="#9CA3AF" />
+              <Card className="mt-4 items-center border-2 border-dashed border-violet/30 bg-violet-light">
+                <Ionicons name="document-outline" size={32} color={colors.violet.DEFAULT} />
                 <Text className="mt-2 text-sm font-semibold text-ink">
                   No CV uploaded yet
                 </Text>
@@ -492,14 +504,21 @@ export default function ApplyScreen() {
                     key={cv.id}
                     activeOpacity={0.8}
                     onPress={() => setSelectedCvId(cv.id)}
-                    className={`mt-3 rounded-xl border p-4 ${
+                    className={`mt-3 rounded-2xl border-2 p-4 ${
                       selected
-                        ? "border-primary bg-primary-light"
+                        ? "border-violet bg-violet-light"
                         : "border-border bg-white"
                     }`}
                   >
                     <View className="flex-row items-center">
-                      <Ionicons name="document-text" size={22} color="#0064EC" />
+                      <LinearGradient
+                        colors={gradients.cta}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 1 }}
+                        style={{ width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" }}
+                      >
+                        <Ionicons name="document-text" size={20} color="#FFFFFF" />
+                      </LinearGradient>
                       <View className="ml-3 flex-1">
                         <Text
                           className="text-sm font-semibold text-ink"
@@ -515,7 +534,7 @@ export default function ApplyScreen() {
                       <Ionicons
                         name={selected ? "checkmark-circle" : "ellipse-outline"}
                         size={22}
-                        color={selected ? "#0064EC" : "#C0C0C0"}
+                        color={selected ? colors.violet.DEFAULT : colors.borderStrong}
                       />
                     </View>
                   </TouchableOpacity>
@@ -524,13 +543,13 @@ export default function ApplyScreen() {
             )}
 
             <TouchableOpacity
-              className="mt-4 flex-row items-center justify-center py-3"
+              className="mt-4 flex-row items-center justify-center rounded-2xl border-2 border-dashed border-primary/30 bg-primary/5 py-4"
               onPress={handlePickCv}
               disabled={uploadCvMutation.isPending}
               style={{ opacity: uploadCvMutation.isPending ? 0.6 : 1 }}
             >
               {uploadCvMutation.isPending ? (
-                <ActivityIndicator size="small" color="#0064EC" />
+                <ActivityIndicator size="small" color={colors.primary.DEFAULT} />
               ) : (
                 <Ionicons name="cloud-upload-outline" size={18} color="#0064EC" />
               )}
@@ -548,7 +567,7 @@ export default function ApplyScreen() {
         {/* Step: Employer's screening questions */}
         {step === "questions" && (
           <View className="pt-6">
-            <Text className="text-lg font-semibold text-ink">
+            <Text className="text-xl font-extrabold text-ink">
               Application Questions
             </Text>
             <Text className="mt-1 text-sm text-ink-muted">
@@ -569,7 +588,7 @@ export default function ApplyScreen() {
         {/* Step: Cover Letter */}
         {step === "cover-letter" && (
           <View className="pt-6">
-            <Text className="text-lg font-semibold text-ink">
+            <Text className="text-xl font-extrabold text-ink">
               Cover Letter
             </Text>
             <Text className="mt-1 text-sm text-ink-muted">
@@ -577,7 +596,7 @@ export default function ApplyScreen() {
             </Text>
 
             <TextInput
-              className="mt-4 min-h-[200px] rounded-md border border-border bg-gray-50 p-4 text-sm text-ink"
+              className="mt-4 min-h-[200px] rounded-2xl border border-border bg-background p-4 text-sm text-ink"
               // Long letters scroll inside the field instead of pushing the
               // caret under the keyboard.
               style={{ maxHeight: Math.max(200, windowHeight * 0.4) }}
@@ -625,14 +644,14 @@ export default function ApplyScreen() {
             )}
 
             <TouchableOpacity
-              className="mt-3 flex-row items-center self-start rounded-full bg-primary-light px-4 py-3"
+              className="mt-3 flex-row items-center self-start rounded-full border border-violet/20 bg-violet-light px-4 py-3"
               onPress={handleGenerateAI}
               disabled={aiGenerating}
               activeOpacity={0.7}
               style={{ opacity: aiGenerating ? 0.6 : 1 }}
             >
               {aiGenerating ? (
-                <ActivityIndicator size="small" color="#0064EC" />
+                <ActivityIndicator size="small" color={colors.primary.DEFAULT} />
               ) : (
                 <Ionicons name="sparkles" size={16} color="#0064EC" />
               )}
@@ -650,14 +669,14 @@ export default function ApplyScreen() {
         {/* Step: Review */}
         {step === "review" && (
           <View className="pt-6">
-            <Text className="text-lg font-semibold text-ink">
+            <Text className="text-xl font-extrabold text-ink">
               Review Application
             </Text>
             <Text className="mt-1 text-sm text-ink-muted">
               Make sure everything looks good before submitting.
             </Text>
 
-            <Card className="mt-4">
+            <Card className="mt-4" variant="elevated">
               <Text className="text-xs font-semibold uppercase text-ink-muted">
                 Applying to
               </Text>
@@ -757,7 +776,7 @@ export default function ApplyScreen() {
             <TouchableOpacity
               activeOpacity={0.8}
               onPress={() => setConsent((c) => !c)}
-              className="mt-3 flex-row items-start rounded-xl border border-border bg-white p-4"
+              className="mt-3 flex-row items-start rounded-2xl border border-border bg-white p-4"
               accessibilityRole="checkbox"
               accessibilityState={{ checked: consent }}
             >
@@ -817,5 +836,27 @@ export default function ApplyScreen() {
         </View>
       </StickyFooter>
     </KeyboardAvoidingView>
+  );
+}
+
+/** Big gradient disc for the full-screen status states. */
+function StatusDisc({
+  colors: stops,
+  children,
+}: {
+  colors: readonly [string, string, ...string[]];
+  children: React.ReactNode;
+}) {
+  return (
+    <View style={[{ width: 112, height: 112, borderRadius: 56, alignItems: "center", justifyContent: "center", marginBottom: 24, backgroundColor: "rgba(124,58,237,0.08)" }]}>
+      <LinearGradient
+        colors={stops}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[{ width: 84, height: 84, borderRadius: 42, alignItems: "center", justifyContent: "center" }, shadows.brand]}
+      >
+        {children}
+      </LinearGradient>
+    </View>
   );
 }

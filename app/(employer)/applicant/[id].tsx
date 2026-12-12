@@ -7,7 +7,11 @@ import { CandidateNotes } from "../../../src/components/employer/CandidateNotes"
 import { openExternalUrl } from "../../../src/lib/openExternal";
 import { employerApi } from "../../../src/api/employer";
 import { useMessageCandidate } from "../../../src/hooks/useMessageCandidate";
-import { Avatar, Badge, Button, Card, EmptyState, LoadingSpinner } from "../../../src/components/ui";
+import { Avatar, Badge, Button, EmptyState, LoadingSpinner, GradientHero, SectionCard } from "../../../src/components/ui";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, gradients } from "../../../src/theme/colors";
+import { shadows } from "../../../src/theme/shadows";
+import { useLightStatusBar } from "../../../src/hooks/useLightStatusBar";
 
 export default function ApplicantDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -19,6 +23,7 @@ export default function ApplicantDetailScreen() {
   const rate = useRateApplicant();
 
   const startChat = useMessageCandidate();
+  useLightStatusBar();
 
   const handleAction = (status: string, label: string) => {
     Alert.alert(`${label} Applicant`, `Mark this applicant as ${label.toLowerCase()}?`, [
@@ -54,135 +59,173 @@ export default function ApplicantDetailScreen() {
     );
   }
 
-  return (
-    <View className="flex-1 bg-white" style={{ paddingTop: insets.top }}>
-      {/* Header */}
-      <View className="flex-row items-center px-4 py-3 border-b border-border">
-        <TouchableOpacity onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={24} color="#1A2230" />
-        </TouchableOpacity>
-        <Text className="ml-4 text-lg font-semibold text-ink">Applicant Details</Text>
-      </View>
+  const statusColor =
+    applicant.status === "shortlisted"
+      ? colors.success
+      : applicant.status === "rejected"
+        ? colors.danger
+        : colors.violet.soft;
 
+  return (
+    <View className="flex-1 bg-background">
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ padding: 16, paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 24 }}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
+        showsVerticalScrollIndicator={false}
       >
-        {/* Profile header */}
-        <View className="items-center pb-6">
-          <Avatar name={applicant.candidate.name} uri={applicant.candidate.avatar_url} size="xl" />
-          <Text className="mt-3 text-xl font-bold text-ink">{applicant.candidate.name}</Text>
-          <Text className="text-sm text-ink-muted">{applicant.candidate.title ?? "Candidate"}</Text>
-          {applicant.candidate.location && (
-            <View className="mt-1 flex-row items-center">
-              <Ionicons name="location-outline" size={14} color="#6B7F94" />
-              <Text className="ml-1 text-sm text-ink-muted">{applicant.candidate.location}</Text>
+        {/* Gradient hero: header, profile, match score, status, rating */}
+        <GradientHero style={{ paddingTop: insets.top + 10, paddingHorizontal: 16, paddingBottom: 24 }}>
+          <View className="flex-row items-center">
+            <TouchableOpacity
+              onPress={() => router.back()}
+              className="h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/20"
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+            >
+              <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
+            </TouchableOpacity>
+            <Text className="ml-3 text-lg font-bold text-white">Applicant Details</Text>
+          </View>
+
+          {/* Profile header */}
+          <View className="items-center pt-6">
+            <View className="rounded-full border-2 border-white/40 p-1">
+              <Avatar name={applicant.candidate.name} uri={applicant.candidate.avatar_url} size="xl" />
             </View>
-          )}
-        </View>
-
-        {/* Match & status */}
-        <View className="flex-row items-center justify-center gap-4 pb-6">
-          <View className="items-center rounded-md bg-primary-light px-4 py-2">
-            <Text className="text-2xl font-bold text-primary">{applicant.match_score}%</Text>
-            <Text className="text-xs text-primary">Match Score</Text>
+            <Text className="mt-3 text-2xl font-extrabold text-white" style={{ letterSpacing: -0.3 }}>
+              {applicant.candidate.name}
+            </Text>
+            <Text className="text-sm text-white/75">{applicant.candidate.title ?? "Candidate"}</Text>
+            {applicant.candidate.location && (
+              <View className="mt-2 flex-row items-center rounded-full border border-white/15 bg-black/20 px-3 py-1">
+                <Ionicons name="location" size={13} color="#FFFFFF" />
+                <Text className="ml-1 text-xs font-semibold text-white">{applicant.candidate.location}</Text>
+              </View>
+            )}
           </View>
-          <View className="items-center">
-            <Badge text={applicant.status} variant={applicant.status === "shortlisted" ? "success" : applicant.status === "rejected" ? "danger" : "info"} />
-            <Text className="mt-1 text-xs text-ink-muted">Current Status</Text>
+
+          {/* Match & status */}
+          <View className="mt-5 flex-row gap-3">
+            <View className="flex-1 items-center rounded-2xl border border-white/15 bg-black/20 py-3">
+              <Text className="text-3xl font-extrabold text-white">{applicant.match_score}%</Text>
+              <Text className="text-xs font-medium text-white/70">Match Score</Text>
+            </View>
+            <View className="flex-1 items-center justify-center rounded-2xl border border-white/15 bg-black/20 py-3">
+              <View className="flex-row items-center">
+                <View className="mr-1.5 h-2 w-2 rounded-full" style={{ backgroundColor: statusColor }} />
+                <Text className="text-base font-bold capitalize text-white">{applicant.status}</Text>
+              </View>
+              <Text className="mt-1 text-xs font-medium text-white/70">Current Status</Text>
+            </View>
           </View>
-        </View>
 
-        {/* Rating (same 1–5 rating as the website's applicant page) */}
-        <View className="mb-4 flex-row items-center justify-center">
-          {[1, 2, 3, 4, 5].map((star) => {
-            const value = rate.isPending ? rate.variables?.rating ?? applicant.rating ?? 0 : applicant.rating ?? 0;
-            return (
-              <TouchableOpacity
-                key={star}
-                onPress={() =>
-                  rate.mutate(
-                    { id: applicantId, rating: star },
-                    { onError: () => Alert.alert("Couldn't save rating", "Please try again.") },
-                  )
-                }
-                hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-                className="px-1"
-                accessibilityLabel={`Rate ${star} out of 5`}
-              >
-                <Ionicons name={star <= value ? "star" : "star-outline"} size={26} color="#F59E0B" />
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+          {/* Rating (same 1–5 rating as the website's applicant page) */}
+          <View className="mt-4 flex-row items-center justify-center">
+            {[1, 2, 3, 4, 5].map((star) => {
+              const value = rate.isPending ? rate.variables?.rating ?? applicant.rating ?? 0 : applicant.rating ?? 0;
+              return (
+                <TouchableOpacity
+                  key={star}
+                  onPress={() =>
+                    rate.mutate(
+                      { id: applicantId, rating: star },
+                      { onError: () => Alert.alert("Couldn't save rating", "Please try again.") },
+                    )
+                  }
+                  hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+                  className="px-1"
+                  accessibilityLabel={`Rate ${star} out of 5`}
+                >
+                  <Ionicons
+                    name={star <= value ? "star" : "star-outline"}
+                    size={28}
+                    color={star <= value ? colors.warning : "rgba(255,255,255,0.5)"}
+                  />
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </GradientHero>
 
+        <View className="px-4">
         {/* Applied for */}
-        <Card className="mb-3">
-          <Text className="text-xs font-semibold uppercase text-ink-muted">Applied For</Text>
-          <Text className="mt-1 text-base font-semibold text-ink">{applicant.job_title}</Text>
-          <Text className="text-xs text-ink-muted">
+        <SectionCard title="Applied For" icon="briefcase-outline">
+          <Text className="text-base font-semibold text-ink">{applicant.job_title}</Text>
+          <Text className="mt-0.5 text-xs text-ink-muted">
             Applied {new Date(applicant.applied_at).toLocaleDateString()}
           </Text>
-        </Card>
+        </SectionCard>
 
         {/* Skills */}
         {applicant.candidate.skills.length > 0 && (
-          <Card className="mb-3">
-            <Text className="text-xs font-semibold uppercase text-ink-muted">Skills</Text>
-            <View className="mt-2 flex-row flex-wrap gap-1.5">
+          <SectionCard title="Skills" icon="pricetags-outline">
+            <View className="flex-row flex-wrap gap-1.5">
               {applicant.candidate.skills.map((skill) => (
-                <Badge key={skill} text={skill} variant="primary" />
+                <Badge key={skill} text={skill} variant="primary" size="md" />
               ))}
             </View>
-          </Card>
+          </SectionCard>
         )}
 
         {/* Cover letter */}
         {applicant.cover_letter && (
-          <Card className="mb-3">
-            <Text className="text-xs font-semibold uppercase text-ink-muted">Cover Letter</Text>
-            <Text className="mt-2 text-sm leading-6 text-ink-muted">{applicant.cover_letter}</Text>
-          </Card>
+          <SectionCard title="Cover Letter" icon="document-text-outline">
+            <Text className="text-sm leading-6 text-ink-soft">{applicant.cover_letter}</Text>
+          </SectionCard>
         )}
 
         {/* CV link */}
         {applicant.cv_url && (
-          <Card className="mb-3">
-            <TouchableOpacity
-              className="flex-row items-center"
-              onPress={async () => {
-                // cv_url needs the login token, which a browser can't send, so
-                // open a short-lived signed link instead.
-                try {
-                  openExternalUrl(await employerApi.applicantCvLink(applicantId));
-                } catch (e: any) {
-                  Alert.alert("Couldn't open CV", e?.response?.data?.message ?? "Please try again.");
-                }
-              }}
-              accessibilityRole="link"
+          <TouchableOpacity
+            className="mt-4"
+            activeOpacity={0.85}
+            onPress={async () => {
+              // cv_url needs the login token, which a browser can't send, so
+              // open a short-lived signed link instead.
+              try {
+                openExternalUrl(await employerApi.applicantCvLink(applicantId));
+              } catch (e: any) {
+                Alert.alert("Couldn't open CV", e?.response?.data?.message ?? "Please try again.");
+              }
+            }}
+            accessibilityRole="link"
+          >
+            <LinearGradient
+              colors={gradients.ctaSoft}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{ flexDirection: "row", alignItems: "center", padding: 14, borderRadius: 20, borderWidth: 1, borderColor: "rgba(124,58,237,0.15)" }}
             >
-              <Ionicons name="document-text" size={20} color="#0064EC" />
-              <Text className="ml-2 text-sm font-medium text-primary">View Resume / CV</Text>
-            </TouchableOpacity>
-          </Card>
+              <LinearGradient
+                colors={gradients.cta}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{ width: 40, height: 40, borderRadius: 13, alignItems: "center", justifyContent: "center" }}
+              >
+                <Ionicons name="document-text" size={20} color="#FFFFFF" />
+              </LinearGradient>
+              <Text className="ml-3 flex-1 text-sm font-bold text-ink">View Resume / CV</Text>
+              <Ionicons name="open-outline" size={18} color={colors.violet.DEFAULT} />
+            </LinearGradient>
+          </TouchableOpacity>
         )}
 
         {/* Contact */}
-        <Card>
-          <Text className="text-xs font-semibold uppercase text-ink-muted">Contact</Text>
-          <View className="mt-2 flex-row items-center">
-            <Ionicons name="mail-outline" size={16} color="#6B7F94" />
-            <Text className="ml-2 flex-1 text-sm text-ink-muted" numberOfLines={1}>{applicant.candidate.email}</Text>
+        <SectionCard title="Contact" icon="mail-outline">
+          <View className="flex-row items-center">
+            <Ionicons name="mail" size={16} color={colors.primary.DEFAULT} />
+            <Text className="ml-2 flex-1 text-sm text-ink-soft" numberOfLines={1}>{applicant.candidate.email}</Text>
           </View>
-        </Card>
+        </SectionCard>
 
         {applicant.candidate.id ? <CandidateNotes candidateId={applicant.candidate.id} /> : null}
+        </View>
       </ScrollView>
 
       {/* Bottom actions */}
-      <View className="flex-row items-center gap-2 border-t border-border bg-white px-4 py-3" style={{ paddingBottom: insets.bottom + 8 }}>
+      <View className="flex-row items-center gap-2 rounded-t-3xl bg-white px-4 pt-4" style={[shadows.tab, { paddingBottom: insets.bottom + 10 }]}>
         {applicant.status === "applied" && (
           <>
             <Button title="Shortlist" className="flex-1" onPress={() => handleAction("shortlisted", "Shortlist")} />
@@ -196,13 +239,13 @@ export default function ApplicantDetailScreen() {
           </>
         )}
         <TouchableOpacity
-          className="h-11 w-11 items-center justify-center rounded-full border border-primary/30"
+          className="h-11 w-11 items-center justify-center rounded-full bg-violet-light"
           onPress={() => startChat.mutate(applicant.candidate.id)}
           disabled={startChat.isPending}
           accessibilityRole="button"
           accessibilityLabel="Message candidate"
         >
-          <Ionicons name="chatbubble-outline" size={20} color="#0064EC" />
+          <Ionicons name="chatbubble-ellipses" size={20} color={colors.violet.DEFAULT} />
         </TouchableOpacity>
       </View>
     </View>

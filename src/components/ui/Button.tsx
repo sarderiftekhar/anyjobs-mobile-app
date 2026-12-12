@@ -5,7 +5,10 @@ import {
   type TouchableOpacityProps,
 } from "react-native";
 import { PressableScale } from "../animation/PressableScale";
-import { colors } from "../../theme/colors";
+import { MorphPill } from "./MorphPill";
+import { StyleSheet } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, gradients } from "../../theme/colors";
 import { shadows } from "../../theme/shadows";
 import { splitLayoutClasses } from "../../lib/layoutClasses";
 
@@ -22,6 +25,8 @@ interface ButtonProps extends TouchableOpacityProps {
   icon?: React.ReactNode;
   /** Corner radius. "full" (default) is a pill; "xl"/"lg" are rounded rectangles. */
   radius?: ButtonRadius;
+  /** Enter as a circle that stretches into the full pill (key CTAs only). */
+  morph?: boolean;
 }
 
 const radiusStyles: Record<ButtonRadius, string> = {
@@ -31,7 +36,7 @@ const radiusStyles: Record<ButtonRadius, string> = {
 };
 
 const variantStyles: Record<ButtonVariant, string> = {
-  primary: "bg-primary",
+  primary: "overflow-hidden",
   secondary: "bg-primary-light",
   outline: "bg-transparent border border-primary/30",
   ghost: "bg-transparent",
@@ -58,6 +63,15 @@ const sizeTextStyles: Record<ButtonSize, string> = {
   lg: "text-base",
 };
 
+const MORPH_HEIGHT: Record<ButtonSize, number> = { sm: 36, md: 44, lg: 52 };
+const MORPH_COLOR: Record<ButtonVariant, string> = {
+  primary: colors.primary.DEFAULT,
+  secondary: colors.primary.light,
+  outline: "transparent",
+  ghost: "transparent",
+  danger: colors.danger,
+};
+
 export function Button({
   title,
   variant = "primary",
@@ -68,6 +82,7 @@ export function Button({
   className,
   style,
   radius = "full",
+  morph = false,
   activeOpacity = 0.85,
   ...props
 }: ButtonProps) {
@@ -77,21 +92,20 @@ export function Button({
   // in its parent; the rest style the inner surface.
   const { outer, inner } = splitLayoutClasses(className);
 
-  // Two layers: `style`, layout classes and the brand shadow sit on the
-  // outer, scaling pressable; the remaining classes style the inner surface.
-  return (
-    <PressableScale
-      accessibilityRole="button"
-      accessibilityState={{ disabled: !!isDisabled, busy: !!loading }}
-      activeOpacity={activeOpacity}
-      {...(props as Omit<TouchableOpacityProps, "style">)}
-      disabled={isDisabled}
-      className={outer || undefined}
-      style={[showBrandShadow && shadows.brand, style]}
-    >
+  const surfaceEl = (
       <View
         className={`flex-row items-center justify-center ${radiusStyles[radius]} ${variantStyles[variant]} ${sizeStyles[size]} ${isDisabled ? "opacity-50" : ""} ${inner}`}
       >
+        {variant === "primary" && (
+          // Solid brand fill (gradients.cta is one flat colour).
+          <LinearGradient
+            pointerEvents="none"
+            colors={gradients.cta}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFillObject}
+          />
+        )}
         {loading ? (
           <ActivityIndicator
             size="small"
@@ -109,6 +123,27 @@ export function Button({
           </>
         )}
       </View>
+  );
+
+  // Two layers: `style`, layout classes and the brand shadow sit on the
+  // outer, scaling pressable; the remaining classes style the inner surface.
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!isDisabled, busy: !!loading }}
+      activeOpacity={activeOpacity}
+      {...(props as Omit<TouchableOpacityProps, "style">)}
+      disabled={isDisabled}
+      className={outer || undefined}
+      style={[showBrandShadow && shadows.brand, style]}
+    >
+      {morph ? (
+        <MorphPill height={MORPH_HEIGHT[size]} color={MORPH_COLOR[variant]} fill>
+          {surfaceEl}
+        </MorphPill>
+      ) : (
+        surfaceEl
+      )}
     </PressableScale>
   );
 }

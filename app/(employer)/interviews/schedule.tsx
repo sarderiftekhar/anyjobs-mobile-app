@@ -1,9 +1,11 @@
-import { View, Text, TouchableOpacity, Alert } from "react-native";
+import { View, Text, Alert } from "react-native";
 import { useLocalSearchParams, router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { InterviewForm } from "./_form";
 import { useScheduleInterview } from "../../../src/hooks/useInterviews";
+import { ScreenHeader } from "../../../src/components/form";
+import { colors } from "../../../src/theme/colors";
 
 export default function ScheduleInterviewScreen() {
   const insets = useSafeAreaInsets();
@@ -13,19 +15,14 @@ export default function ScheduleInterviewScreen() {
   const schedule = useScheduleInterview();
 
   return (
-    <View className="flex-1 bg-white" style={{ paddingTop: insets.top }}>
-      <View className="flex-row items-center border-b border-border px-4 py-3">
-        <TouchableOpacity onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={24} color="#1A2230" />
-        </TouchableOpacity>
-        <Text className="ml-4 text-lg font-semibold text-ink">
-          Schedule Interview
-        </Text>
-      </View>
+    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
+      <ScreenHeader title="Schedule Interview" />
 
       {!applicationIdNum ? (
         <View className="flex-1 items-center justify-center px-6">
-          <Ionicons name="alert-circle-outline" size={48} color="#9CA3AF" />
+          <View className="h-20 w-20 items-center justify-center rounded-full bg-violet-light">
+            <Ionicons name="alert-circle-outline" size={40} color={colors.violet.DEFAULT} />
+          </View>
           <Text className="mt-3 text-center text-sm text-ink-muted">
             Open this screen from an applicant to schedule an interview.
           </Text>

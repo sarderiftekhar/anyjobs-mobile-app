@@ -9,12 +9,12 @@ import { useReducedMotion } from "react-native-reanimated";
  */
 
 /**
- * Screens opened on top of another (job details, settings, chat…): each
- * platform's own system transition, and on iOS a back-swipe that works from
- * anywhere on the screen, not only the left edge.
+ * Screens opened on top of another (job details, settings, chat…): the page
+ * slides in sideways on both platforms (like the reference video), and on
+ * iOS a back-swipe works from anywhere on the screen, not only the left edge.
  */
 export const STACK_TRANSITION = {
-  animation: "default",
+  animation: "slide_from_right",
   fullScreenGestureEnabled: true,
 } as const;
 

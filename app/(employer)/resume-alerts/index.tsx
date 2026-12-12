@@ -12,6 +12,9 @@ import {
   LoadingSpinner,
 } from "../../../src/components/ui";
 import type { ResumeAlert } from "../../../src/types/resumeAlert";
+import { ScreenHeader, HeaderIconButton } from "../../../src/components/form";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, gradients } from "../../../src/theme/colors";
 
 export default function ResumeAlertsScreen() {
   const insets = useSafeAreaInsets();
@@ -54,23 +57,16 @@ export default function ResumeAlertsScreen() {
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       {/* Header */}
-      <View className="flex-row items-center border-b border-border bg-white px-4 py-3">
-        <TouchableOpacity
-          className="mr-2 h-9 w-9 items-center justify-center rounded-full bg-background"
-          onPress={() => router.back()}
-        >
-          <Ionicons name="arrow-back" size={20} color="#1A2230" />
-        </TouchableOpacity>
-        <Text className="flex-1 text-xl font-bold text-ink">
-          Resume Alerts
-        </Text>
-        <TouchableOpacity
-          onPress={() => router.push("/(employer)/resume-alerts/create")}
-          className="h-9 w-9 items-center justify-center rounded-full bg-primary"
-        >
-          <Ionicons name="add" size={20} color="#fff" />
-        </TouchableOpacity>
-      </View>
+      <ScreenHeader
+        title="Resume Alerts"
+        right={
+          <HeaderIconButton
+            icon="add"
+            accessibilityLabel="Create alert"
+            onPress={() => router.push("/(employer)/resume-alerts/create")}
+          />
+        }
+      />
 
       {isLoading ? (
         <LoadingSpinner fullScreen message="Loading alerts..." />
@@ -100,7 +96,7 @@ export default function ResumeAlertsScreen() {
             <RefreshControl
               refreshing={isRefetching}
               onRefresh={() => refetch()}
-              tintColor="#0064EC"
+              tintColor={colors.primary.DEFAULT}
             />
           }
           renderItem={({ item }) => (
@@ -111,8 +107,16 @@ export default function ResumeAlertsScreen() {
                 router.push(`/(employer)/resume-alerts/${item.id}`)
               }
             >
-              <Card>
+              <Card variant="elevated">
                 <View className="flex-row items-start">
+                  <LinearGradient
+                    colors={item.is_active ? gradients.cta : (["#CBD3DD", "#B8C2CE"] as const)}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={{ width: 44, height: 44, borderRadius: 14, alignItems: "center", justifyContent: "center", marginRight: 12 }}
+                  >
+                    <Ionicons name="notifications" size={20} color="#FFFFFF" />
+                  </LinearGradient>
                   <View className="flex-1">
                     <Text className="text-base font-semibold text-ink">
                       {item.alert_name}
@@ -141,43 +145,47 @@ export default function ResumeAlertsScreen() {
                   <Switch
                     value={item.is_active}
                     onValueChange={() => toggleMutation.mutate(item)}
-                    trackColor={{ false: "#E5E7EB", true: "#0064EC" }}
+                    trackColor={{ false: colors.border, true: colors.violet.DEFAULT }}
                     thumbColor="#FFFFFF"
                   />
                 </View>
 
-                <View className="mt-3 flex-row items-center justify-between border-t border-gray-100 pt-3">
+                <View className="mt-4 flex-row items-center justify-between border-t border-border pt-3">
                   <TouchableOpacity
-                    className="flex-row items-center"
+                    className="flex-row items-center rounded-full bg-primary/10 px-3 py-1.5"
                     onPress={() =>
                       router.push(
                         `/(employer)/resume-alerts/matches/${item.id}`
                       )
                     }
                   >
-                    <Ionicons name="people-outline" size={14} color="#0064EC" />
+                    <Ionicons name="people" size={14} color={colors.primary.DEFAULT} />
                     <Text className="ml-1 text-xs font-semibold text-primary">
                       {item.matches_count ?? 0} matches
                     </Text>
                   </TouchableOpacity>
 
-                  <View className="flex-row items-center gap-3">
+                  <View className="flex-row items-center gap-2">
                     <TouchableOpacity
+                      className="h-9 w-9 items-center justify-center rounded-full bg-violet-light"
                       onPress={() =>
                         router.push(`/(employer)/resume-alerts/${item.id}`)
                       }
                     >
                       <Ionicons
                         name="create-outline"
-                        size={18}
-                        color="#0064EC"
+                        size={17}
+                        color={colors.violet.DEFAULT}
                       />
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => confirmDelete(item)}>
+                    <TouchableOpacity
+                      className="h-9 w-9 items-center justify-center rounded-full bg-danger/10"
+                      onPress={() => confirmDelete(item)}
+                    >
                       <Ionicons
                         name="trash-outline"
-                        size={18}
-                        color="#EF4444"
+                        size={17}
+                        color={colors.danger}
                       />
                     </TouchableOpacity>
                   </View>
@@ -188,9 +196,8 @@ export default function ResumeAlertsScreen() {
           ListFooterComponent={
             <Button
               title="Create New Alert"
-              variant="outline"
               className="mt-2"
-              icon={<Ionicons name="add" size={16} color="#0064EC" />}
+              icon={<Ionicons name="add" size={18} color="#FFFFFF" />}
               onPress={() => router.push("/(employer)/resume-alerts/create")}
             />
           }

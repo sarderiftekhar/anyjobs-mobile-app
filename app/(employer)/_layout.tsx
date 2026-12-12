@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Stack, useRouter } from "expo-router";
 import { useAuthStore } from "../../src/stores/authStore";
 import { MODAL_TRANSITION, STACK_TRANSITION } from "../../src/lib/transitions";
+import { liquidScreenLayout } from "../../src/components/animation/LiquidReveal";
 
 export default function EmployerLayout() {
   const router = useRouter();
@@ -21,7 +22,7 @@ export default function EmployerLayout() {
   }, [user?.user_type, isAuthenticated, isLoading]);
 
   return (
-    <Stack screenOptions={{ headerShown: false, ...STACK_TRANSITION }}>
+    <Stack screenLayout={liquidScreenLayout} screenOptions={{ headerShown: false, ...STACK_TRANSITION }}>
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="job/create" options={MODAL_TRANSITION} />
       <Stack.Screen name="applicant/[id]" />

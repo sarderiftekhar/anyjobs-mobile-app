@@ -19,6 +19,12 @@ export const colors = {
     muted: "#6B7F94",
   },
   accent: "#0064EC",
+  // Secondary accent (violet) — highlights, gradients, AI features.
+  violet: {
+    DEFAULT: "#7C3AED",
+    soft: "#A78BFA",
+    light: "#F3EEFF",
+  },
   success: "#22C55E",
   warning: "#F59E0B",
   danger: "#EF4444",
@@ -34,3 +40,15 @@ export const colors = {
     inverse: "#FFFFFF",
   },
 } as const;
+
+// Fills for expo-linear-gradient. Only the screen heroes are a real gradient
+// (deep navy → brand blue → violet). Buttons, icon tiles, bars, chips, logo
+// tiles and card frames are solid (owner decision, Dec 2026): their pairs
+// repeat one colour so every LinearGradient using them draws a flat fill.
+export const gradients = {
+  hero: ["#0B1B4D", "#1E3A8A", "#0064EC", "#7C3AED"] as const,
+  cta: ["#0064EC", "#0064EC"] as const,
+  ctaSoft: ["#E5F0FE", "#E5F0FE"] as const,
+  logo: ["#0064EC", "#0064EC"] as const,
+  featured: ["#F59E0B", "#F59E0B"] as const,
+};

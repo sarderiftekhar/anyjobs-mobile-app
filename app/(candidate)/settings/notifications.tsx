@@ -47,13 +47,13 @@ export default function NotificationSettingsScreen() {
         <ScreenHeader title="Notifications" />
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }}>
-        <Text className="mb-2 text-xs font-semibold uppercase text-ink-muted">Channels</Text>
+        <Text className="mb-2 text-xs font-bold uppercase tracking-wider text-violet">Channels</Text>
         <Card className="mb-4" animated={false}>
           <ToggleRow label="Email notifications" value={email} onValueChange={setEmail} />
           <ToggleRow label="SMS notifications" value={sms} onValueChange={setSms} />
         </Card>
 
-        <Text className="mb-2 text-xs font-semibold uppercase text-ink-muted">What to notify me about</Text>
+        <Text className="mb-2 text-xs font-bold uppercase tracking-wider text-violet">What to notify me about</Text>
         <Card animated={false}>
           {CATEGORIES.map((c) => (
             <ToggleRow

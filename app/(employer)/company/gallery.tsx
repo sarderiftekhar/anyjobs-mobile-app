@@ -7,11 +7,14 @@ import {
   Image,
   Alert,
 } from "react-native";
-import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
-import { Button, Card, LoadingSpinner, EmptyState } from "../../../src/components/ui";
+import { Button, LoadingSpinner, EmptyState, SectionCard } from "../../../src/components/ui";
+import { ScreenHeader } from "../../../src/components/form";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, gradients } from "../../../src/theme/colors";
+import { shadows } from "../../../src/theme/shadows";
 import {
   useCompany,
   useCompanyGallery,
@@ -131,20 +134,12 @@ export default function CompanyGalleryScreen() {
         paddingBottom: insets.bottom + 32,
       }}
     >
-      <View className="flex-row items-center px-4 py-3">
-        <TouchableOpacity onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={24} color="#1A2230" />
-        </TouchableOpacity>
-        <Text className="ml-4 text-lg font-semibold text-ink">
-          Gallery & Images
-        </Text>
-      </View>
+      <ScreenHeader title="Gallery & Images" />
 
       {/* Logo */}
-      <Card className="mx-4 mt-2">
-        <Text className="mb-2 text-sm font-semibold text-ink">Logo</Text>
+      <SectionCard title="Logo" icon="business-outline" className="mx-4 mt-5">
         <View className="flex-row items-center">
-          <View className="h-20 w-20 overflow-hidden rounded-xl bg-gray-100">
+          <View className="h-20 w-20 overflow-hidden rounded-2xl border-2 border-violet-light bg-background">
             {company?.logo_url ? (
               <Image
                 source={{ uri: company.logo_url }}
@@ -152,28 +147,26 @@ export default function CompanyGalleryScreen() {
               />
             ) : (
               <View className="flex-1 items-center justify-center">
-                <Ionicons name="image-outline" size={28} color="#9CA3AF" />
+                <Ionicons name="image-outline" size={28} color={colors.violet.soft} />
               </View>
             )}
           </View>
           <View className="ml-4 flex-1">
             <Button
               title="Change logo"
-              variant="outline"
+              variant="secondary"
               size="sm"
+              icon={<Ionicons name="cloud-upload-outline" size={16} color={colors.primary.DEFAULT} />}
               onPress={() => handleUpload("logo")}
               loading={uploadLogo.isPending}
             />
           </View>
         </View>
-      </Card>
+      </SectionCard>
 
       {/* Banner */}
-      <Card className="mx-4 mt-3">
-        <Text className="mb-2 text-sm font-semibold text-ink">
-          Banner
-        </Text>
-        <View className="mb-3 h-28 w-full overflow-hidden rounded-xl bg-gray-100">
+      <SectionCard title="Banner" icon="image-outline" className="mx-4 mt-4">
+        <View className="mb-3 h-28 w-full overflow-hidden rounded-2xl bg-background">
           {company?.banner_url ? (
             <Image
               source={{ uri: company.banner_url }}
@@ -181,29 +174,39 @@ export default function CompanyGalleryScreen() {
             />
           ) : (
             <View className="flex-1 items-center justify-center">
-              <Ionicons name="image-outline" size={28} color="#9CA3AF" />
+              <Ionicons name="image-outline" size={28} color={colors.violet.soft} />
             </View>
           )}
         </View>
         <Button
           title="Change banner"
-          variant="outline"
+          variant="secondary"
           size="sm"
+          icon={<Ionicons name="cloud-upload-outline" size={16} color={colors.primary.DEFAULT} />}
           onPress={() => handleUpload("banner")}
           loading={uploadBanner.isPending}
         />
-      </Card>
+      </SectionCard>
 
       {/* Gallery grid */}
-      <View className="mx-4 mt-3 flex-row items-center justify-between">
-        <Text className="text-base font-semibold text-ink">
+      <View className="mx-4 mt-6 flex-row items-center justify-between">
+        <Text className="text-lg font-extrabold text-ink" style={{ letterSpacing: -0.3 }}>
           Gallery
         </Text>
         <TouchableOpacity
           onPress={() => handleUpload("gallery")}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          accessibilityRole="button"
+          accessibilityLabel="Add image"
         >
-          <Ionicons name="add-circle" size={28} color="#0064EC" />
+          <LinearGradient
+            colors={gradients.cta}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" }, shadows.brand]}
+          >
+            <Ionicons name="add" size={22} color="#FFFFFF" />
+          </LinearGradient>
         </TouchableOpacity>
       </View>
 
@@ -220,12 +223,12 @@ export default function CompanyGalleryScreen() {
           {items.map((img, i) => (
             <View
               key={img.id}
-              className="mb-2 flex-row items-center rounded-xl bg-white p-2"
-              style={{ borderWidth: 1, borderColor: "#F3F4F6" }}
+              className="mb-3 flex-row items-center rounded-2xl border border-border bg-white p-2"
+              style={shadows.card}
             >
               <Image
                 source={{ uri: img.url }}
-                style={{ width: 72, height: 72, borderRadius: 10 }}
+                style={{ width: 72, height: 72, borderRadius: 14 }}
               />
               <View className="ml-3 flex-1">
                 <Text className="text-xs text-ink-muted" numberOfLines={2}>
@@ -233,29 +236,26 @@ export default function CompanyGalleryScreen() {
                 </Text>
               </View>
               <TouchableOpacity
-                className="p-2"
+                className="ml-1 h-9 w-9 items-center justify-center rounded-full bg-primary/10"
                 onPress={() => move(i, -1)}
                 disabled={i === 0}
+                style={{ opacity: i === 0 ? 0.4 : 1 }}
               >
-                <Ionicons
-                  name="arrow-up"
-                  size={20}
-                  color={i === 0 ? "#D1D5DB" : "#0064EC"}
-                />
+                <Ionicons name="arrow-up" size={18} color={colors.primary.DEFAULT} />
               </TouchableOpacity>
               <TouchableOpacity
-                className="p-2"
+                className="ml-1 h-9 w-9 items-center justify-center rounded-full bg-primary/10"
                 onPress={() => move(i, 1)}
                 disabled={i === items.length - 1}
+                style={{ opacity: i === items.length - 1 ? 0.4 : 1 }}
               >
-                <Ionicons
-                  name="arrow-down"
-                  size={20}
-                  color={i === items.length - 1 ? "#D1D5DB" : "#0064EC"}
-                />
+                <Ionicons name="arrow-down" size={18} color={colors.primary.DEFAULT} />
               </TouchableOpacity>
-              <TouchableOpacity className="p-2" onPress={() => remove(img.id)}>
-                <Ionicons name="trash-outline" size={20} color="#DC2626" />
+              <TouchableOpacity
+                className="ml-1 h-9 w-9 items-center justify-center rounded-full bg-danger/10"
+                onPress={() => remove(img.id)}
+              >
+                <Ionicons name="trash-outline" size={18} color={colors.danger} />
               </TouchableOpacity>
             </View>
           ))}

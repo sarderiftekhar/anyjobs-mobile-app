@@ -1,8 +1,10 @@
 import { Stack } from "expo-router";
+import { liquidScreenLayout } from "../../src/components/animation/LiquidReveal";
 
 export default function PublicLayout() {
   return (
     <Stack
+      screenLayout={liquidScreenLayout}
       screenOptions={{
         headerShown: false,
         animation: "slide_from_right",

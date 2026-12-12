@@ -11,6 +11,8 @@ import { useCvs, useDeleteCv, useSetPrimaryCv, useUploadCv } from "../../../src/
 import { appendFile } from "../../../src/lib/formFile";
 import { openExternalUrl } from "../../../src/lib/openExternal";
 import type { CvUpload } from "../../../src/types/user";
+import { LinearGradient } from "expo-linear-gradient";
+import { gradients } from "../../../src/theme/colors";
 
 const MAX_CV_BYTES = 10 * 1024 * 1024;
 
@@ -117,11 +119,16 @@ export default function MyCvsScreen() {
             Your primary CV is selected first when you apply. You can still pick another one on each application.
           </Text>
           {cvs.map((cv) => (
-            <Card key={cv.id} className="mb-3" animated={false}>
+            <Card key={cv.id} className="mb-3" variant="elevated" animated={false}>
               <View className="flex-row items-start">
-                <View className="mr-3 h-10 w-10 items-center justify-center rounded-xl bg-primary-light">
-                  <Ionicons name="document-text" size={20} color="#0064EC" />
-                </View>
+<LinearGradient
+                  colors={gradients.cta}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={{ width: 42, height: 42, borderRadius: 13, alignItems: "center", justifyContent: "center", marginRight: 12 }}
+                >
+                  <Ionicons name="document-text" size={20} color="#FFFFFF" />
+                </LinearGradient>
                 <View className="flex-1">
                   <Text className="text-sm font-semibold text-ink" numberOfLines={2}>
                     {cv.filename}

@@ -6,6 +6,8 @@ import { formatDistanceToNow } from "date-fns";
 import { candidateNotesApi } from "../../api/candidateNotes";
 import { isUpgradeRequired, planLimitMessage } from "../../lib/apiErrors";
 import { Button, Card } from "../ui";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, gradients } from "../../theme/colors";
 
 /**
  * Private team notes on a candidate (the website's candidate notebook).
@@ -47,25 +49,32 @@ export function CandidateNotes({ candidateId }: { candidateId: number }) {
   return (
     <View className="mt-4">
       <View className="mb-2 flex-row items-center">
-        <Ionicons name="document-text-outline" size={16} color="#1A2230" />
-        <Text className="ml-1.5 text-sm font-bold text-ink">Team notes</Text>
+        <LinearGradient
+          colors={gradients.cta}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ width: 28, height: 28, borderRadius: 9, alignItems: "center", justifyContent: "center" }}
+        >
+          <Ionicons name="document-text" size={14} color="#FFFFFF" />
+        </LinearGradient>
+        <Text className="ml-2 text-sm font-bold text-ink">Team notes</Text>
         <Text className="ml-2 text-xs text-ink-muted">Only your team sees these</Text>
       </View>
 
       <Card animated={false}>
         {isUpgradeRequired(error) ? (
           <View className="flex-row items-center">
-            <Ionicons name="lock-closed-outline" size={16} color="#6B7F94" />
+            <Ionicons name="lock-closed-outline" size={16} color={colors.ink.muted} />
             <Text className="ml-2 flex-1 text-sm text-ink-muted">{planLimitMessage(error)}</Text>
           </View>
         ) : isLoading ? (
-          <ActivityIndicator color="#0064EC" />
+          <ActivityIndicator color={colors.primary.DEFAULT} />
         ) : (
           <>
             <TextInput
-              className="min-h-[64px] rounded-xl border border-border bg-gray-50 px-3 py-2.5 text-sm text-ink"
+              className="min-h-[64px] rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-ink"
               placeholder="Add a note about this candidate…"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={colors.ink.muted}
               multiline
               textAlignVertical="top"
               maxLength={5000}
@@ -82,11 +91,11 @@ export function CandidateNotes({ candidateId }: { candidateId: number }) {
               />
             </View>
 
-            {error ? <Text className="mt-3 text-sm text-red-600">Couldn't load notes.</Text> : null}
+            {error ? <Text className="mt-3 text-sm text-danger">Couldn't load notes.</Text> : null}
 
             {data?.length ? (
               data.map((n) => (
-                <View key={`${n.kind}-${n.id}`} className="mt-3 border-t border-gray-100 pt-3">
+                <View key={`${n.kind}-${n.id}`} className="mt-3 rounded-xl border-l-4 border-violet bg-violet-light/60 px-3 py-2.5">
                   <View className="flex-row items-center">
                     <Text className="flex-1 text-xs font-semibold text-ink">{n.author.name}</Text>
                     <Text className="text-[11px] text-ink-muted">
@@ -99,7 +108,7 @@ export function CandidateNotes({ candidateId }: { candidateId: number }) {
                         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                         accessibilityLabel="Delete note"
                       >
-                        <Ionicons name="trash-outline" size={15} color="#EF4444" />
+                        <Ionicons name="trash-outline" size={15} color={colors.danger} />
                       </TouchableOpacity>
                     ) : null}
                   </View>

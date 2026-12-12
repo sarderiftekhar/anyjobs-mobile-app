@@ -12,6 +12,7 @@ import { useConsentStore } from "../src/stores/consentStore";
 import { ErrorBoundary } from "../src/components/ErrorBoundary";
 import { AiConsentModal } from "../src/components/ai/AiConsentModal";
 import { AnimatedSplash } from "../src/components/animation/AnimatedSplash";
+import { IntroVideo, hasSeenIntroVideo } from "../src/components/animation/IntroVideo";
 import { armIntro, isIntroPending } from "../src/components/animation/introState";
 import { MAX_CONTENT_WIDTH } from "../src/theme/layout";
 import { useRootTransition } from "../src/lib/transitions";
@@ -107,8 +108,25 @@ export default function RootLayout() {
   const playsIntro = useRef(introVisible).current;
   const handleIntroFinish = useCallback(() => setIntroVisible(false), []);
 
+  // The intro film plays once per device, on the very first app open (after
+  // the launch splash). null = still checking storage.
+  const [showIntroVideo, setShowIntroVideo] = useState<boolean | null>(null);
+  useEffect(() => {
+    hasSeenIntroVideo().then((seen) => setShowIntroVideo(!seen));
+  }, []);
+  const handleIntroVideoFinish = useCallback(() => setShowIntroVideo(false), []);
+
   const [fontsLoaded] = useFonts({
     "Satoshi-Variable": require("../assets/fonts/Satoshi-Variable.ttf"),
+    // Static weights used by src/lib/satoshiText.tsx (Android ignores the
+    // variable font's weight axis).
+    "Satoshi-Light": require("../assets/fonts/Satoshi-Light.ttf"),
+    "Satoshi-Regular": require("../assets/fonts/Satoshi-Regular.ttf"),
+    "Satoshi-Medium": require("../assets/fonts/Satoshi-Medium.ttf"),
+    "Satoshi-SemiBold": require("../assets/fonts/Satoshi-SemiBold.ttf"),
+    "Satoshi-Bold": require("../assets/fonts/Satoshi-Bold.ttf"),
+    "Satoshi-ExtraBold": require("../assets/fonts/Satoshi-ExtraBold.ttf"),
+    "Satoshi-Black": require("../assets/fonts/Satoshi-Black.ttf"),
   });
 
   useEffect(() => {
@@ -188,8 +206,10 @@ export default function RootLayout() {
                 <AuthRedirect />
               </View>
               {/* Hold the consent sheet (a native Modal, which would sit above
-                  the intro) until the launch intro has finished. */}
-              {!introVisible && <AiConsentGate />}
+                  the intro) until the launch intro and the intro film have finished. */}
+              {!introVisible && showIntroVideo === false && <AiConsentGate />}
+              {/* First app open only: the intro film, full screen over the app. */}
+              {!introVisible && showIntroVideo && <IntroVideo onFinish={handleIntroVideoFinish} />}
             </QueryClientProvider>
           </SafeAreaProvider>
         </GestureHandlerRootView>

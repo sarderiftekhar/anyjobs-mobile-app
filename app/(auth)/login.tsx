@@ -23,6 +23,10 @@ import {
   isGoogleSignInAvailable,
 } from "../../src/lib/googleSignIn";
 import { KEYBOARD_BEHAVIOR } from "../../src/lib/keyboard";
+import { GradientHero } from "../../src/components/ui/GradientHero";
+import { shadows } from "../../src/theme/shadows";
+import { colors } from "../../src/theme/colors";
+import { RevealText } from "../../src/components/ui/RevealText";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email"),
@@ -90,42 +94,41 @@ export default function LoginScreen() {
 
   return (
     <KeyboardAvoidingView
-      className="flex-1 bg-surface"
+      className="flex-1 bg-background"
       behavior={KEYBOARD_BEHAVIOR}
     >
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <ScrollView
         className="flex-1"
         contentContainerStyle={{
-          paddingTop: insets.top + 16,
           paddingBottom: insets.bottom + 32,
-          paddingHorizontal: 24,
         }}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Back button */}
-        <PressableScale
-          onPress={() =>
-            router.canGoBack() ? router.back() : router.replace("/(auth)/welcome")
-          }
-          className="mb-8 h-10 w-10 items-center justify-center rounded-full bg-background"
-          scaleTo={0.9}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-        >
-          <Ionicons name="arrow-back" size={20} color="#1A2230" />
-        </PressableScale>
+        {/* Gradient hero: back + heading */}
+        <GradientHero style={{ paddingTop: insets.top + 16, paddingHorizontal: 24, paddingBottom: 72 }}>
+          <PressableScale
+            onPress={() =>
+              router.canGoBack() ? router.back() : router.replace("/(auth)/welcome")
+            }
+            className="mb-8 h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/20"
+            scaleTo={0.9}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+          >
+            <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
+          </PressableScale>
 
-        {/* Header */}
-        <Animated.View entering={enterHeader}>
-          <Text className="text-3xl font-bold text-ink">
-            Welcome Back
-          </Text>
-          <Text className="mt-1 text-base text-ink-soft">
-            Sign in to continue
-          </Text>
-        </Animated.View>
+          <Animated.View entering={enterHeader}>
+            <RevealText className="text-[32px] font-extrabold text-white" style={{ letterSpacing: -0.5 }} text="Welcome Back" />
+            <Text className="mt-1 text-base text-white/75">
+              Sign in to continue
+            </Text>
+          </Animated.View>
+        </GradientHero>
 
+        {/* Form card — overlaps the hero edge */}
+        <View className="-mt-12 mx-4 rounded-3xl bg-surface px-5 pb-6 pt-2" style={shadows.cardHover}>
         {/* Error message */}
         {error && (
           <Animated.View entering={enterFade(0, 200)}>
@@ -137,7 +140,7 @@ export default function LoginScreen() {
 
         {/* Form */}
         <Animated.View entering={enterForm}>
-        <View className="mt-8">
+        <View className="mt-5">
           <Controller
             control={control}
             name="email"
@@ -210,11 +213,13 @@ export default function LoginScreen() {
               variant="outline"
               size="lg"
               loading={googleLoading}
-              icon={<Ionicons name="logo-google" size={20} color="#0064EC" />}
+              icon={<Ionicons name="logo-google" size={20} color={colors.primary.DEFAULT} />}
               onPress={handleGoogleSignIn}
             />
           </Animated.View>
         )}
+
+        </View>
 
         {/* Register link */}
         <Animated.View entering={enterFooter}>

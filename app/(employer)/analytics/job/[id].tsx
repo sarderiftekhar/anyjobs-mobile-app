@@ -5,7 +5,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { analyticsApi } from "../../../../src/api/analytics";
-import { Badge, Card, EmptyState, LoadingSpinner } from "../../../../src/components/ui";
+import { Badge, Card, EmptyState, LoadingSpinner, GradientHero, SectionCard } from "../../../../src/components/ui";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, gradients } from "../../../../src/theme/colors";
+import { shadows } from "../../../../src/theme/shadows";
+import { useLightStatusBar } from "../../../../src/hooks/useLightStatusBar";
 import type { JobAnalytics, TimeSeriesPoint } from "../../../../src/types/analytics";
 
 type Range = "7d" | "30d" | "90d";
@@ -36,14 +40,11 @@ function BarChart({ data, color = "#0064EC" }: { data: TimeSeriesPoint[]; color?
         const h = Math.max(4, (p.value / max) * 108);
         return (
           <View key={p.date + i} className="flex-1 items-center">
-            <View
-              style={{
-                height: h,
-                backgroundColor: color,
-                width: "100%",
-                borderRadius: data.length > 30 ? 1 : 3,
-                opacity: 0.8,
-              }}
+            <LinearGradient
+              colors={[color, color]}
+              start={{ x: 0, y: 1 }}
+              end={{ x: 0, y: 0 }}
+              style={{ height: h, width: "100%", borderRadius: data.length > 30 ? 2 : 6 }}
             />
           </View>
         );
@@ -57,6 +58,7 @@ export default function JobAnalyticsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const jobId = parseInt(id!, 10);
   const [range, setRange] = useState<Range>("30d");
+  useLightStatusBar();
 
   const { data, isLoading, error, refetch, isRefetching } = useQuery({
     queryKey: ["employer", "analytics", "job", jobId, range],
@@ -67,28 +69,36 @@ export default function JobAnalyticsScreen() {
 
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      {/* Header */}
-      <View className="flex-row items-center border-b border-border px-4 py-3">
-        <TouchableOpacity onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={24} color="#1A2230" />
-        </TouchableOpacity>
-        <Text className="ml-4 text-lg font-semibold text-ink">Job Analytics</Text>
-      </View>
-
-      <View className="flex-row flex-wrap gap-2 px-4 py-3">
-        {(["7d", "30d", "90d"] as Range[]).map((r) => (
+      {/* Header + range tabs on the gradient hero */}
+      <View style={{ marginTop: -insets.top }}>
+        <GradientHero radius={28} style={{ paddingTop: insets.top + 10, paddingHorizontal: 16, paddingBottom: 18 }}>
           <TouchableOpacity
-            key={r}
-            onPress={() => setRange(r)}
-            className={`rounded-full px-4 py-1.5 ${
-              range === r ? "bg-primary" : "bg-white border border-border"
-            }`}
+            onPress={() => router.back()}
+            className="h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/20"
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
           >
-            <Text className={`text-xs font-medium ${range === r ? "text-white" : "text-ink-muted"}`}>
-              Last {r === "7d" ? "7 days" : r === "30d" ? "30 days" : "90 days"}
-            </Text>
+            <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
           </TouchableOpacity>
-        ))}
+          <Text className="mt-4 text-[26px] font-extrabold text-white" style={{ letterSpacing: -0.4 }}>Job Analytics</Text>
+
+          {/* Range tabs */}
+          <View className="mt-4 flex-row flex-wrap gap-2">
+            {(["7d", "30d", "90d"] as Range[]).map((r) => (
+              <TouchableOpacity
+                key={r}
+                onPress={() => setRange(r)}
+                className={`rounded-full px-4 py-2 ${
+                  range === r ? "bg-white" : "border border-white/20 bg-black/20"
+                }`}
+              >
+                <Text className={`text-xs font-semibold ${range === r ? "text-primary" : "text-white"}`}>
+                  Last {r === "7d" ? "7 days" : r === "30d" ? "30 days" : "90 days"}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </GradientHero>
       </View>
 
       {isLoading ? (
@@ -106,7 +116,7 @@ export default function JobAnalyticsScreen() {
           className="flex-1"
           contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
           refreshControl={
-            <RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} tintColor="#0064EC" />
+            <RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} tintColor={colors.primary.DEFAULT} />
           }
         >
           <JobBody data={data} />
@@ -120,8 +130,8 @@ function JobBody({ data }: { data: JobAnalytics }) {
   return (
     <>
       {/* Title */}
-      <Card className="mb-4">
-        <Text className="text-base font-semibold text-ink">{data.job_title}</Text>
+      <Card className="mb-4" variant="elevated">
+        <Text className="text-lg font-extrabold text-ink">{data.job_title}</Text>
         <View className="mt-2 flex-row items-center gap-2">
           <Badge text={data.status} variant="info" />
           <Text className="text-xs text-ink-muted">
@@ -137,35 +147,37 @@ function JobBody({ data }: { data: JobAnalytics }) {
         <StatBox label="Shortlisted" value={data.shortlisted} color="#D97706" />
         <StatBox label="Rejected" value={data.rejected} color="#DC2626" />
       </View>
-      <Card className="mb-4">
-        <Text className="text-xs text-ink-muted">Conversion Rate</Text>
-        <Text className="mt-1 text-3xl font-bold text-primary">
+      <LinearGradient
+        colors={gradients.cta}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[{ borderRadius: 22, padding: 18, marginBottom: 16, marginTop: 4 }, shadows.brand]}
+      >
+        <Text className="text-xs font-semibold text-white/75">Conversion Rate</Text>
+        <Text className="mt-1 text-4xl font-extrabold text-white" style={{ letterSpacing: -0.8 }}>
           {data.conversion_rate.toFixed(1)}%
         </Text>
-        <Text className="text-[11px] text-ink-muted">
+        <Text className="text-[11px] text-white/75">
           {data.applications} applications from {data.views} views
         </Text>
-      </Card>
+      </LinearGradient>
 
       {/* Applications chart */}
-      <Card className="mb-4">
-        <Text className="text-sm font-semibold text-ink">Applications Over Time</Text>
+      <SectionCard title="Applications Over Time" icon="document-text-outline" className="mb-4">
         <BarChart data={data.applications_over_time} color="#059669" />
-      </Card>
+      </SectionCard>
 
       {/* Views chart */}
-      <Card className="mb-4">
-        <Text className="text-sm font-semibold text-ink">Views Over Time</Text>
-        <BarChart data={data.views_over_time} color="#0064EC" />
-      </Card>
+      <SectionCard title="Views Over Time" icon="eye-outline" className="mb-4">
+        <BarChart data={data.views_over_time} color={colors.primary.DEFAULT} />
+      </SectionCard>
 
       {/* Sources */}
-      <Card className="mb-4">
-        <Text className="text-sm font-semibold text-ink">Applicant Sources</Text>
+      <SectionCard title="Applicant Sources" icon="git-branch-outline" className="mb-4">
         {data.sources.length === 0 ? (
           <Text className="mt-2 text-xs text-ink-muted">No source data yet.</Text>
         ) : (
-          <View className="mt-3">
+          <View>
             {data.sources.map((s) => (
               <View key={s.source} className="mb-2">
                 <View className="mb-1 flex-row justify-between">
@@ -176,12 +188,15 @@ function JobBody({ data }: { data: JobAnalytics }) {
                     {s.count} ({s.percentage.toFixed(0)}%)
                   </Text>
                 </View>
-                <View className="h-2 overflow-hidden rounded-full bg-background">
-                  <View
+                <View className="h-2.5 overflow-hidden rounded-full bg-background">
+                  <LinearGradient
+                    colors={gradients.cta}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
                     style={{
                       width: `${Math.min(100, s.percentage)}%`,
                       height: "100%",
-                      backgroundColor: "#0064EC",
+                      borderRadius: 999,
                     }}
                   />
                 </View>
@@ -189,15 +204,14 @@ function JobBody({ data }: { data: JobAnalytics }) {
             ))}
           </View>
         )}
-      </Card>
+      </SectionCard>
 
       {/* Funnel */}
-      <Card>
-        <Text className="text-sm font-semibold text-ink">Hiring Funnel</Text>
+      <SectionCard title="Hiring Funnel" icon="funnel-outline" className="mb-0">
         {data.funnel.length === 0 ? (
           <Text className="mt-2 text-xs text-ink-muted">No funnel data yet.</Text>
         ) : (
-          <View className="mt-3">
+          <View>
             {data.funnel.map((stage) => {
               const max = Math.max(...data.funnel.map((f) => f.count), 1);
               const pct = (stage.count / max) * 100;
@@ -214,7 +228,8 @@ function JobBody({ data }: { data: JobAnalytics }) {
                       style={{
                         width: `${pct}%`,
                         height: "100%",
-                        backgroundColor: FUNNEL_COLOR[stage.stage] ?? "#6B7F94",
+                        borderRadius: 999,
+                        backgroundColor: FUNNEL_COLOR[stage.stage] ?? colors.ink.muted,
                       }}
                     />
                   </View>
@@ -223,7 +238,7 @@ function JobBody({ data }: { data: JobAnalytics }) {
             })}
           </View>
         )}
-      </Card>
+      </SectionCard>
     </>
   );
 }
@@ -231,15 +246,13 @@ function JobBody({ data }: { data: JobAnalytics }) {
 function StatBox({ label, value, color }: { label: string; value: number; color: string }) {
   return (
     <View className="flex-1 min-w-[45%]">
-      <Card>
-        <View
-          className="h-7 w-7 items-center justify-center rounded-full"
-          style={{ backgroundColor: color + "1A" }}
-        >
-          <View style={{ height: 8, width: 8, borderRadius: 4, backgroundColor: color }} />
+      <Card variant="elevated">
+        <View className="flex-row items-center">
+          <View style={{ height: 10, width: 10, borderRadius: 5, backgroundColor: color, marginRight: 6 }} />
+          <Text className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">{label}</Text>
         </View>
-        <Text className="mt-2 text-xl font-bold text-ink">{value.toLocaleString()}</Text>
-        <Text className="text-[11px] text-ink-muted">{label}</Text>
+        <Text className="mt-2 text-2xl font-extrabold text-ink" style={{ letterSpacing: -0.4 }}>{value.toLocaleString()}</Text>
+        <View className="mt-2 h-1 rounded-full" style={{ backgroundColor: color, opacity: 0.25 }} />
       </Card>
     </View>
   );

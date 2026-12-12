@@ -13,6 +13,9 @@ import { formatDistanceToNow } from "date-fns";
 import { candidateExtrasApi } from "../../src/api/candidateExtras";
 import { Card, Badge, EmptyState, LoadingSpinner } from "../../src/components/ui";
 import type { RecommendedJob } from "../../src/types/candidate";
+import { ScreenHeader } from "../../src/components/form";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, gradients } from "../../src/theme/colors";
 
 function scoreBadgeVariant(score?: number): "success" | "info" | "warning" | "gray" {
   if (score == null) return "gray";
@@ -28,15 +31,20 @@ function RecommendationCard({ job }: { job: RecommendedJob }) {
       activeOpacity={0.85}
       onPress={() => router.push(`/(candidate)/job/${job.id}`)}
     >
-      <Card className="mb-3">
+      <Card className="mb-4" variant="elevated">
         <View className="flex-row items-start">
-          <View className="mr-3 h-11 w-11 items-center justify-center rounded-lg bg-primary-light">
-            <Text className="text-sm font-bold text-primary">
+          <LinearGradient
+            colors={gradients.logo}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ width: 46, height: 46, borderRadius: 15, alignItems: "center", justifyContent: "center", marginRight: 12 }}
+          >
+            <Text className="text-sm font-extrabold text-white">
               {(job.company_name || "?").slice(0, 2).toUpperCase()}
             </Text>
-          </View>
+          </LinearGradient>
           <View className="flex-1">
-            <Text className="text-base font-semibold text-ink" numberOfLines={1}>
+            <Text className="text-base font-extrabold text-ink" numberOfLines={1}>
               {job.title}
             </Text>
             <Text className="text-sm text-ink-muted" numberOfLines={1}>
@@ -48,23 +56,23 @@ function RecommendationCard({ job }: { job: RecommendedJob }) {
           )}
         </View>
 
-        <View className="mt-3 gap-1">
+        <View className="mt-3 flex-row flex-wrap gap-1.5">
           {job.location && (
-            <View className="flex-row items-center">
-              <Ionicons name="location-outline" size={14} color="#6B7F94" />
-              <Text className="ml-1.5 flex-1 text-xs text-ink-muted">{job.location}</Text>
+            <View className="max-w-full flex-row items-center rounded-lg bg-primary/10 px-2.5 py-1">
+              <Ionicons name="location" size={12} color={colors.primary.DEFAULT} />
+              <Text className="ml-1 shrink text-xs font-semibold text-primary" numberOfLines={1}>{job.location}</Text>
             </View>
           )}
           {job.salary_label && (
-            <View className="flex-row items-center">
-              <Ionicons name="cash-outline" size={14} color="#6B7F94" />
-              <Text className="ml-1.5 flex-1 text-xs text-ink-muted">{job.salary_label}</Text>
+            <View className="max-w-full flex-row items-center rounded-lg bg-success/10 px-2.5 py-1">
+              <Ionicons name="cash" size={12} color={colors.success} />
+              <Text className="ml-1 shrink text-xs font-semibold text-ink" numberOfLines={1}>{job.salary_label}</Text>
             </View>
           )}
           {job.posted_at && (
-            <View className="flex-row items-center">
-              <Ionicons name="time-outline" size={14} color="#6B7F94" />
-              <Text className="ml-1.5 flex-1 text-xs text-ink-muted">
+            <View className="max-w-full flex-row items-center rounded-lg bg-violet-light px-2.5 py-1">
+              <Ionicons name="time" size={12} color={colors.violet.DEFAULT} />
+              <Text className="ml-1 shrink text-xs font-semibold text-violet" numberOfLines={1}>
                 Posted {formatDistanceToNow(new Date(job.posted_at), { addSuffix: true })}
               </Text>
             </View>
@@ -92,20 +100,10 @@ export default function RecommendationsScreen() {
 
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <View className="flex-row items-center px-4 py-3">
-        <TouchableOpacity
-          onPress={() => router.back()}
-          className="mr-2 h-10 w-10 items-center justify-center rounded-full bg-background"
-        >
-          <Ionicons name="arrow-back" size={20} color="#1A2230" />
-        </TouchableOpacity>
-        <View className="flex-1">
-          <Text className="text-xl font-bold text-ink">Recommended for you</Text>
-          <Text className="text-xs text-ink-muted">
-            Jobs matched to your profile, skills and preferences
-          </Text>
-        </View>
-      </View>
+      <ScreenHeader
+        title="Recommended for you"
+        subtitle="Jobs matched to your profile, skills and preferences"
+      />
 
       {isLoading ? (
         <LoadingSpinner fullScreen message="Finding matches..." />
@@ -127,7 +125,7 @@ export default function RecommendationsScreen() {
             <RefreshControl
               refreshing={isRefetching}
               onRefresh={() => refetch()}
-              tintColor="#0064EC"
+              tintColor={colors.primary.DEFAULT}
             />
           }
         />

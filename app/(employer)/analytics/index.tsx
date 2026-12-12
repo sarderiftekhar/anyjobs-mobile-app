@@ -5,7 +5,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { analyticsApi } from "../../../src/api/analytics";
-import { Card, EmptyState, LoadingSpinner } from "../../../src/components/ui";
+import { Card, EmptyState, LoadingSpinner, GradientHero, SectionCard } from "../../../src/components/ui";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors } from "../../../src/theme/colors";
+import { useLightStatusBar } from "../../../src/hooks/useLightStatusBar";
 import type { DashboardAnalytics, TimeSeriesPoint } from "../../../src/types/analytics";
 
 type Range = "7d" | "30d" | "90d";
@@ -27,16 +30,18 @@ function StatTile({
 }) {
   const up = (changePct ?? 0) >= 0;
   return (
-    <Card className="flex-1" variant="default">
+    <Card className="flex-1" variant="elevated">
       <View className="flex-row items-center justify-between">
-        <View
-          className="h-8 w-8 items-center justify-center rounded-full"
-          style={{ backgroundColor: color + "1A" }}
+        <LinearGradient
+          colors={[color, color]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center" }}
         >
-          <Ionicons name={icon} size={16} color={color} />
-        </View>
+          <Ionicons name={icon} size={18} color="#FFFFFF" />
+        </LinearGradient>
         {changePct !== undefined && (
-          <View className="flex-row items-center">
+          <View className={`flex-row items-center rounded-full px-2 py-0.5 ${up ? "bg-success/10" : "bg-danger/10"}`}>
             <Ionicons
               name={up ? "arrow-up" : "arrow-down"}
               size={12}
@@ -48,7 +53,7 @@ function StatTile({
           </View>
         )}
       </View>
-      <Text className="mt-3 text-2xl font-bold text-ink">
+      <Text className="mt-3 text-[26px] font-extrabold text-ink" style={{ letterSpacing: -0.5 }}>
         {value}
         {suffix}
       </Text>
@@ -75,8 +80,11 @@ function BarChart({ data, color = "#0064EC" }: { data: TimeSeriesPoint[]; color?
           const h = Math.max(4, (p.value / max) * 120);
           return (
             <View key={p.date + i} className="flex-1 items-center">
-              <View
-                style={{ height: h, backgroundColor: color, width: "100%", borderRadius: data.length > 30 ? 1 : 3, opacity: 0.8 }}
+              <LinearGradient
+                colors={[color, color]}
+                start={{ x: 0, y: 1 }}
+                end={{ x: 0, y: 0 }}
+                style={{ height: h, width: "100%", borderRadius: data.length > 30 ? 2 : 6 }}
               />
             </View>
           );
@@ -99,6 +107,7 @@ function BarChart({ data, color = "#0064EC" }: { data: TimeSeriesPoint[]; color?
 export default function AnalyticsDashboardScreen() {
   const insets = useSafeAreaInsets();
   const [range, setRange] = useState<Range>("30d");
+  useLightStatusBar();
 
   const { data, isLoading, error, refetch, isRefetching } = useQuery({
     queryKey: ["employer", "analytics", "dashboard", range],
@@ -110,29 +119,36 @@ export default function AnalyticsDashboardScreen() {
 
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      {/* Header */}
-      <View className="flex-row items-center border-b border-border px-4 py-3">
-        <TouchableOpacity onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={24} color="#1A2230" />
-        </TouchableOpacity>
-        <Text className="ml-4 text-lg font-semibold text-ink">Analytics</Text>
-      </View>
-
-      {/* Range tabs */}
-      <View className="flex-row flex-wrap gap-2 px-4 py-3">
-        {(["7d", "30d", "90d"] as Range[]).map((r) => (
+      {/* Header + range tabs on the gradient hero */}
+      <View style={{ marginTop: -insets.top }}>
+        <GradientHero radius={28} style={{ paddingTop: insets.top + 10, paddingHorizontal: 16, paddingBottom: 18 }}>
           <TouchableOpacity
-            key={r}
-            onPress={() => setRange(r)}
-            className={`rounded-full px-4 py-1.5 ${
-              range === r ? "bg-primary" : "bg-white border border-border"
-            }`}
+            onPress={() => router.back()}
+            className="h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/20"
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
           >
-            <Text className={`text-xs font-medium ${range === r ? "text-white" : "text-ink-muted"}`}>
-              Last {r === "7d" ? "7 days" : r === "30d" ? "30 days" : "90 days"}
-            </Text>
+            <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
           </TouchableOpacity>
-        ))}
+          <Text className="mt-4 text-[26px] font-extrabold text-white" style={{ letterSpacing: -0.4 }}>Analytics</Text>
+
+          {/* Range tabs */}
+          <View className="mt-4 flex-row flex-wrap gap-2">
+            {(["7d", "30d", "90d"] as Range[]).map((r) => (
+              <TouchableOpacity
+                key={r}
+                onPress={() => setRange(r)}
+                className={`rounded-full px-4 py-2 ${
+                  range === r ? "bg-white" : "border border-white/20 bg-black/20"
+                }`}
+              >
+                <Text className={`text-xs font-semibold ${range === r ? "text-primary" : "text-white"}`}>
+                  Last {r === "7d" ? "7 days" : r === "30d" ? "30 days" : "90 days"}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </GradientHero>
       </View>
 
       {isLoading ? (
@@ -150,7 +166,7 @@ export default function AnalyticsDashboardScreen() {
           className="flex-1"
           contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
           refreshControl={
-            <RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} tintColor="#0064EC" />
+            <RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} tintColor={colors.primary.DEFAULT} />
           }
         >
           <DashboardBody data={data!} />
@@ -199,24 +215,21 @@ function DashboardBody({ data }: { data: DashboardAnalytics }) {
       </View>
 
       {/* Applications chart */}
-      <Card className="mt-4">
-        <Text className="text-sm font-semibold text-ink">Applications Over Time</Text>
+      <SectionCard title="Applications Over Time" icon="document-text-outline">
         <BarChart data={applications_over_time} color="#059669" />
-      </Card>
+      </SectionCard>
 
       {/* Views chart */}
-      <Card className="mt-4">
-        <Text className="text-sm font-semibold text-ink">Job Views Over Time</Text>
-        <BarChart data={views_over_time} color="#0064EC" />
-      </Card>
+      <SectionCard title="Job Views Over Time" icon="eye-outline">
+        <BarChart data={views_over_time} color={colors.primary.DEFAULT} />
+      </SectionCard>
 
       {/* Top jobs */}
-      <Card className="mt-4">
-        <Text className="text-sm font-semibold text-ink">Top Performing Jobs</Text>
+      <SectionCard title="Top Performing Jobs" icon="trophy-outline">
         {top_jobs.length === 0 ? (
           <Text className="mt-2 text-xs text-ink-muted">No job data yet.</Text>
         ) : (
-          <View className="mt-2">
+          <View>
             {top_jobs.slice(0, 5).map((job) => (
               <TouchableOpacity
                 key={job.id}
@@ -232,17 +245,19 @@ function DashboardBody({ data }: { data: DashboardAnalytics }) {
                   </Text>
                 </View>
                 <View className="items-end">
-                  <Text className="text-sm font-bold text-primary">
-                    {job.conversion_rate.toFixed(1)}%
-                  </Text>
-                  <Text className="text-[10px] text-ink-muted">conv.</Text>
+                  <View className="rounded-full bg-violet-light px-2.5 py-1">
+                    <Text className="text-sm font-extrabold text-violet">
+                      {job.conversion_rate.toFixed(1)}%
+                    </Text>
+                  </View>
+                  <Text className="mt-0.5 text-[10px] text-ink-muted">conv.</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={16} color="#9CA3AF" />
+                <Ionicons name="chevron-forward" size={16} color={colors.ink.muted} style={{ marginLeft: 6 }} />
               </TouchableOpacity>
             ))}
           </View>
         )}
-      </Card>
+      </SectionCard>
     </>
   );
 }

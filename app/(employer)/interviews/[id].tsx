@@ -11,7 +11,12 @@ import {
 import { useLocalSearchParams, router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { Card, Badge, Button, LoadingSpinner, Avatar } from "../../../src/components/ui";
+import { Card, Button, LoadingSpinner, Avatar, GradientHero, SectionCard } from "../../../src/components/ui";
+import { ScreenHeader } from "../../../src/components/form";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, gradients } from "../../../src/theme/colors";
+import { shadows } from "../../../src/theme/shadows";
+import { useLightStatusBar } from "../../../src/hooks/useLightStatusBar";
 import {
   useInterview,
   useCancelInterview,
@@ -22,14 +27,14 @@ import type { InterviewStatus } from "../../../src/types/interview";
 import { KeyboardDialog } from "../../../src/components/ui/KeyboardDialog";
 import { useBottomBarPadding } from "../../../src/hooks/useBottomBarPadding";
 
-const statusVariant = (s: InterviewStatus) =>
+const statusDot = (s: InterviewStatus) =>
   s === "completed"
-    ? ("success" as const)
+    ? colors.success
     : s === "cancelled" || s === "no_show"
-      ? ("danger" as const)
+      ? colors.danger
       : s === "in_progress"
-        ? ("warning" as const)
-        : ("info" as const);
+        ? colors.warning
+        : colors.violet.soft;
 
 export default function InterviewDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -44,16 +49,12 @@ export default function InterviewDetailScreen() {
 
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
+  useLightStatusBar();
 
   if (isLoading || !interview) {
     return (
-      <View className="flex-1 bg-white" style={{ paddingTop: insets.top }}>
-        <View className="flex-row items-center border-b border-border px-4 py-3">
-          <TouchableOpacity onPress={() => router.back()}>
-            <Ionicons name="arrow-back" size={24} color="#1A2230" />
-          </TouchableOpacity>
-          <Text className="ml-4 text-lg font-semibold text-ink">Interview</Text>
-        </View>
+      <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
+        <ScreenHeader title="Interview" />
         <LoadingSpinner fullScreen />
       </View>
     );
@@ -116,46 +117,58 @@ export default function InterviewDetailScreen() {
   };
 
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <View className="flex-row items-center justify-between border-b border-border bg-white px-4 py-3">
-        <View className="flex-row items-center">
-          <TouchableOpacity onPress={() => router.back()} className="mr-3">
-            <Ionicons name="arrow-back" size={24} color="#1A2230" />
-          </TouchableOpacity>
-          <Text className="text-lg font-semibold text-ink">Interview</Text>
-        </View>
-        <Badge
-          text={interview.status.replace("_", " ")}
-          variant={statusVariant(interview.status)}
-        />
-      </View>
-
+    <View className="flex-1 bg-background">
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ padding: 16, paddingBottom: 120 }}
+        contentContainerStyle={{ paddingBottom: 32 }}
+        showsVerticalScrollIndicator={false}
       >
-        {/* Candidate */}
-        <Card className="mb-3">
-          <View className="flex-row items-center">
-            <Avatar
-              name={interview.candidate?.name ?? "?"}
-              uri={interview.candidate?.avatar_url ?? undefined}
-              size="md"
-            />
+        {/* Gradient hero: header, status, candidate */}
+        <GradientHero style={{ paddingTop: insets.top + 10, paddingHorizontal: 16, paddingBottom: 56 }}>
+          <View className="flex-row items-center justify-between">
+            <View className="flex-row items-center">
+              <TouchableOpacity
+                onPress={() => router.back()}
+                className="h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/20"
+                accessibilityRole="button"
+                accessibilityLabel="Go back"
+              >
+                <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
+              </TouchableOpacity>
+              <Text className="ml-3 text-lg font-bold text-white">Interview</Text>
+            </View>
+            <View className="flex-row items-center rounded-full border border-white/15 bg-black/20 px-3 py-1.5">
+              <View className="mr-1.5 h-2 w-2 rounded-full" style={{ backgroundColor: statusDot(interview.status) }} />
+              <Text className="text-xs font-bold capitalize text-white">
+                {interview.status.replace("_", " ")}
+              </Text>
+            </View>
+          </View>
+
+          {/* Candidate */}
+          <View className="mt-6 flex-row items-center">
+            <View className="rounded-full border-2 border-white/40 p-0.5">
+              <Avatar
+                name={interview.candidate?.name ?? "?"}
+                uri={interview.candidate?.avatar_url ?? undefined}
+                size="lg"
+              />
+            </View>
             <View className="ml-3 flex-1">
-              <Text className="text-base font-semibold text-ink">
+              <Text className="text-xl font-extrabold text-white" style={{ letterSpacing: -0.3 }}>
                 {interview.candidate?.name ?? "Candidate"}
               </Text>
-              <Text className="text-xs text-ink-muted">
+              <Text className="text-sm text-white/75">
                 {interview.job?.title ?? `Job #${interview.job_id}`}
               </Text>
             </View>
           </View>
-        </Card>
+        </GradientHero>
 
+        <View className="px-4">
         {/* Details */}
-        <Card className="mb-3">
-          <Text className="mb-2 text-xs font-semibold uppercase text-ink-muted">
+        <Card className="-mt-10 mb-1" variant="elevated">
+          <Text className="mb-2 text-xs font-bold uppercase tracking-wider text-violet">
             {interview.title || "Details"}
           </Text>
           <DetailRow icon="calendar-outline" label="When" value={dateLabel} />
@@ -177,12 +190,12 @@ export default function InterviewDetailScreen() {
           />
           {interview.meeting_link ? (
             <TouchableOpacity
-              className="mt-2 flex-row items-center"
+              className="mt-3 flex-row items-center rounded-2xl bg-primary/10 px-3 py-2.5"
               onPress={() => Linking.openURL(interview.meeting_link!)}
             >
-              <Ionicons name="link-outline" size={16} color="#0064EC" />
+              <Ionicons name="link" size={16} color={colors.primary.DEFAULT} />
               <Text
-                className="ml-2 flex-1 text-sm text-primary"
+                className="ml-2 flex-1 text-sm font-semibold text-primary"
                 numberOfLines={1}
               >
                 {interview.meeting_link}
@@ -195,32 +208,33 @@ export default function InterviewDetailScreen() {
         </Card>
 
         {interview.description ? (
-          <Card className="mb-3">
-            <Text className="mb-1 text-xs font-semibold uppercase text-ink-muted">
-              Notes
-            </Text>
-            <Text className="text-sm leading-5 text-ink-muted">
+          <SectionCard title="Notes" icon="document-text-outline">
+            <Text className="text-sm leading-5 text-ink-soft">
               {interview.description}
             </Text>
-          </Card>
+          </SectionCard>
         ) : null}
 
         {interview.status === "cancelled" && interview.cancellation_reason ? (
-          <Card className="mb-3">
-            <Text className="mb-1 text-xs font-semibold uppercase text-danger">
-              Cancellation reason
-            </Text>
-            <Text className="text-sm leading-5 text-ink-muted">
+          <Card className="mt-4 border-danger/30 bg-danger/5">
+            <View className="mb-1 flex-row items-center">
+              <Ionicons name="close-circle" size={16} color={colors.danger} />
+              <Text className="ml-1.5 text-xs font-bold uppercase text-danger">
+                Cancellation reason
+              </Text>
+            </View>
+            <Text className="text-sm leading-5 text-ink-soft">
               {interview.cancellation_reason}
             </Text>
           </Card>
         ) : null}
+        </View>
       </ScrollView>
 
       {/* Actions */}
       <View
-        className="border-t border-border bg-white px-4 py-3"
-        style={{ paddingBottom: bottomBarPadding }}
+        className="rounded-t-3xl bg-white px-4 pt-4"
+        style={[shadows.tab, { paddingBottom: bottomBarPadding }]}
       >
         <View className="flex-row gap-2">
           {canStart && (
@@ -275,8 +289,8 @@ export default function InterviewDetailScreen() {
               multiline
               numberOfLines={4}
               placeholder="Reason..."
-              placeholderTextColor="#9CA3AF"
-              className="min-h-[90px] rounded-md border border-border p-3 text-sm text-ink"
+              placeholderTextColor={colors.ink.muted}
+              className="min-h-[90px] rounded-2xl border border-border bg-background p-3 text-sm text-ink"
               style={{ textAlignVertical: "top" }}
             />
             <View className="mt-4 flex-row gap-2">
@@ -309,12 +323,21 @@ function DetailRow({
   value: string;
 }) {
   return (
-    <View className="mt-1.5 flex-row items-center">
-      <Ionicons name={icon} size={16} color="#6B7F94" />
-      <Text className="ml-2 text-xs text-ink-muted">{label}:</Text>
-      <Text className="ml-1 flex-1 text-sm capitalize text-ink" numberOfLines={2}>
-        {value}
-      </Text>
+    <View className="mt-2.5 flex-row items-center">
+      <LinearGradient
+        colors={gradients.ctaSoft}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center" }}
+      >
+        <Ionicons name={icon} size={17} color={colors.violet.DEFAULT} />
+      </LinearGradient>
+      <View className="ml-3 flex-1">
+        <Text className="text-[11px] font-medium text-ink-muted">{label}:</Text>
+        <Text className="text-sm font-semibold capitalize text-ink" numberOfLines={2}>
+          {value}
+        </Text>
+      </View>
     </View>
   );
 }

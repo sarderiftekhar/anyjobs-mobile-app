@@ -6,6 +6,8 @@ import { Button } from "../ui";
 import { config } from "../../constants/config";
 import { openExternalUrl } from "../../lib/openExternal";
 import { MAX_CONTENT_WIDTH } from "../../theme/layout";
+import { LinearGradient } from "expo-linear-gradient";
+import { gradients } from "../../theme/colors";
 
 interface AiConsentModalProps {
   visible: boolean;
@@ -59,11 +61,16 @@ export function AiConsentModal({
             showsVerticalScrollIndicator
             persistentScrollbar
           >
-            <View className="mb-4 h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
-              <Ionicons name="sparkles" size={26} color="#0064EC" />
-            </View>
+            <LinearGradient
+              colors={gradients.cta}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{ width: 60, height: 60, borderRadius: 20, alignItems: "center", justifyContent: "center", marginBottom: 16 }}
+            >
+              <Ionicons name="sparkles" size={28} color="#FFFFFF" />
+            </LinearGradient>
 
-            <Text className="text-2xl font-bold text-ink">
+            <Text className="text-2xl font-extrabold text-ink">
               AI-powered features
             </Text>
 

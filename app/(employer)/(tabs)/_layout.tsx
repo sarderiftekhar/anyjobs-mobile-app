@@ -7,18 +7,24 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 import { Tabs } from "expo-router";
+import { useEnter, BUILD } from "../../../src/components/animation/useEnter";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, gradients } from "../../../src/theme/colors";
+import { shadows } from "../../../src/theme/shadows";
 import { useTabTransition } from "../../../src/lib/transitions";
 
 function TabIcon({
   name,
   color,
   focused,
+  index = 0,
 }: {
   name: keyof typeof Ionicons.glyphMap;
   color: string;
   focused: boolean;
+  index?: number;
 }) {
   // Focus springs the icon up and fades the tint pill in (UI thread).
   const progress = useSharedValue(focused ? 1 : 0);
@@ -38,13 +44,25 @@ function TabIcon({
     transform: [{ scale: 0.9 + 0.1 * progress.value }],
   }));
 
+  // Icons pop in one after another when the bar first appears.
+  const popIn = useEnter({ delay: 140 + index * BUILD.tab, scale: 0.4, y: 6, spring: true });
+
   return (
+    <Animated.View style={popIn}>
     <View className="items-center justify-center rounded-xl px-4 py-1.5">
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, ts.pill, pillStyle]} />
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, ts.pill, pillStyle]}>
+        <LinearGradient
+          colors={gradients.ctaSoft}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ flex: 1, borderRadius: 16 }}
+        />
+      </Animated.View>
       <Animated.View style={iconStyle}>
         <Ionicons name={name} size={22} color={color} />
       </Animated.View>
     </View>
+    </Animated.View>
   );
 }
 
@@ -52,7 +70,6 @@ const ts = StyleSheet.create({
   // Matches the previous "rounded-xl bg-primary/10" focus pill.
   pill: {
     borderRadius: 16,
-    backgroundColor: "rgba(0, 100, 236, 0.1)",
   },
 });
 
@@ -66,19 +83,17 @@ export default function EmployerTabLayout() {
       screenOptions={{
         headerShown: false,
         ...tabTransition,
-        tabBarActiveTintColor: "#0064EC",
+        tabBarActiveTintColor: colors.primary.DEFAULT,
         tabBarInactiveTintColor: "#B0B0B0",
         tabBarStyle: {
           borderTopWidth: 0,
-          backgroundColor: "#FFFFFF",
+          backgroundColor: colors.surface,
           height: 65 + bottomInset,
           paddingBottom: 10 + bottomInset,
           paddingTop: 6,
-          shadowColor: "#000",
-          shadowOffset: { width: 0, height: -2 },
-          shadowOpacity: 0.06,
-          shadowRadius: 12,
-          elevation: 8,
+          borderTopLeftRadius: 24,
+          borderTopRightRadius: 24,
+          ...shadows.tab,
         },
         // "Dashboard"/"Applicants" must fit a fifth of a 320pt screen: same
         // label size as the candidate bar, no side padding on the items, and
@@ -87,7 +102,8 @@ export default function EmployerTabLayout() {
         tabBarItemStyle: { paddingHorizontal: 0 },
         tabBarLabelStyle: {
           fontSize: 10,
-          fontWeight: "700",
+          fontFamily: Platform.OS === "web" ? "Satoshi" : "Satoshi-Bold",
+          fontWeight: Platform.OS === "web" ? "700" : "normal",
           marginTop: -2,
         },
       }}
@@ -97,7 +113,7 @@ export default function EmployerTabLayout() {
         options={{
           title: "Dashboard",
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon name={focused ? "grid" : "grid-outline"} color={color} focused={focused} />
+            <TabIcon name={focused ? "grid" : "grid-outline"} color={color} focused={focused} index={0} />
           ),
         }}
       />
@@ -106,7 +122,7 @@ export default function EmployerTabLayout() {
         options={{
           title: "Jobs",
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon name={focused ? "briefcase" : "briefcase-outline"} color={color} focused={focused} />
+            <TabIcon name={focused ? "briefcase" : "briefcase-outline"} color={color} focused={focused} index={1} />
           ),
         }}
       />
@@ -115,7 +131,7 @@ export default function EmployerTabLayout() {
         options={{
           title: "Applicants",
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon name={focused ? "people" : "people-outline"} color={color} focused={focused} />
+            <TabIcon name={focused ? "people" : "people-outline"} color={color} focused={focused} index={2} />
           ),
         }}
       />
@@ -124,7 +140,7 @@ export default function EmployerTabLayout() {
         options={{
           title: "Messages",
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon name={focused ? "chatbubble" : "chatbubble-outline"} color={color} focused={focused} />
+            <TabIcon name={focused ? "chatbubble" : "chatbubble-outline"} color={color} focused={focused} index={3} />
           ),
         }}
       />
@@ -133,7 +149,7 @@ export default function EmployerTabLayout() {
         options={{
           title: "Profile",
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon name={focused ? "business" : "business-outline"} color={color} focused={focused} />
+            <TabIcon name={focused ? "business" : "business-outline"} color={color} focused={focused} index={4} />
           ),
         }}
       />

@@ -36,13 +36,13 @@ export function staggerDelay(index = 0) {
   return Math.min(Math.max(index, 0), STAGGER_CAP) * STAGGER_STEP_MS;
 }
 
-/** Fade + short rise on a soft spring (~350 ms). */
+/** Fade + rise + slight grow on a soft spring (~380 ms). */
 export function enterUp(delayMs = 0) {
   if (!ENTRANCES_ENABLED) return undefined;
-  return FadeInDown.springify(360)
-    .dampingRatio(0.9)
+  return FadeInDown.springify(380)
+    .dampingRatio(0.85)
     .delay(introRemainingMs() + delayMs)
-    .withInitialValues({ opacity: 0, transform: [{ translateY: 12 }] })
+    .withInitialValues({ opacity: 0, transform: [{ translateY: 18 }, { scale: 0.97 }] })
     .reduceMotion(ReduceMotion.System);
 }
 

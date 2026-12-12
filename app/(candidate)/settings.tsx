@@ -9,6 +9,9 @@ import { config } from "../../src/constants/config";
 import { authApi } from "../../src/api/auth";
 import { openExternalUrl, openSupportEmail } from "../../src/lib/openExternal";
 import { DeleteAccountModal } from "../../src/components/account/DeleteAccountModal";
+import { ScreenHeader } from "../../src/components/form";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, gradients } from "../../src/theme/colors";
 
 function SettingsRow({
   icon,
@@ -23,15 +26,22 @@ function SettingsRow({
 }) {
   return (
     <TouchableOpacity
-      className="flex-row items-center justify-between border-b border-gray-100 py-3.5"
-      style={{ minHeight: 48 }}
+      className="flex-row items-center justify-between py-3"
+      style={{ minHeight: 56 }}
       onPress={onPress}
       disabled={!onPress}
     >
       <View className="flex-1 flex-row items-center">
-        <Ionicons name={icon} size={20} color="#6B7F94" />
+        <LinearGradient
+          colors={gradients.ctaSoft}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center" }}
+        >
+          <Ionicons name={icon} size={19} color={colors.primary.DEFAULT} />
+        </LinearGradient>
         <View className="ml-3 flex-1">
-          <Text className="text-base text-ink">{title}</Text>
+          <Text className="text-base font-semibold text-ink">{title}</Text>
           {subtitle ? (
             <Text className="text-xs text-ink-muted" numberOfLines={1}>
               {subtitle}
@@ -40,7 +50,9 @@ function SettingsRow({
         </View>
       </View>
       {onPress ? (
-        <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+        <View className="h-7 w-7 items-center justify-center rounded-full bg-background">
+          <Ionicons name="chevron-forward" size={15} color={colors.ink.muted} />
+        </View>
       ) : null}
     </TouchableOpacity>
   );
@@ -92,20 +104,12 @@ export default function SettingsScreen() {
         paddingBottom: insets.bottom + 32,
       }}
     >
-      <View className="flex-row items-center px-4 py-3">
-        <TouchableOpacity
-          onPress={() => router.back()}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        >
-          <Ionicons name="arrow-back" size={24} color="#1A2230" />
-        </TouchableOpacity>
-        <Text className="ml-4 text-lg font-semibold text-ink">Settings</Text>
-      </View>
+      <ScreenHeader title="Settings" />
 
-      <Text className="px-4 pb-2 pt-4 text-xs font-semibold uppercase text-ink-muted">
+      <Text className="px-5 pb-2 pt-5 text-xs font-bold uppercase tracking-wider text-violet">
         Account
       </Text>
-      <Card className="mx-4">
+      <Card className="mx-4 py-1">
         <SettingsRow
           icon="mail-outline"
           title="Email"
@@ -118,10 +122,10 @@ export default function SettingsScreen() {
         />
       </Card>
 
-      <Text className="px-4 pb-2 pt-6 text-xs font-semibold uppercase text-ink-muted">
+      <Text className="px-5 pb-2 pt-6 text-xs font-bold uppercase tracking-wider text-violet">
         Notifications
       </Text>
-      <Card className="mx-4">
+      <Card className="mx-4 py-1">
         <SettingsRow
           icon="notifications-outline"
           title="Notification Preferences"
@@ -129,10 +133,10 @@ export default function SettingsScreen() {
         />
       </Card>
 
-      <Text className="px-4 pb-2 pt-6 text-xs font-semibold uppercase text-ink-muted">
+      <Text className="px-5 pb-2 pt-6 text-xs font-bold uppercase tracking-wider text-violet">
         Privacy & Preferences
       </Text>
-      <Card className="mx-4">
+      <Card className="mx-4 py-1">
         <SettingsRow
           icon="shield-checkmark-outline"
           title="Privacy"
@@ -150,10 +154,10 @@ export default function SettingsScreen() {
         />
       </Card>
 
-      <Text className="px-4 pb-2 pt-6 text-xs font-semibold uppercase text-ink-muted">
+      <Text className="px-5 pb-2 pt-6 text-xs font-bold uppercase tracking-wider text-violet">
         Support & Legal
       </Text>
-      <Card className="mx-4">
+      <Card className="mx-4 py-1">
         <SettingsRow
           icon="help-circle-outline"
           title="Contact Support"

@@ -3,7 +3,6 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   TextInput,
   ActivityIndicator,
   Alert,
@@ -16,6 +15,9 @@ import { aiApi } from "../../../src/api/ai";
 import { useConsentStore } from "../../../src/stores/consentStore";
 import { AiConsentModal } from "../../../src/components/ai/AiConsentModal";
 import type { JobTemplate } from "../../../src/types/ai";
+import { ScreenHeader } from "../../../src/components/form";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, gradients } from "../../../src/theme/colors";
 
 // Built-in fallback templates — shown if backend has no templates endpoint yet.
 // Keeps the screen useful even before the server feature ships.
@@ -134,55 +136,74 @@ export default function JobTemplatesScreen() {
   };
 
   return (
-    <View className="flex-1 bg-white" style={{ paddingTop: insets.top }}>
-      <View className="flex-row items-center border-b border-border px-4 py-3">
-        <TouchableOpacity onPress={() => router.back()} className="mr-3">
-          <Ionicons name="arrow-back" size={22} color="#1A2230" />
-        </TouchableOpacity>
-        <Text className="text-lg font-semibold text-ink">Job Templates</Text>
-      </View>
+    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
+      <ScreenHeader title="Job Templates" />
 
       <ScrollView
         className="flex-1"
         contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
       >
         {/* Generate new template */}
-        <View className="border-b border-border px-4 py-4">
-          <View className="flex-row items-center">
-            <Ionicons name="sparkles" size={16} color="#0064EC" />
-            <Text className="ml-1.5 text-sm font-semibold text-ink">
-              Generate a new template
-            </Text>
-          </View>
-          <TextInput
-            className="mt-2 rounded-md border border-border px-3 py-2.5 text-sm text-ink"
-            placeholder="e.g. DevOps engineer, mid-level, EU remote"
-            value={genPrompt}
-            onChangeText={setGenPrompt}
-          />
-          <Button
-            title="Generate"
-            className="mt-2"
-            loading={generating}
-            onPress={handleGenerate}
-          />
+        <View className="px-4 pt-5">
+          <LinearGradient
+            colors={gradients.ctaSoft}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ borderRadius: 22, padding: 16, borderWidth: 1, borderColor: "rgba(124,58,237,0.15)" }}
+          >
+            <View className="flex-row items-center">
+              <LinearGradient
+                colors={gradients.cta}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{ width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center" }}
+              >
+                <Ionicons name="sparkles" size={18} color="#FFFFFF" />
+              </LinearGradient>
+              <Text className="ml-2.5 text-base font-bold text-ink">
+                Generate a new template
+              </Text>
+            </View>
+            <TextInput
+              className="mt-3 rounded-2xl border border-white bg-white px-4 py-3 text-sm text-ink"
+              placeholder="e.g. DevOps engineer, mid-level, EU remote"
+              placeholderTextColor={colors.ink.muted}
+              value={genPrompt}
+              onChangeText={setGenPrompt}
+            />
+            <Button
+              title="Generate"
+              className="mt-3"
+              loading={generating}
+              icon={<Ionicons name="sparkles" size={16} color="#FFFFFF" />}
+              onPress={handleGenerate}
+            />
+          </LinearGradient>
         </View>
 
         {loading ? (
           <View className="items-center py-10">
-            <ActivityIndicator color="#0064EC" />
+            <ActivityIndicator color={colors.primary.DEFAULT} />
           </View>
         ) : (
           <View className="px-4 pt-4">
             {templates.map((t) => (
-              <Card key={String(t.id)} className="mb-3">
+              <Card key={String(t.id)} className="mb-4" variant="elevated">
                 <View className="flex-row items-start justify-between">
+                  <LinearGradient
+                    colors={gradients.logo}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={{ width: 44, height: 44, borderRadius: 14, alignItems: "center", justifyContent: "center", marginRight: 12 }}
+                  >
+                    <Ionicons name="document-text" size={20} color="#FFFFFF" />
+                  </LinearGradient>
                   <View className="flex-1 pr-2">
-                    <Text className="text-base font-semibold text-ink">
+                    <Text className="text-base font-bold text-ink">
                       {t.title}
                     </Text>
                     {t.category && (
-                      <Text className="text-xs text-ink-muted">{t.category}</Text>
+                      <Text className="mt-0.5 text-xs font-semibold text-violet">{t.category}</Text>
                     )}
                   </View>
                   {t.is_ai_generated && (
@@ -190,7 +211,7 @@ export default function JobTemplatesScreen() {
                   )}
                 </View>
                 <Text
-                  className="mt-2 text-sm text-ink-muted"
+                  className="mt-3 text-sm leading-5 text-ink-soft"
                   numberOfLines={3}
                 >
                   {t.description}
@@ -198,14 +219,15 @@ export default function JobTemplatesScreen() {
                 {t.skills && t.skills.length > 0 && (
                   <View className="mt-2 flex-row flex-wrap gap-1.5">
                     {t.skills.slice(0, 5).map((s) => (
-                      <Badge key={s} text={s} variant="primary" />
+                      <Badge key={s} text={s} variant="primary" size="md" />
                     ))}
                   </View>
                 )}
                 <Button
                   title="Use template"
-                  variant="outline"
-                  className="mt-3"
+                  variant="secondary"
+                  className="mt-4"
+                  icon={<Ionicons name="arrow-forward" size={16} color={colors.primary.DEFAULT} />}
                   onPress={() => useTemplate(t)}
                 />
               </Card>

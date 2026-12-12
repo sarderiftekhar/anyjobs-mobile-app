@@ -3,8 +3,12 @@
 // default page components. This file is intentionally prefixed with `_`
 // so expo-router ignores it as a route (leading-underscore convention).
 import { useState } from "react";
-import { View, Text, ScrollView, Alert, KeyboardAvoidingView } from "react-native";
-import { Input, Button } from "../../../src/components/ui";
+import { View, Text, ScrollView, Alert, KeyboardAvoidingView, TouchableOpacity } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+import { Input, Button, Card } from "../../../src/components/ui";
+import { colors, gradients } from "../../../src/theme/colors";
+import { shadows } from "../../../src/theme/shadows";
 import type { InterviewType } from "../../../src/types/interview";
 import { KEYBOARD_BEHAVIOR } from "../../../src/lib/keyboard";
 
@@ -86,6 +90,7 @@ export function InterviewForm({
       contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
       keyboardShouldPersistTaps="handled"
     >
+      <Card variant="elevated" className="p-5">
       {showTitleField && (
         <Input
           label="Title"
@@ -97,16 +102,38 @@ export function InterviewForm({
 
       <Text className="mb-1.5 text-sm font-medium text-ink">Type</Text>
       <View className="mb-4 flex-row gap-2">
-        {TYPES.map((t) => (
-          <Button
-            key={t}
-            title={t === "in-person" ? "In-person" : t.charAt(0).toUpperCase() + t.slice(1)}
-            variant={type === t ? "primary" : "outline"}
-            size="sm"
-            className="flex-1"
-            onPress={() => setType(t)}
-          />
-        ))}
+        {TYPES.map((t) => {
+          const active = type === t;
+          const label = t === "in-person" ? "In-person" : t.charAt(0).toUpperCase() + t.slice(1);
+          const icon = t === "video" ? "videocam" : t === "phone" ? "call" : "location";
+          return (
+            <TouchableOpacity
+              key={t}
+              className="flex-1"
+              activeOpacity={0.85}
+              onPress={() => setType(t)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+            >
+              {active ? (
+                <LinearGradient
+                  colors={gradients.cta}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={[{ borderRadius: 16, paddingVertical: 12, alignItems: "center" }, shadows.brand]}
+                >
+                  <Ionicons name={icon} size={20} color="#FFFFFF" />
+                  <Text className="mt-1 text-xs font-bold text-white">{label}</Text>
+                </LinearGradient>
+              ) : (
+                <View className="items-center rounded-2xl border border-border bg-background py-3">
+                  <Ionicons name={`${icon}-outline` as any} size={20} color={colors.ink.muted} />
+                  <Text className="mt-1 text-xs font-semibold text-ink-soft">{label}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          );
+        })}
       </View>
 
       <Input
@@ -158,13 +185,14 @@ export function InterviewForm({
         numberOfLines={4}
         style={{ minHeight: 80, textAlignVertical: "top" }}
       />
+      </Card>
 
       <Button
         title={submitLabel}
         onPress={handleSubmit}
         loading={submitting}
         size="lg"
-        className="mt-2"
+        className="mt-5"
       />
     </ScrollView>
     </KeyboardAvoidingView>

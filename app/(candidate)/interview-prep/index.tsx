@@ -5,7 +5,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { ScreenHeader } from "../../../src/components/form";
 import { StepChecklist } from "../../../src/components/interviewPrep/StepChecklist";
 import { INTERVIEW_QUESTIONS, MOCK_QUESTION_COUNT } from "../../../src/data/interviewQuestions";
-import { colors } from "../../../src/theme/colors";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, gradients } from "../../../src/theme/colors";
+import { shadows } from "../../../src/theme/shadows";
 
 /** Interview Prep hub: checklist, then links to questions, mock interview and AI questions. */
 export default function InterviewPrepScreen() {
@@ -22,10 +24,10 @@ export default function InterviewPrepScreen() {
           Prepare for your upcoming interviews with practice questions and mock interviews.
         </Text>
 
-        <Text className="mb-2 text-base font-bold text-ink">Checklist</Text>
+        <Text className="mb-2 text-base font-extrabold text-ink">Checklist</Text>
         <StepChecklist />
 
-        <Text className="mb-2 mt-6 text-base font-bold text-ink">Practice</Text>
+        <Text className="mb-2 mt-6 text-base font-extrabold text-ink">Practice</Text>
         <HubLink
           icon="help-circle-outline"
           title="Practice questions"
@@ -66,16 +68,24 @@ function HubLink({
       activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={title}
-      className="mb-3 flex-row items-center rounded-2xl border border-border bg-surface p-4"
+      className="mb-3 flex-row items-center rounded-3xl border border-border bg-surface p-4"
+      style={shadows.card}
     >
-      <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
-        <Ionicons name={icon} size={22} color={colors.primary.DEFAULT} />
-      </View>
+      <LinearGradient
+        colors={gradients.cta}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ width: 48, height: 48, borderRadius: 16, alignItems: "center", justifyContent: "center" }}
+      >
+        <Ionicons name={icon} size={22} color="#FFFFFF" />
+      </LinearGradient>
       <View className="ml-3 flex-1">
-        <Text className="text-base font-semibold text-ink">{title}</Text>
+        <Text className="text-base font-bold text-ink">{title}</Text>
         <Text className="mt-0.5 text-sm text-ink-muted">{subtitle}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={18} color={colors.ink.muted} style={{ marginLeft: 8 }} />
+      <View className="ml-2 h-8 w-8 items-center justify-center rounded-full bg-violet-light">
+        <Ionicons name="chevron-forward" size={16} color={colors.violet.DEFAULT} />
+      </View>
     </TouchableOpacity>
   );
 }

@@ -117,8 +117,8 @@ function QuestionDetail({ question, isAi }: { question: InterviewQuestion; isAi:
 
         {showSample && (
           <Card animated={false} className="mt-4">
-            <Text className="mb-2 text-base font-bold text-ink">Sample answer</Text>
-            <View className="rounded-xl border border-primary/20 bg-primary/5 p-4">
+            <Text className="mb-2 text-base font-extrabold text-ink">Sample answer</Text>
+            <View className="rounded-2xl border border-violet/20 bg-violet-light p-4">
               <Text className="text-sm leading-6 text-ink" selectable>
                 {sample}
               </Text>

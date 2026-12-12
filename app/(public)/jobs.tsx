@@ -19,16 +19,24 @@ import { LoadingSpinner, EmptyState, Button } from "../../src/components/ui";
 import { colors } from "../../src/theme/colors";
 import type { Job, JobFilters } from "../../src/types/job";
 import { useKeyboardVisible } from "../../src/hooks/useKeyboardVisible";
+import { GradientHero } from "../../src/components/ui/GradientHero";
+import { useLightStatusBar } from "../../src/hooks/useLightStatusBar";
 
-const QUICK_FILTERS: { label: string; key: string; value: Partial<JobFilters> }[] = [
-  { label: "Remote", key: "remote", value: { work_arrangements: ["remote"] } },
-  { label: "Full Time", key: "full-time", value: { job_types: ["full-time"] } },
-  { label: "Part Time", key: "part-time", value: { job_types: ["part-time"] } },
-  { label: "Contract", key: "contract", value: { job_types: ["contract"] } },
+const QUICK_FILTERS: {
+  label: string;
+  key: string;
+  icon: React.ComponentProps<typeof Ionicons>["name"];
+  value: Partial<JobFilters>;
+}[] = [
+  { label: "Remote", key: "remote", icon: "globe-outline", value: { work_arrangements: ["remote"] } },
+  { label: "Full Time", key: "full-time", icon: "briefcase-outline", value: { job_types: ["full-time"] } },
+  { label: "Part Time", key: "part-time", icon: "time-outline", value: { job_types: ["part-time"] } },
+  { label: "Contract", key: "contract", icon: "document-text-outline", value: { job_types: ["contract"] } },
 ];
 
 export default function PublicJobsScreen() {
   const insets = useSafeAreaInsets();
+  useLightStatusBar();
   const keyboardOpen = useKeyboardVisible();
   // Room under the list / empty state for the floating sign-in button.
   const CTA_SPACE = insets.bottom + 100;
@@ -100,19 +108,22 @@ export default function PublicJobsScreen() {
   };
 
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
+    <View className="flex-1 bg-background">
       {/* Header */}
-      <View className="px-4 pb-3 pt-2">
+      <GradientHero style={{ paddingTop: insets.top + 10, paddingHorizontal: 16, paddingBottom: 20, zIndex: 10 }}>
         <View className="flex-row items-center gap-2">
           <TouchableOpacity
             onPress={() =>
               router.canGoBack() ? router.back() : router.replace("/(auth)/welcome")
             }
             hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+            className="h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/20"
           >
-            <Ionicons name="arrow-back" size={24} color="#1A2230" />
+            <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
           </TouchableOpacity>
-          <View className="flex-1 flex-row items-center rounded-full border border-border bg-surface px-4">
+          <View className="flex-1 flex-row items-center rounded-full bg-surface px-4" style={{ minHeight: 46 }}>
             <Ionicons name="search-outline" size={18} color={colors.ink.muted} />
             <TextInput
               value={searchQuery}
@@ -140,7 +151,7 @@ export default function PublicJobsScreen() {
         {/* Location chip / use-my-location button */}
         <View className="mt-3 flex-row">
           {location && locationActive ? (
-            <View className="max-w-full flex-row items-center rounded-full bg-primary-light px-3 py-1.5">
+            <View className="max-w-full flex-row items-center rounded-full bg-white px-3 py-1.5">
               <Ionicons name="location" size={13} color={colors.primary.DEFAULT} />
               <Text className="ml-1 shrink text-xs font-semibold text-primary" numberOfLines={1}>
                 {location.city ? `Near: ${location.label}` : "Near you"}
@@ -162,14 +173,14 @@ export default function PublicJobsScreen() {
                 setLocationActive(true);
                 refetchLocation();
               }}
-              className="flex-row items-center rounded-full border border-primary/30 bg-surface px-3 py-1.5"
+              className="flex-row items-center rounded-full border border-white/20 bg-black/20 px-3 py-1.5"
             >
               {locationStatus === "requesting" ? (
-                <Ionicons name="hourglass-outline" size={13} color={colors.primary.DEFAULT} />
+                <Ionicons name="hourglass-outline" size={13} color="#FFFFFF" />
               ) : (
-                <Ionicons name="locate-outline" size={13} color={colors.primary.DEFAULT} />
+                <Ionicons name="locate-outline" size={13} color="#FFFFFF" />
               )}
-              <Text className="ml-1 text-xs font-semibold text-primary">
+              <Text className="ml-1 text-xs font-semibold text-white">
                 {locationStatus === "denied"
                   ? "Enable location for nearby jobs"
                   : "Use my location"}
@@ -186,13 +197,14 @@ export default function PublicJobsScreen() {
               <TouchableOpacity
                 key={f.key}
                 onPress={() => handleQuickFilter(f.key, f.value)}
-                className={`rounded-full px-3 py-1.5 ${
-                  active ? "bg-primary" : "border border-border bg-surface"
+                className={`flex-row items-center rounded-full px-3.5 py-2 ${
+                  active ? "bg-white" : "border border-white/20 bg-black/20"
                 }`}
               >
+                <Ionicons name={f.icon} size={13} color={active ? colors.primary.DEFAULT : "#FFFFFF"} />
                 <Text
-                  className={`text-xs font-semibold ${
-                    active ? "text-white" : "text-ink"
+                  className={`ml-1.5 text-xs font-semibold ${
+                    active ? "text-primary" : "text-white"
                   }`}
                 >
                   {f.label}
@@ -201,7 +213,7 @@ export default function PublicJobsScreen() {
             );
           })}
         </View>
-      </View>
+      </GradientHero>
 
       {isLoading ? (
         <LoadingSpinner />
@@ -233,6 +245,7 @@ export default function PublicJobsScreen() {
           keyExtractor={(j) => String(j.id)}
           contentContainerStyle={{
             paddingHorizontal: 16,
+            paddingTop: 18,
             paddingBottom: CTA_SPACE,
           }}
           refreshControl={

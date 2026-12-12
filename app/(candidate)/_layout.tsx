@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Stack, useRouter } from "expo-router";
 import { useAuthStore } from "../../src/stores/authStore";
 import { MODAL_TRANSITION, STACK_TRANSITION } from "../../src/lib/transitions";
+import { liquidScreenLayout } from "../../src/components/animation/LiquidReveal";
 
 export default function CandidateLayout() {
   const router = useRouter();
@@ -21,6 +22,7 @@ export default function CandidateLayout() {
 
   return (
     <Stack
+      screenLayout={liquidScreenLayout}
       screenOptions={{
         headerShown: false,
         ...STACK_TRANSITION,

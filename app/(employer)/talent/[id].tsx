@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, TouchableOpacity } from "react-native";
+import { View, Text, ScrollView } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -14,7 +14,11 @@ import {
   Card,
   EmptyState,
   LoadingSpinner,
+  SectionCard,
 } from "../../../src/components/ui";
+import { ScreenHeader, HeaderIconButton } from "../../../src/components/form";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, gradients } from "../../../src/theme/colors";
 
 export default function TalentDetailScreen() {
   const insets = useSafeAreaInsets();
@@ -68,10 +72,19 @@ export default function TalentDetailScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Profile header */}
-        <Card>
+        <Card variant="elevated">
           <View className="items-center">
-            <Avatar name={c.name} uri={c.avatar ?? undefined} size="xl" />
-            <Text className="mt-3 text-xl font-bold text-ink">
+            <LinearGradient
+              colors={gradients.cta}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{ borderRadius: 999, padding: 3 }}
+            >
+              <View className="rounded-full bg-white p-1">
+                <Avatar name={c.name} uri={c.avatar ?? undefined} size="xl" />
+              </View>
+            </LinearGradient>
+            <Text className="mt-3 text-2xl font-extrabold text-ink" style={{ letterSpacing: -0.3 }}>
               {c.name}
             </Text>
             <Text className="text-sm text-ink-muted">
@@ -85,18 +98,18 @@ export default function TalentDetailScreen() {
 
             <View className="mt-2 flex-row flex-wrap justify-center gap-2">
               {p.city ? (
-                <View className="flex-row items-center">
-                  <Ionicons name="location-outline" size={14} color="#6B7F94" />
-                  <Text className="ml-1 text-xs text-ink-muted">
+                <View className="flex-row items-center rounded-full bg-primary/10 px-2.5 py-1">
+                  <Ionicons name="location" size={13} color={colors.primary.DEFAULT} />
+                  <Text className="ml-1 text-xs font-semibold text-primary">
                     {p.city}
                     {p.country ? `, ${p.country}` : ""}
                   </Text>
                 </View>
               ) : null}
               {p.years_experience ? (
-                <View className="flex-row items-center">
-                  <Ionicons name="briefcase-outline" size={14} color="#6B7F94" />
-                  <Text className="ml-1 text-xs text-ink-muted">
+                <View className="flex-row items-center rounded-full bg-violet-light px-2.5 py-1">
+                  <Ionicons name="briefcase" size={13} color={colors.violet.DEFAULT} />
+                  <Text className="ml-1 text-xs font-semibold text-violet">
                     {p.years_experience} yrs
                   </Text>
                 </View>
@@ -110,7 +123,6 @@ export default function TalentDetailScreen() {
           <View className="mt-4 flex-row gap-2">
             <Button
               title="Message"
-              size="sm"
               className="flex-1"
               loading={startChat.isPending}
               icon={<Ionicons name="chatbubble-outline" size={16} color="#fff" />}
@@ -151,7 +163,7 @@ export default function TalentDetailScreen() {
             {c.experience.map((e, i) => (
               <View
                 key={i}
-                className={`${i > 0 ? "mt-3 border-t border-gray-100 pt-3" : ""}`}
+                className={`${i > 0 ? "mt-3 border-t border-border pt-3" : ""}`}
               >
                 <Text className="text-sm font-semibold text-ink">
                   {e.job_title}
@@ -182,7 +194,7 @@ export default function TalentDetailScreen() {
             {c.education.map((e, i) => (
               <View
                 key={i}
-                className={`${i > 0 ? "mt-3 border-t border-gray-100 pt-3" : ""}`}
+                className={`${i > 0 ? "mt-3 border-t border-border pt-3" : ""}`}
               >
                 <Text className="text-sm font-semibold text-ink">
                   {e.degree ?? "Degree"}
@@ -206,7 +218,7 @@ export default function TalentDetailScreen() {
             {c.certifications.map((cert, i) => (
               <View
                 key={i}
-                className={`${i > 0 ? "mt-2 border-t border-gray-100 pt-2" : ""}`}
+                className={`${i > 0 ? "mt-2 border-t border-border pt-2" : ""}`}
               >
                 <Text className="text-sm font-semibold text-ink">
                   {cert.name}
@@ -242,26 +254,30 @@ export default function TalentDetailScreen() {
 
 function Header({ onBack, title, onMenu }: { onBack: () => void; title: string; onMenu?: () => void }) {
   return (
-    <View className="flex-row items-center border-b border-border bg-white px-4 py-3">
-      <TouchableOpacity
-        className="mr-2 h-9 w-9 items-center justify-center rounded-full bg-background"
-        onPress={onBack}
-      >
-        <Ionicons name="arrow-back" size={20} color="#1A2230" />
-      </TouchableOpacity>
-      <Text className="flex-1 text-lg font-bold text-ink">{title}</Text>
-      {onMenu ? (
-        <TouchableOpacity
-          onPress={onMenu}
-          className="h-10 w-10 items-center justify-center"
-          accessibilityLabel="Report or block this candidate"
-        >
-          <Ionicons name="ellipsis-vertical" size={20} color="#1A2230" />
-        </TouchableOpacity>
-      ) : null}
-    </View>
+    <ScreenHeader
+      title={title}
+      onBack={onBack}
+      right={
+        onMenu ? (
+          <HeaderIconButton
+            icon="ellipsis-vertical"
+            onPress={onMenu}
+            accessibilityLabel="Report or block this candidate"
+          />
+        ) : undefined
+      }
+    />
   );
 }
+
+const SECTION_ICONS: Record<string, React.ComponentProps<typeof Ionicons>["name"]> = {
+  Summary: "person-outline",
+  Skills: "pricetags-outline",
+  Experience: "briefcase-outline",
+  Education: "school-outline",
+  Certifications: "ribbon-outline",
+  Languages: "language-outline",
+};
 
 function Section({
   title,
@@ -271,10 +287,9 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <View className="mt-4">
-      <Text className="mb-2 text-sm font-bold text-ink">{title}</Text>
-      <Card>{children}</Card>
-    </View>
+    <SectionCard title={title} icon={SECTION_ICONS[title]}>
+      {children}
+    </SectionCard>
   );
 }
 

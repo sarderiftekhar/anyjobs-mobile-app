@@ -9,7 +9,10 @@ import {
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { Card, Badge, LoadingSpinner, EmptyState } from "../../../src/components/ui";
+import { Card, Badge, LoadingSpinner, EmptyState, GradientHero } from "../../../src/components/ui";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, gradients } from "../../../src/theme/colors";
+import { useLightStatusBar } from "../../../src/hooks/useLightStatusBar";
 import { useInterviews } from "../../../src/hooks/useInterviews";
 import type {
   Interview,
@@ -39,49 +42,59 @@ const typeIcon = (t: Interview["type"]) =>
 export default function InterviewsListScreen() {
   const insets = useSafeAreaInsets();
   const [filter, setFilter] = useState<InterviewFilter>("upcoming");
+  useLightStatusBar();
   const { data, isLoading, refetch, isRefetching } = useInterviews(filter);
 
   const interviews = useMemo(() => data ?? [], [data]);
 
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      {/* Header */}
-      <View className="flex-row items-center justify-between border-b border-border bg-white px-4 py-3">
-        <View className="flex-row items-center">
-          <TouchableOpacity onPress={() => router.back()} className="mr-3">
-            <Ionicons name="arrow-back" size={24} color="#1A2230" />
-          </TouchableOpacity>
-          <Text className="text-lg font-semibold text-ink">Interviews</Text>
-        </View>
-        <TouchableOpacity
-          onPress={() => router.push("/(employer)/interviews/schedule")}
-          className="flex-row items-center rounded-full bg-primary px-3 py-1.5"
-        >
-          <Ionicons name="add" size={16} color="#fff" />
-          <Text className="ml-1 text-xs font-semibold text-white">Schedule</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Filter chips */}
-      <View className="flex-row flex-wrap gap-2 bg-white px-4 py-3">
-        {FILTERS.map((f) => {
-          const active = filter === f.key;
-          return (
+      {/* Header + filter chips on the gradient hero */}
+      <View style={{ marginTop: -insets.top }}>
+        <GradientHero radius={28} style={{ paddingTop: insets.top + 10, paddingHorizontal: 16, paddingBottom: 18 }}>
+          <View className="flex-row items-center justify-between">
             <TouchableOpacity
-              key={f.key}
-              onPress={() => setFilter(f.key)}
-              className={`rounded-full border px-4 py-1.5 ${
-                active ? "border-primary bg-primary" : "border-border bg-white"
-              }`}
+              onPress={() => router.back()}
+              className="h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/20"
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
             >
-              <Text
-                className={`text-xs font-medium ${active ? "text-white" : "text-ink-muted"}`}
-              >
-                {f.label}
-              </Text>
+              <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
             </TouchableOpacity>
-          );
-        })}
+            <TouchableOpacity
+              onPress={() => router.push("/(employer)/interviews/schedule")}
+              className="flex-row items-center rounded-full bg-white px-3.5 py-2"
+            >
+              <Ionicons name="add" size={16} color={colors.violet.DEFAULT} />
+              <Text className="ml-1 text-xs font-bold text-violet">Schedule</Text>
+            </TouchableOpacity>
+          </View>
+          <Text className="mt-4 text-[26px] font-extrabold text-white" style={{ letterSpacing: -0.4 }}>
+            Interviews
+          </Text>
+
+          {/* Filter chips */}
+          <View className="mt-4 flex-row flex-wrap gap-2">
+            {FILTERS.map((f) => {
+              const active = filter === f.key;
+              return (
+                <TouchableOpacity
+                  key={f.key}
+                  onPress={() => setFilter(f.key)}
+                  className={`rounded-full px-4 py-2 ${
+                    active ? "bg-white" : "border border-white/20 bg-black/20"
+                  }`}
+                >
+                  <Text
+                    className={`text-xs font-semibold ${active ? "text-primary" : "text-white"}`}
+                  >
+                    {f.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </GradientHero>
       </View>
 
       {/* List */}
@@ -101,7 +114,7 @@ export default function InterviewsListScreen() {
           keyExtractor={(i) => String(i.id)}
           contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 32 }}
           refreshControl={
-            <RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} tintColor="#0064EC" />
+            <RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} tintColor={colors.primary.DEFAULT} />
           }
           renderItem={({ item }) => <InterviewRow interview={item} />}
           ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
@@ -127,11 +140,16 @@ function InterviewRow({ interview }: { interview: Interview }) {
       onPress={() => router.push(`/(employer)/interviews/${interview.id}`)}
       activeOpacity={0.85}
     >
-      <Card animated={false}>
+      <Card animated={false} variant="elevated">
         <View className="flex-row items-start">
-          <View className="mr-3 h-10 w-10 items-center justify-center rounded-full bg-primary-light">
-            <Ionicons name={typeIcon(interview.type) as any} size={18} color="#0064EC" />
-          </View>
+          <LinearGradient
+            colors={gradients.cta}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ width: 44, height: 44, borderRadius: 14, alignItems: "center", justifyContent: "center", marginRight: 12 }}
+          >
+            <Ionicons name={typeIcon(interview.type) as any} size={20} color="#FFFFFF" />
+          </LinearGradient>
           <View className="flex-1">
             <View className="flex-row items-center justify-between">
               <Text className="flex-1 text-sm font-semibold text-ink" numberOfLines={1}>
@@ -143,8 +161,10 @@ function InterviewRow({ interview }: { interview: Interview }) {
               {interview.job?.title ?? `Job #${interview.job_id}`}
             </Text>
             <View className="mt-2 flex-row flex-wrap items-center">
-              <Ionicons name="time-outline" size={12} color="#6B7F94" />
-              <Text className="ml-1 text-[11px] text-ink-muted">{dateLabel}</Text>
+              <View className="flex-row items-center rounded-lg bg-violet-light px-2 py-0.5">
+                <Ionicons name="time" size={11} color={colors.violet.DEFAULT} />
+                <Text className="ml-1 text-[11px] font-semibold text-violet">{dateLabel}</Text>
+              </View>
               <Text className="ml-2 text-[11px] text-ink-muted capitalize">
                 · {interview.type}
               </Text>

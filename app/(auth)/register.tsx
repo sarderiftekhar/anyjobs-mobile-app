@@ -25,6 +25,12 @@ import {
   isGoogleSignInAvailable,
 } from "../../src/lib/googleSignIn";
 import { KEYBOARD_BEHAVIOR } from "../../src/lib/keyboard";
+import { StyleSheet } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { GradientHero } from "../../src/components/ui/GradientHero";
+import { shadows } from "../../src/theme/shadows";
+import { colors, gradients } from "../../src/theme/colors";
+import { RevealText } from "../../src/components/ui/RevealText";
 
 const registerSchema = z
   .object({
@@ -126,42 +132,41 @@ export default function RegisterScreen() {
 
   return (
     <KeyboardAvoidingView
-      className="flex-1 bg-surface"
+      className="flex-1 bg-background"
       behavior={KEYBOARD_BEHAVIOR}
     >
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <ScrollView
         className="flex-1"
         contentContainerStyle={{
-          paddingTop: insets.top + 16,
           paddingBottom: insets.bottom + 32,
-          paddingHorizontal: 24,
         }}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Back button */}
-        <PressableScale
-          onPress={() =>
-            router.canGoBack() ? router.back() : router.replace("/(auth)/welcome")
-          }
-          className="mb-6 h-10 w-10 items-center justify-center rounded-full bg-background"
-          scaleTo={0.9}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-        >
-          <Ionicons name="arrow-back" size={20} color="#1A2230" />
-        </PressableScale>
+        {/* Gradient hero: back + heading */}
+        <GradientHero style={{ paddingTop: insets.top + 16, paddingHorizontal: 24, paddingBottom: 72 }}>
+          <PressableScale
+            onPress={() =>
+              router.canGoBack() ? router.back() : router.replace("/(auth)/welcome")
+            }
+            className="mb-6 h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/20"
+            scaleTo={0.9}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+          >
+            <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
+          </PressableScale>
 
-        {/* Header */}
-        <Animated.View entering={enterHeader}>
-          <Text className="text-3xl font-bold text-ink">
-            Create Account
-          </Text>
-          <Text className="mt-1 text-base text-ink-soft">
-            Join ContinentJobs today
-          </Text>
-        </Animated.View>
+          <Animated.View entering={enterHeader}>
+            <RevealText className="text-[32px] font-extrabold text-white" style={{ letterSpacing: -0.5 }} text="Create Account" />
+            <Text className="mt-1 text-base text-white/75">
+              Join ContinentJobs today
+            </Text>
+          </Animated.View>
+        </GradientHero>
 
+        {/* Form card — overlaps the hero edge */}
+        <View className="-mt-12 mx-4 rounded-3xl bg-surface px-5 pb-6 pt-2" style={shadows.cardHover}>
         {/* Error message */}
         {error && (
           <Animated.View entering={enterFade(0, 200)}>
@@ -173,15 +178,22 @@ export default function RegisterScreen() {
 
         {/* User type toggle */}
         <Animated.View entering={enterToggle}>
-        <View className="mt-6 flex-row rounded-full bg-background p-1">
+        <View className="mt-5 flex-row rounded-full border border-border bg-background p-1">
           <PressableScale
-            className={`flex-1 items-center rounded-full py-2.5 ${
-              userType === "candidate" ? "bg-primary" : ""
-            }`}
+            className="flex-1 items-center overflow-hidden rounded-full py-2.5"
             onPress={() => setValue("user_type", "candidate")}
             accessibilityRole="button"
             accessibilityState={{ selected: userType === "candidate" }}
           >
+            {userType === "candidate" && (
+              <LinearGradient
+                pointerEvents="none"
+                colors={gradients.cta}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={StyleSheet.absoluteFillObject}
+              />
+            )}
             <Text
               className={`font-semibold ${
                 userType === "candidate" ? "text-white" : "text-ink-muted"
@@ -191,13 +203,20 @@ export default function RegisterScreen() {
             </Text>
           </PressableScale>
           <PressableScale
-            className={`flex-1 items-center rounded-full py-2.5 ${
-              userType === "employer" ? "bg-primary" : ""
-            }`}
+            className="flex-1 items-center overflow-hidden rounded-full py-2.5"
             onPress={() => setValue("user_type", "employer")}
             accessibilityRole="button"
             accessibilityState={{ selected: userType === "employer" }}
           >
+            {userType === "employer" && (
+              <LinearGradient
+                pointerEvents="none"
+                colors={gradients.cta}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={StyleSheet.absoluteFillObject}
+              />
+            )}
             <Text
               className={`font-semibold ${
                 userType === "employer" ? "text-white" : "text-ink-muted"
@@ -366,11 +385,13 @@ export default function RegisterScreen() {
               variant="outline"
               size="lg"
               loading={googleLoading}
-              icon={<Ionicons name="logo-google" size={20} color="#0064EC" />}
+              icon={<Ionicons name="logo-google" size={20} color={colors.primary.DEFAULT} />}
               onPress={handleGoogleSignUp}
             />
           </Animated.View>
         )}
+
+        </View>
 
         {/* Login link */}
         <Animated.View entering={enterFooter}>

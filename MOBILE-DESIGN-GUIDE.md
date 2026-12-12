@@ -6,12 +6,12 @@
 
 ## 0. Hard Rules
 
-1. **Brand primary is `#0064EC`.** Use the `primary` / `brand` Tailwind tokens defined in [`tailwind.config.js`](tailwind.config.js). Never hard-code the hex in components — go through the token. Opacity tiers (`primary/10`, `primary/20`) are how you get lighter shades. No gradients on brand surfaces.
+1. **Brand primary is `#0064EC`.** Use the `primary` / `brand` Tailwind tokens defined in [`tailwind.config.js`](tailwind.config.js). Never hard-code the hex in components — go through the token. Opacity tiers (`primary/10`, `primary/20`) are how you get lighter shades. Gradients come only from the `gradients` tokens in [`src/theme/colors.ts`](src/theme/colors.ts) (see §1.5).
 2. **No shadcn/ui in mobile.** The web guide mandates shadcn — it does not exist on React Native. Use the primitives in [`src/components/ui/`](src/components/ui/). If a new primitive is needed, build it once there and reuse — do not re-create button/card/input ad-hoc inside screens.
 3. **Color comes from tokens.** Use `bg-primary`, `text-ink`, `text-ink-soft`, `text-ink-muted`, `border-border` — never raw hex like `text-[#1F2937]` in new code. Hardcoded hex is a smell; tokens are the contract.
 4. **White text on dark surfaces.** Any element on `bg-brand-navy`, `bg-brand-navy-dark`, or any dark backdrop **must** use `text-white` (primary), `text-white/80` (body), `text-white/60` (muted). Never let `text-ink*` inherit onto a dark surface — it disappears.
 5. **Pill shape for CTAs.** All primary action buttons are `rounded-full`. Inputs are `rounded-2xl` (12-16px). Cards are `rounded-2xl`. Tags/chips are `rounded-full`.
-6. **Satoshi everywhere.** Loaded as `Satoshi-Variable`. Headings: weight 700. Buttons & emphasized UI: weight 600. Body: 400. Use the `font-bold` / `font-semibold` Tailwind classes; the font family is set globally.
+6. **Satoshi everywhere.** Static weights `Satoshi-Light` … `Satoshi-Black` (cut from the variable font; Android ignores a variable font's weight axis). Metro sends app-code imports of `react-native` through [`src/lib/react-native-shim.ts`](src/lib/react-native-shim.ts), whose `Text`/`TextInput` pick the file for the font weight, so just use `font-bold` / `font-semibold` / `fontWeight`. Headings: 700. Buttons & emphasized UI: 600. Body: 400.
 
 When in doubt: pick the closest existing primitive and use it as-is. "Custom" is the exception, and the exception belongs in `src/components/ui/`, not inside a screen.
 
@@ -54,6 +54,23 @@ When in doubt: pick the closest existing primitive and use it as-is. "Custom" is
 | `warning` | `#EAB308` |
 | `danger` | `#EF4444` |
 | `info` | `#3B82F6` |
+
+### 1.5 Accent & Gradients (Dec 2026 redesign)
+
+| Token | Value | Usage |
+|---|---|---|
+| `violet` | `#7C3AED` | Secondary accent: highlights, "Manage" links, AI/sparkle icons |
+| `violet-soft` | `#A78BFA` | Accent text on dark/gradient surfaces |
+| `violet-light` | `#F3EEFF` | Accent tint backgrounds |
+| `gradients.hero` | navy `#0B1B4D` → `#1E3A8A` → `#0064EC` → violet | Screen heroes: `GradientHero`, `ScreenHeader`, `ScreenHero` |
+| `gradients.cta` | solid `#0064EC` | Primary `Button`, Quick Apply, active chips, icon tiles, bars |
+| `gradients.ctaSoft` | solid `#E5F0FE` | Soft banners, active tab pill |
+| `gradients.logo` | solid `#0064EC` | Company initials tiles, empty-state disc |
+| `gradients.featured` | solid `#F59E0B` | Featured job card frame |
+
+**Only the screen heroes are a real gradient.** Buttons, icon tiles, progress bars, chips, logo tiles and card frames are solid (owner decision, Dec 2026); their tokens repeat one colour.
+
+Screens whose top is a gradient hero call `useLightStatusBar()` (`ScreenHeader` and `ScreenHero` already do).
 
 ---
 
@@ -230,7 +247,7 @@ When a section uses `bg-brand-navy` or `bg-brand-navy-dark`:
 | Hero typewriter (`requestAnimationFrame`) | Use `react-native-reanimated` shared values + `withTiming`. See [`OrbitHalo.tsx`](src/components/ui/OrbitHalo.tsx) for an example. |
 | Footer with link grid | N/A — replaced by the Profile tab + Settings screen. |
 | Flaticon / Line Awesome icons | `@expo/vector-icons` (`Ionicons`, `MaterialCommunityIcons`). |
-| `bg-gradient-to-br` brand gradients | Solid surfaces only. Use `expo-linear-gradient` ONLY for decorative non-brand effects (e.g., welcome screen halo). |
+| `bg-gradient-to-br` brand gradients | `expo-linear-gradient` with the `gradients` tokens (§1.5). Never invent new stops in a screen. |
 | Border-beam animation on search input | Skip on mobile — too costly per frame, distracting on small screens. |
 
 ---

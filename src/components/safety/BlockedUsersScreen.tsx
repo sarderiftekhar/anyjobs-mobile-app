@@ -56,7 +56,7 @@ export function BlockedUsersScreen() {
           keyExtractor={(u) => String(u.id)}
           contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24 }}
           renderItem={({ item }) => (
-            <Card className="mb-3" animated={false}>
+            <Card className="mb-3" variant="elevated" animated={false}>
               <View className="flex-row items-center">
                 <Avatar name={item.name} uri={item.avatar_url ?? undefined} size="sm" />
                 <Text className="ml-3 flex-1 text-sm font-semibold text-ink" numberOfLines={1}>

@@ -22,6 +22,10 @@ import {
   SearchBar,
 } from "../../../src/components/ui";
 import type { TalentListItem, TalentSearchFilters } from "../../../src/types/talent";
+import { GradientHero } from "../../../src/components/ui";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, gradients } from "../../../src/theme/colors";
+import { useLightStatusBar } from "../../../src/hooks/useLightStatusBar";
 
 const EXPERIENCE_FILTERS: { key: string; label: string }[] = [
   { key: "entry", label: "Entry" },
@@ -38,13 +42,22 @@ function TalentCard({ candidate }: { candidate: TalentListItem }) {
       onPress={() => router.push(`/(employer)/talent/${candidate.id}`)}
       className="mb-3"
     >
-      <Card>
+      <Card variant="elevated">
         <View className="flex-row items-center">
-          <Avatar
-            name={candidate.name}
-            uri={candidate.avatar ?? undefined}
-            size="lg"
-          />
+          <LinearGradient
+            colors={gradients.cta}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ borderRadius: 999, padding: 2 }}
+          >
+            <View className="rounded-full bg-white p-0.5">
+              <Avatar
+                name={candidate.name}
+                uri={candidate.avatar ?? undefined}
+                size="lg"
+              />
+            </View>
+          </LinearGradient>
           <View className="ml-3 flex-1">
             <View className="flex-row items-center">
               <Text
@@ -61,21 +74,26 @@ function TalentCard({ candidate }: { candidate: TalentListItem }) {
               {candidate.professional_title}
             </Text>
             {candidate.location ? (
-              <View className="mt-0.5 flex-row items-center">
-                <Ionicons name="location-outline" size={12} color="#6B7F94" />
-                <Text className="ml-1 text-xs text-ink-muted">
+              <View className="mt-1.5 flex-row self-start items-center rounded-lg bg-primary/10 px-2 py-0.5">
+                <Ionicons name="location" size={11} color={colors.primary.DEFAULT} />
+                <Text className="ml-1 text-[11px] font-semibold text-primary">
                   {candidate.location}
                 </Text>
               </View>
             ) : null}
           </View>
           {typeof candidate.match_score === "number" && (
-            <View className="items-center">
-              <Ionicons name="sparkles" size={14} color="#0064EC" />
-              <Text className="text-sm font-bold text-primary">
+            <LinearGradient
+              colors={gradients.cta}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{ alignItems: "center", borderRadius: 14, paddingHorizontal: 10, paddingVertical: 6 }}
+            >
+              <Ionicons name="sparkles" size={12} color="#FFFFFF" />
+              <Text className="text-sm font-extrabold text-white">
                 {candidate.match_score}%
               </Text>
-            </View>
+            </LinearGradient>
           )}
         </View>
 
@@ -87,16 +105,16 @@ function TalentCard({ candidate }: { candidate: TalentListItem }) {
           </View>
         )}
 
-        <View className="mt-3 flex-row items-center justify-between">
-          <Text className="text-xs text-ink-muted">
+        <View className="mt-3 flex-row items-center justify-between border-t border-border pt-3">
+          <Text className="text-xs font-semibold text-ink-soft">
             {candidate.years_experience
               ? `${candidate.years_experience} yrs exp`
               : "Experience: N/A"}
           </Text>
           {candidate.has_cv && (
-            <View className="flex-row items-center">
-              <Ionicons name="document-text-outline" size={12} color="#0064EC" />
-              <Text className="ml-1 text-xs font-medium text-primary">CV</Text>
+            <View className="flex-row items-center rounded-full bg-violet-light px-2.5 py-1">
+              <Ionicons name="document-text" size={12} color={colors.violet.DEFAULT} />
+              <Text className="ml-1 text-xs font-bold text-violet">CV</Text>
             </View>
           )}
         </View>
@@ -110,6 +128,7 @@ export default function TalentListScreen() {
   const [keywords, setKeywords] = useState("");
   const [activeExp, setActiveExp] = useState<string | null>(null);
   const [availableOnly, setAvailableOnly] = useState(false);
+  useLightStatusBar();
 
   const filters = useMemo<TalentSearchFilters>(
     () => ({
@@ -150,23 +169,27 @@ export default function TalentListScreen() {
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       {/* Header */}
-      <View className="border-b border-border bg-white px-4 pb-3 pt-3">
-        <View className="mb-3 flex-row items-center">
+      <View style={{ marginTop: -insets.top, zIndex: 10 }}>
+      <GradientHero radius={28} style={{ paddingTop: insets.top + 10, paddingHorizontal: 16, paddingBottom: 16, zIndex: 10 }}>
+        <View className="mb-4 flex-row items-center justify-between">
           <TouchableOpacity
-            className="mr-2 h-9 w-9 items-center justify-center rounded-full bg-background"
+            className="h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/20"
             onPress={() => router.back()}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
           >
-            <Ionicons name="arrow-back" size={20} color="#1A2230" />
+            <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
           </TouchableOpacity>
-          <Text className="flex-1 text-xl font-bold text-ink">
-            Browse Talent
-          </Text>
           <TouchableOpacity
+            className="h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/20"
             onPress={() => router.push("/(employer)/resume-alerts")}
           >
-            <Ionicons name="notifications-outline" size={22} color="#0064EC" />
+            <Ionicons name="notifications-outline" size={20} color="#FFFFFF" />
           </TouchableOpacity>
         </View>
+        <Text className="mb-4 text-[26px] font-extrabold text-white" style={{ letterSpacing: -0.4 }}>
+          Browse Talent
+        </Text>
 
         <SearchBar
           value={keywords}
@@ -182,13 +205,13 @@ export default function TalentListScreen() {
         >
           <TouchableOpacity
             onPress={() => setAvailableOnly((v) => !v)}
-            className={`rounded-full px-3 py-1.5 ${
-              availableOnly ? "bg-primary" : "bg-background border border-border"
+            className={`rounded-full px-3.5 py-2 ${
+              availableOnly ? "bg-white" : "border border-white/20 bg-black/20"
             }`}
           >
             <Text
               className={`text-xs font-semibold ${
-                availableOnly ? "text-white" : "text-ink-muted"
+                availableOnly ? "text-primary" : "text-white"
               }`}
             >
               Available now
@@ -200,15 +223,15 @@ export default function TalentListScreen() {
               onPress={() =>
                 setActiveExp((prev) => (prev === f.key ? null : f.key))
               }
-              className={`rounded-full px-3 py-1.5 ${
+              className={`rounded-full px-3.5 py-2 ${
                 activeExp === f.key
-                  ? "bg-primary"
-                  : "bg-background border border-border"
+                  ? "bg-white"
+                  : "border border-white/20 bg-black/20"
               }`}
             >
               <Text
                 className={`text-xs font-semibold ${
-                  activeExp === f.key ? "text-white" : "text-ink-muted"
+                  activeExp === f.key ? "text-primary" : "text-white"
                 }`}
               >
                 {f.label}
@@ -216,13 +239,16 @@ export default function TalentListScreen() {
             </TouchableOpacity>
           ))}
         </ScrollView>
+      </GradientHero>
       </View>
 
       {/* Summary */}
-      <View className="flex-row items-center justify-between px-4 py-2">
-        <Text className="text-xs text-ink-muted">
-          {total > 0 ? `${total} candidates` : ""}
-        </Text>
+      <View className="flex-row items-center justify-between px-4 pt-4">
+        {total > 0 ? (
+          <View className="rounded-full bg-primary/10 px-3 py-1">
+            <Text className="text-xs font-bold text-primary">{`${total} candidates`}</Text>
+          </View>
+        ) : null}
       </View>
 
       {isLoading ? (
@@ -246,7 +272,7 @@ export default function TalentListScreen() {
           data={candidates}
           renderItem={({ item }) => <TalentCard candidate={item} />}
           keyExtractor={(item) => item.id.toString()}
-          contentContainerStyle={{ padding: 16 }}
+          contentContainerStyle={{ padding: 16, paddingTop: 12 }}
           showsVerticalScrollIndicator={false}
           onEndReached={() =>
             hasNextPage && !isFetchingNextPage && fetchNextPage()
@@ -254,14 +280,14 @@ export default function TalentListScreen() {
           onEndReachedThreshold={0.5}
           ListFooterComponent={
             isFetchingNextPage ? (
-              <ActivityIndicator size="small" color="#0064EC" />
+              <ActivityIndicator size="small" color={colors.primary.DEFAULT} />
             ) : null
           }
           refreshControl={
             <RefreshControl
               refreshing={isRefetching}
               onRefresh={() => refetch()}
-              tintColor="#0064EC"
+              tintColor={colors.primary.DEFAULT}
             />
           }
         />

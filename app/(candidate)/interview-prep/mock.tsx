@@ -9,7 +9,8 @@ import { StickyFooter } from "../../../src/components/ui/StickyFooter";
 import { CategoryBadge } from "../../../src/components/interviewPrep/QuestionBrowser";
 import { INTERVIEW_QUESTIONS, MOCK_QUESTION_COUNT } from "../../../src/data/interviewQuestions";
 import { KEYBOARD_BEHAVIOR } from "../../../src/lib/keyboard";
-import { colors } from "../../../src/theme/colors";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, gradients } from "../../../src/theme/colors";
 import type { InterviewQuestion } from "../../../src/types/interviewPrep";
 
 type Phase = "intro" | "active" | "done";
@@ -67,9 +68,14 @@ export default function MockInterviewScreen() {
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: phase === "active" ? 24 : insets.bottom + 32 }}>
         {phase === "intro" && (
           <Card animated={false} className="items-center py-8">
-            <View className="h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
-              <Ionicons name="timer-outline" size={28} color={colors.primary.DEFAULT} />
-            </View>
+            <LinearGradient
+              colors={gradients.cta}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{ width: 64, height: 64, borderRadius: 20, alignItems: "center", justifyContent: "center" }}
+            >
+              <Ionicons name="timer-outline" size={30} color="#FFFFFF" />
+            </LinearGradient>
             <Text className="mt-4 text-center text-lg font-bold text-ink">Practice in real time</Text>
             <Text className="mt-2 text-center text-sm text-ink-muted">
               Answer {MOCK_QUESTION_COUNT} random interview questions out loud while the timer runs.
@@ -91,7 +97,7 @@ export default function MockInterviewScreen() {
                 </Text>
               </View>
             </View>
-            <View className="rounded-2xl border border-primary/20 bg-primary-light p-5">
+            <View className="rounded-3xl border border-violet/20 bg-violet-light p-5">
               <View className="mb-3 flex-row flex-wrap">
                 <CategoryBadge category={current.category} />
               </View>
@@ -109,7 +115,7 @@ export default function MockInterviewScreen() {
                 {list.length} questions in {formatTime(seconds)}
               </Text>
             </Card>
-            <Text className="mb-2 text-base font-bold text-ink">Questions you practised</Text>
+            <Text className="mb-2 text-base font-extrabold text-ink">Questions you practised</Text>
             <Text className="mb-3 text-sm text-ink-muted">Tap one to write your answer and see a sample answer.</Text>
             {list.map((q, i) => (
               <TouchableOpacity

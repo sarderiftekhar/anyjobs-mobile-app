@@ -12,6 +12,9 @@ import {
   LoadingSpinner,
 } from "../../../../src/components/ui";
 import type { TalentListItem } from "../../../../src/types/talent";
+import { ScreenHeader } from "../../../../src/components/form";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, gradients } from "../../../../src/theme/colors";
 
 export default function ResumeAlertMatchesScreen() {
   const insets = useSafeAreaInsets();
@@ -28,12 +31,7 @@ export default function ResumeAlertMatchesScreen() {
 
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <View className="flex-row items-center border-b border-border bg-white px-4 py-3">
-        <TouchableOpacity onPress={() => router.back()} className="mr-3">
-          <Ionicons name="arrow-back" size={24} color="#1A2230" />
-        </TouchableOpacity>
-        <Text className="text-lg font-semibold text-ink">Matching candidates</Text>
-      </View>
+      <ScreenHeader title="Matching candidates" />
 
       {isLoading ? (
         <LoadingSpinner fullScreen />
@@ -52,7 +50,7 @@ export default function ResumeAlertMatchesScreen() {
             <RefreshControl
               refreshing={isRefetching}
               onRefresh={() => refetch()}
-              tintColor="#0064EC"
+              tintColor={colors.primary.DEFAULT}
             />
           }
           renderItem={({ item }) => <MatchRow item={item} />}
@@ -69,9 +67,18 @@ function MatchRow({ item }: { item: TalentListItem }) {
       activeOpacity={0.8}
       onPress={() => router.push(`/(employer)/talent/${item.id}`)}
     >
-      <Card>
+      <Card variant="elevated">
         <View className="flex-row items-center">
-          <Avatar name={item.name} uri={item.avatar ?? undefined} size="md" />
+          <LinearGradient
+            colors={gradients.cta}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ borderRadius: 999, padding: 2 }}
+          >
+            <View className="rounded-full bg-white p-0.5">
+              <Avatar name={item.name} uri={item.avatar ?? undefined} size="md" />
+            </View>
+          </LinearGradient>
           <View className="ml-3 flex-1">
             <View className="flex-row items-center">
               <Text
@@ -88,15 +95,17 @@ function MatchRow({ item }: { item: TalentListItem }) {
               {item.professional_title || "Candidate"}
             </Text>
             {item.location ? (
-              <View className="mt-1 flex-row items-center">
-                <Ionicons name="location-outline" size={11} color="#6B7F94" />
-                <Text className="ml-1 text-[11px] text-ink-muted">
+              <View className="mt-1.5 flex-row self-start items-center rounded-lg bg-primary/10 px-2 py-0.5">
+                <Ionicons name="location" size={11} color={colors.primary.DEFAULT} />
+                <Text className="ml-1 text-[11px] font-semibold text-primary">
                   {item.location}
                 </Text>
               </View>
             ) : null}
           </View>
-          <Ionicons name="chevron-forward" size={16} color="#9CA3AF" />
+          <View className="ml-2 h-8 w-8 items-center justify-center rounded-full bg-violet-light">
+            <Ionicons name="chevron-forward" size={16} color={colors.violet.DEFAULT} />
+          </View>
         </View>
       </Card>
     </TouchableOpacity>
